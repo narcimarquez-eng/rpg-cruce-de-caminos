@@ -98,7 +98,9 @@ void fragment() {
 	alb *= mix(0.74, 1.2, macro.r) * mix(0.88, 1.1, medio.r);
 	alb = mix(alb, alb * vec3(1.16, 1.0, 0.72), p.x * smoothstep(0.45, 0.95, macro.g));
 
-	vec2 nt = (n.rg * 2.0 - 1.0) * 0.95;
+	// De lejos el detalle ya no se distingue y solo produciría destellos
+	float cerca = 1.0 - smoothstep(18.0, 75.0, length(VERTEX));
+	vec2 nt = (n.rg * 2.0 - 1.0) * 0.95 * mix(0.15, 1.0, cerca);
 	vec3 N = normalize(normal_mundo);
 	vec3 T = normalize(vec3(1.0, 0.0, 0.0) - N * N.x);
 	vec3 B = cross(T, N);             // -Z: la "V" de la textura baja hacia +Z y la normal OpenGL sube
@@ -106,7 +108,7 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(nm, 0.0)).xyz);
 	ALBEDO = alb;
 	ROUGHNESS = clamp(n.b + (macro.b - 0.5) * 0.14, 0.6, 1.0);
-	SPECULAR = 0.12;
+	SPECULAR = 0.12 * cerca;
 	AO = n.a;
 	AO_LIGHT_AFFECT = 0.25;
 }

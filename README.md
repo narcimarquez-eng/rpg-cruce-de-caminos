@@ -4,6 +4,7 @@ RPG medieval en tercera persona hecho con Godot 4.5 (renderizador Compatibility,
 
 - `assets/`: modelos, texturas y HDRI. Procedencia y licencias en `CREDITOS.md`.
 - `herramientas/`: scripts que preparan los recursos; no se exportan con el juego.
+- `nucleo/`: arranque y mandos (teclado, mando y táctil). `jugador/`: movimiento, animación y cámara. `ui/`: controles en pantalla.
 - `mundo/`, `materiales/`, `render/`: terreno, sombreadores y luz.
 - `pruebas/`: escenas y comprobaciones para revisar cada parte por separado.
 - `herramientas/web.sh`: exporta la versión web en `pagina/`.

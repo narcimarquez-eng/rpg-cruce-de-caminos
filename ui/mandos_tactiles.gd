@@ -1,0 +1,111 @@
+class_name MandosTactiles
+extends Control
+## Palanca a la izquierda, dos botones a la derecha y el resto de la pantalla para mirar. Pellizco: zoom.
+
+const RADIO := 95.0
+const BOTON := 58.0
+const TINTA := Color(0.97, 0.92, 0.82)
+const FONDO := Color(0.10, 0.08, 0.07)
+
+var mandos: Mandos
+var _palanca := -1                  ## índice del dedo
+var _origen := Vector2.ZERO
+var _punto := Vector2.ZERO
+var _miran := {}                    ## dedo -> posición
+var _pulsados := {}                 ## dedo -> botón
+
+func _init() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func _ready() -> void:
+	visible = DisplayServer.is_touchscreen_available()
+	resized.connect(queue_redraw)
+
+func _botones() -> Dictionary:
+	return {"saltar": size - Vector2(105, 125), "esquivar": size - Vector2(245, 90)}
+
+func _reposo() -> Vector2:
+	return Vector2(165, size.y - 165)
+
+func _notification(que: int) -> void:
+	# Al cambiar de aplicación el navegador puede no avisar de que se levantó el dedo
+	if que == NOTIFICATION_APPLICATION_FOCUS_OUT or que == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_miran.clear()
+		_pulsados.clear()
+		_soltar_palanca()
+
+func _input(e: InputEvent) -> void:
+	if e is InputEventScreenTouch:
+		visible = true
+		if e.pressed:
+			_tocar(e.index, e.position)
+		else:
+			_levantar(e.index)
+		mandos.mirando = not _miran.is_empty()
+		queue_redraw()
+	elif e is InputEventScreenDrag:
+		_arrastrar(e)
+
+func _tocar(dedo: int, p: Vector2) -> void:
+	var b := _botones()
+	for n in b:
+		if p.distance_to(b[n]) < BOTON * 1.2:
+			_pulsados[dedo] = n
+			mandos.emit_signal(n)
+			return
+	if _palanca < 0 and p.x < size.x * 0.42 and p.y > size.y * 0.3:
+		_palanca = dedo
+		_origen = p                 # la palanca nace donde apoyas el pulgar
+		_punto = p
+	else:
+		_miran[dedo] = p
+
+func _levantar(dedo: int) -> void:
+	_miran.erase(dedo)
+	_pulsados.erase(dedo)
+	if dedo == _palanca:
+		_soltar_palanca()
+
+func _soltar_palanca() -> void:
+	_palanca = -1
+	if mandos:
+		mandos.tactil = Vector2.ZERO
+	queue_redraw()
+
+func _arrastrar(e: InputEventScreenDrag) -> void:
+	if e.index == _palanca:
+		_punto = e.position
+		var v := (_punto - _origen) / RADIO
+		if v.length() > 1.0:         # si el dedo se pasa, la base lo sigue
+			_origen = _punto - v.normalized() * RADIO
+			v = v.normalized()
+		mandos.tactil = v if v.length() > 0.12 else Vector2.ZERO
+		queue_redraw()
+	elif _miran.has(e.index):
+		var antes: Vector2 = _miran[e.index]
+		if _miran.size() == 1:
+			mandos.mirar.emit((e.position - antes) * 0.0055)
+		else:
+			for otro in _miran:
+				if otro != e.index:
+					var o: Vector2 = _miran[otro]
+					mandos.acercar.emit(antes.distance_to(o) / maxf(e.position.distance_to(o), 1.0))
+					break
+		_miran[e.index] = e.position
+
+func _draw() -> void:
+	var activa := _palanca >= 0
+	var c := _origen if activa else _reposo()
+	draw_circle(c, RADIO, Color(FONDO, 0.38 if activa else 0.25))
+	draw_arc(c, RADIO, 0, TAU, 64, Color(TINTA, 0.65 if activa else 0.4), 2.5, true)
+	draw_circle(_punto if activa else c, 38, Color(TINTA, 0.75 if activa else 0.4))
+	var f := get_theme_default_font()
+	var b := _botones()
+	for n in b:
+		var on: bool = n in _pulsados.values()
+		draw_circle(b[n], BOTON, Color(TINTA, 0.8) if on else Color(FONDO, 0.42))
+		draw_arc(b[n], BOTON, 0, TAU, 48, Color(TINTA, 0.65), 2.5, true)
+		var s: String = n.capitalize()
+		var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
+		draw_string(f, b[n] + Vector2(-w / 2, 7), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, FONDO if on else TINTA)
