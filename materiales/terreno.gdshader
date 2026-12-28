@@ -39,13 +39,16 @@ void capa(int i, vec2 xz, float zona, out vec4 a, out vec4 b) {
 	vec2 uv = xz / tamano_m[i];
 	vec2 dx = dFdx(uv), dy = dFdy(uv);
 	float l = zona * 9.0;
-	float f = fract(l);
-	vec2 o1 = sin(vec2(3.0, 7.0) * (floor(l) + float(i) * 5.0));
-	vec2 o2 = sin(vec2(3.0, 7.0) * (floor(l) + 1.0 + float(i) * 5.0));
+	// Una copia para los números pares y otra para los impares: cada una cambia de sitio solo cuando no se ve
+	float par = 2.0 * floor(l * 0.5 + 0.5);
+	float impar = 2.0 * floor(l * 0.5) + 1.0;
+	float f = abs(l - par);
+	vec2 o1 = sin(vec2(3.0, 7.0) * (par + float(i) * 5.0));
+	vec2 o2 = sin(vec2(3.0, 7.0) * (impar + float(i) * 5.0));
 	vec4 a1 = textureGrad(color_altura, vec3(uv + o1, float(i)), dx, dy);
 	vec4 a2 = textureGrad(color_altura, vec3(uv + o2, float(i)), dx, dy);
-	float m = i == 3 ? 0.07 : 0.2;      // en el empedrado, franja estrecha: no parte los cantos
-	f = smoothstep(0.5 - m, 0.5 + m, f + (i == 3 ? 0.12 : 0.35) * (a2.a - a1.a));
+	float m = i == 3 ? 0.12 : 0.2;      // en el empedrado, franja estrecha: no parte los cantos
+	f = smoothstep(0.5 - m, 0.5 + m, f + (i == 3 ? 0.22 : 0.28) * (a2.a - a1.a));
 	a = mix(a1, a2, f);
 	b = mix(textureGrad(nra, vec3(uv + o1, float(i)), dx, dy), textureGrad(nra, vec3(uv + o2, float(i)), dx, dy), f);
 }

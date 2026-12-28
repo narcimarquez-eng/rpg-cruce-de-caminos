@@ -23,6 +23,7 @@ var rotulo := Label.new()
 var avanza := false
 
 func _ready() -> void:
+	cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	cam.fov = 60
 	cam.far = 420
 	cam.near = 0.1

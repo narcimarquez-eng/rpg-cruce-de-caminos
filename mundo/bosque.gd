@@ -10,7 +10,7 @@ const ESPECIES := {
 }
 const CERCA := Vector2(12, 16)        ## metros en que se funde el primer nivel con el segundo
 const LEJOS := Vector2(42, 50)
-const SOMBRA := 48.0
+const SOMBRA := 60.0
 const MARGEN := 1.5
 
 @export var terreno: Terreno
@@ -18,6 +18,8 @@ var _grupos := []
 var _ultima := Vector3.INF
 
 func _ready() -> void:
+	# Los árboles cambian de puesto en la lista al repartirse: interpolar mezclaría el sitio de uno con el de otro
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var r := RandomNumberGenerator.new()
 	r.seed = 20
 	var sitios := {"abeto": [], "liquidambar": []}
