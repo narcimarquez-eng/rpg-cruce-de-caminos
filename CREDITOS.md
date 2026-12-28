@@ -7,7 +7,7 @@
 | Motor | Godot Engine | MIT |
 | Hierba, tierra y roca: `leafy_grass`, `brown_mud_leaves_01`, `mossy_rock` | Poly Haven | CC0 1.0 |
 | Cielo `kloppenheim_06_puresky` | Poly Haven | CC0 1.0 |
-| Empedrado `suelo_t06` | Repositorio propio `Mundos-2.0` (`assets/texturas/suelo/t06.jpg`) | **Procedencia por confirmar** |
+| Empedrado `suelo_t06` | Lámina «Texturas de suelo con piedras» (T-06), generada con Gemini por el autor del proyecto; copia en `Mundos-2.0` | Imagen propia generada con IA |
 | Casas, pozo, carro, leña, abrevadero, cercas, tapia, dibujos de ventanas y enredadera | Creador de Pueblos propio (`Mundos-2.0`), exportado con `herramientas/exportar_pueblo.mjs` | Repositorio propio, sin licencia declarada |
 | Taberna y poste | Generados con `herramientas/construir_casas.mjs` | Del proyecto |
 | Cabaña y farol | `Mundos-2.0` (`glb/pueblo`) | **Procedencia por confirmar** |
