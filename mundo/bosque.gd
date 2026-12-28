@@ -44,7 +44,7 @@ func _sembrar(r: RandomNumberGenerator, sitios: Dictionary, paso: float, desde: 
 				continue
 			var c := terreno.zona(x, z)
 			# Bosque cerrado donde manda la máscara; fuera, algún árbol suelto
-			var densidad := smoothstep(0.35, 0.7, c.b) * 0.72 + 0.03
+			var densidad := smoothstep(0.35, 0.7, c.b) * 0.72 + (0.03 if lado < 62.0 else 0.09)
 			if azar > densidad or c.r * 6.0 < 3.4 or c.a > 0.12 or c.g > 0.5:
 				continue
 			var borde := c.b < 0.75

@@ -21,6 +21,7 @@ CAMINOS = [[(0, 0), (9, -5), (20, -7), (34, -15), (52, -17), (78, -30), (118, -3
            [(0, 0), (-11, 4), (-24, 3), (-38, 12), (-58, 14), (-84, 27), (-118, 28)],        # oeste
            [(0, 0), (3, 10), (11, 22), (10, 38), (19, 56), (17, 84), (30, 118)],              # sur
            [(34, -15), (32, -21), (34, -28), (33, -36)],            # ramal a la plaza
+           [(78, -30), (90, -46), (93, -64), (82, -80), (86, -103)],       # subida a la fortaleza
            [(-10, -22), (-7, -27), (-3, -30)]]                      # senda de la cabaña
 def curva(p, n=14):
     p = np.array(p, float); p = np.vstack([2 * p[0] - p[1], p, 2 * p[-1] - p[-2]]); o = []
@@ -36,6 +37,7 @@ def distancia(x, z):
     return d
 ALDEA = (33, -35, 21)
 CABANA = (0, -36, 9)
+CERRO = (100, -140, 52, 104, 27)      # fortaleza: x, z, radio llano, radio del pie, altura
 def base(x, z):       # formas grandes: el camino las sigue tal cual
     h = (muestra(R[0], x / 260 + .13, z / 260 + .41) - .5) * 5 + (muestra(R[1], x / 210 + .7, z / 210 + .2) - .5) * 1.6
     r = np.hypot(x, z); h = h * sm(r, 4, 45) ** .7
@@ -46,6 +48,7 @@ def altura(x, z):
     d = distancia(x, z); h = base(x, z); al = np.zeros(x.shape)
     for cx, cz, r, y in LLANOS:
         a = 1 - sm(np.hypot(x - cx, z - cz), r * .8, r * 1.7); h = h * (1 - a) + y * a; al = np.maximum(al, a)
+    r = np.hypot(x - CERRO[0], z - CERRO[1]); a = 1 - sm(r + 16 * (muestra(R[1], x / 150, z / 150) - .5) * sm(r, 52, 62), CERRO[2], CERRO[3]); h = h * (1 - a) + CERRO[4] * a; al = np.maximum(al, 1 - sm(r, 50, 60))
     fuera = sm(d, 1.4, 8) * (1 - .8 * al)
     h += fuera * ((muestra(R[3], x / 95, z / 95) - .5) * .32 + (muestra(R[1], x / 120 + .5, z / 120) - .5) * 1.7)
     aflora = sm(muestra(R[2], x / 120 + .55, z / 120 + .15), .74, .97) * sm(d, 5, 13) * (1 - al)

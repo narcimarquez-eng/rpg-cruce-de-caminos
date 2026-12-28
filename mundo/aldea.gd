@@ -16,6 +16,8 @@ const CASAS := [
 	["casa_piedra", 20, -49, 42, []],
 	["cabana", 0, -36.5, -28, [[0, -0.6, 4.2, 3.2, 5.0]]],
 ]
+# Referencia en el horizonte: queda fuera de la zona jugable, sin choque ni sombra propia
+const FORTALEZA := ["fortaleza", 100, -140, -20, []]
 const PIEZAS := [
 	["pozo", 33, -35.5, 20, [[0, 0, 1.0, 1.0, 1.1]]],
 	["carro", 27.3, -42.0, 150, [[0, 0, 0.9, 1.4, 1.2]]],
@@ -52,6 +54,10 @@ func _ready() -> void:
 		var casa := _poner(c, CAPA_MUNDO, 0.0)
 		if c[0] == "cabana":
 			_tenir(casa, {"madera": Color(0.55, 0.45, 0.36), "piedra": Color(0.6, 0.58, 0.55), "tejado": Color(0.62, 0.58, 0.52)})
+	var f := _poner(FORTALEZA, CAPA_MUNDO, 0.0)
+	f.position.y = terreno.altura_mundo(FORTALEZA[1], FORTALEZA[2])
+	for g: GeometryInstance3D in f.find_children("*", "GeometryInstance3D", true, false):
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for p in PIEZAS:
 		var n := _poner(p, CAPA_ESTORBO, 75.0)
 		if p[0] == "farol":

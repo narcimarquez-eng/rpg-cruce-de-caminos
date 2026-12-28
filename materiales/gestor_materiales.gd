@@ -28,6 +28,8 @@ const _SUPERFICIES := {
 	"cMadera": ["madera", 2.0, Color(2.3, 2.2, 2.1)], "madera": ["madera", 2.0, Color(0.62, 0.46, 0.34)],
 	"cTeja0": ["pizarra", 0.75, Color(0.80, 0.70, 0.66)], "cTeja1": ["pizarra", 0.75, Color(0.66, 0.70, 0.78)],
 	"pizarra": ["pizarra", 0.75, Color(0.66, 0.70, 0.78)], "tejado": ["pizarra", 0.75, Color(0.8, 0.75, 0.72)],
+	"mMuro": ["piedra", 1.0, Color(0.47, 0.46, 0.46)], "mTrim": ["piedra", 1.0, Color(0.60, 0.57, 0.53)],
+	"mTeja": ["pizarra", 0.75, Color(0.50, 0.46, 0.46)], "mMadera": ["madera", 1.0, Color(0.70, 0.55, 0.42)],
 	"cTeja2": ["paja", 0.9, Color(1.0, 0.92, 0.78)],
 }
 const _MAPAS := "res://assets/materiales/"
@@ -75,7 +77,14 @@ static func _crear(nombre: String, metros: bool) -> Material:
 			m.vertex_color_use_as_albedo = false
 			m.albedo_color = Color(0.03, 0.05, 0.05)
 			m.roughness = 0.06
-		"hierro":
+		"mOscuro":
+			m.albedo_color = Color(0.03, 0.03, 0.035)
+		"brillo":
+			m.albedo_color = Color(0.9, 0.55, 0.25)
+			m.emission_enabled = true
+			m.emission = Color(1.0, 0.6, 0.25)
+			m.emission_energy_multiplier = 1.2
+		"hierro", "mHierro":
 			m.albedo_color = Color(0.05, 0.05, 0.055)
 			m.roughness = 0.5
 			m.metallic = 0.6

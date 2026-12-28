@@ -109,5 +109,17 @@
    "alto": 0.95,
    "pico": false
   }
+ },
+ {
+  "nombre": "fortaleza",
+  "fortaleza": {
+   "size": 2,
+   "homenaje": 38,
+   "seed": 31,
+   "castillo": "castillo",
+   "muro": "mamposteria",
+   "color": "#8c2a22",
+   "specialCount": 1
+  }
  }
 ]

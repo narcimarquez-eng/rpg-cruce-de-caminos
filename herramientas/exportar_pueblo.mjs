@@ -7,10 +7,16 @@ const THREE = await imp(tres, 'build/three.module.js'), { disenarCasa, cajasCasa
 const base = pathToFileURL(path.resolve(repo, 'js')).href, copia = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pueblo-')), 'piezas.mjs');
 fs.writeFileSync(copia, fs.readFileSync(path.join(repo, 'js/pueblo-piezas.js'), 'utf8').replace(/from '\.\//g, `from '${base}/`) + '\nexport const SUELTAS = { cajon, banco, carro, sacos, lena, abrevadero, pozo, bala };');
 const { Taller, SUELTAS } = await imp(copia);
+const { planificarPueblo } = await imp(repo, 'js/pueblo-plano.js'), { levantarMuralla } = await imp(repo, 'js/pueblo-murallas.js'), { levantarFortaleza } = await imp(repo, 'js/pueblo-castillo.js');
 const mats = new Proxy({}, { get: () => ({ vertexColors: true }) }), io = new NodeIO(), indice = {};
 for (const e of JSON.parse(fs.readFileSync(lista))) {
   const t = new Taller(THREE, mats, () => 0); let info = {};
   if (e.casa) { const h = { x: 0, z: 0, rot: 0, adosada: false, ...e.casa }, f = disenarCasa(h, { style: e.estilo, seed: e.semilla, maxFloors: e.plantas || 2 }); Object.assign(f, e.ajustes || {}); const q = levantarCasa(t, h, f); info = { cajas: cajasCasa(f), chimenea: q.chimenea, puerta: [f.puertaX, f.puertaZ ?? f.D] }; }
+  if (e.fortaleza) { // recinto entero sobre terreno llano, con la puerta hacia +z
+    const f = e.fortaleza, plano = planificarPueblo({ forma: 'fortaleza', hasWalls: true, exits: [], ...f }), nada = () => {}, cx = { muro: f.muro, muroCastillo: f.muro, color: f.color };
+    if (f.homenaje && plano.fortaleza.torre) plano.fortaleza.torre.alto = f.homenaje;
+    levantarMuralla(t, plano, cx, nada); levantarFortaleza(t, plano, cx, nada, []);
+  }
   if (e.cerca) cercas.levantarCerca(t, { x: -e.largo / 2, z: 0 }, { x: e.largo / 2, z: 0 }, e.cerca);
   if (e.pieza) SUELTAS[e.pieza](t.sitio(0, 0, 0), ...(e.args || []));
   const u = new Map(); let n = 0;          // une las parcelas de cada material

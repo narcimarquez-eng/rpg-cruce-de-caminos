@@ -23,7 +23,7 @@ func _ready() -> void:
 	e.tonemap_white = 6.0
 	e.fog_enabled = true
 	e.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-	e.fog_density = 0.0065
+	e.fog_density = 0.0046
 	e.fog_light_color = Color(0.60, 0.63, 0.70)
 	e.fog_sun_scatter = 0.12
 	e.fog_aerial_perspective = 0.35
