@@ -1,10 +1,12 @@
 class_name Calidad
 extends Node
-## Vigila la fluidez: si los fps se quedan bajos, baja un escalón la resolución 3D (la interfaz sigue nítida).
+## Vigila la fluidez: si los fps se quedan bajos, baja un escalón la hierba y la resolución 3D.
+## La interfaz sigue siempre nítida.
 
-const ESCALONES: Array[float] = [1.0, 0.85, 0.7, 0.58]
+const ESCALONES := [[1.0, 1.0], [0.6, 0.9], [0.35, 0.8], [0.35, 0.68], [0.2, 0.58]]     ## [hierba, resolución]
 const MINIMO := 38.0
 const PERIODO := 2.5
+var pasto: Pasto
 var _nivel := 0
 var _t := -8.0          ## margen para la carga inicial
 var _n := 0
@@ -17,6 +19,7 @@ func _process(d: float) -> void:
 	if _t >= PERIODO:
 		if _n / _t < MINIMO and _nivel < ESCALONES.size() - 1:
 			_nivel += 1
-			get_viewport().scaling_3d_scale = ESCALONES[_nivel]
+			pasto.cantidad(ESCALONES[_nivel][0])
+			get_viewport().scaling_3d_scale = ESCALONES[_nivel][1]
 		_t = 0.0
 		_n = 0

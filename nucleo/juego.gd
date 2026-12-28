@@ -18,7 +18,10 @@ func _ready() -> void:
 	jugador.conectar(mandos, camara)
 	camara.seguir(jugador, mandos)
 	camara.make_current()
-	add_child(Calidad.new())
+	$Cruce/Pasto.pisa = jugador
+	var calidad := Calidad.new()
+	calidad.pasto = $Cruce/Pasto
+	add_child(calidad)
 	_interfaz()
 	get_window().size_changed.connect(_escalar)
 	_escalar()

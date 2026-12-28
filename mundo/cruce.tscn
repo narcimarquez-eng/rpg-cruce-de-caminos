@@ -1,8 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 [ext_resource type="Script" path="res://mundo/terreno.gd" id="1"]
 [ext_resource type="Script" path="res://render/entorno.gd" id="2"]
 [ext_resource type="Script" path="res://mundo/aldea.gd" id="3"]
 [ext_resource type="Script" path="res://mundo/bosque.gd" id="4"]
+[ext_resource type="Script" path="res://mundo/pasto.gd" id="5"]
 [node name="Cruce" type="Node3D"]
 [node name="Terreno" type="Node3D" parent="."]
 script = ExtResource("1")
@@ -13,4 +14,7 @@ script = ExtResource("3")
 terreno = NodePath("../Terreno")
 [node name="Bosque" type="Node3D" parent="." node_paths=PackedStringArray("terreno")]
 script = ExtResource("4")
+terreno = NodePath("../Terreno")
+[node name="Pasto" type="Node3D" parent="." node_paths=PackedStringArray("terreno")]
+script = ExtResource("5")
 terreno = NodePath("../Terreno")

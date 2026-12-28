@@ -8,6 +8,7 @@ const N := 257
 const CELDA := 0.5
 const TROZO := 16.0
 
+var alturas: ImageTexture
 var datos: PackedFloat32Array
 var _lejos: PackedFloat32Array
 var _control: Image
@@ -16,7 +17,8 @@ func _ready() -> void:
 	datos = _leer("altura_cerca.bin")
 	_lejos = _leer("altura_lejos.bin")
 	_control = (load("res://assets/terreno/control.png") as Texture2D).get_image()
-	var mat := GestorMateriales.terreno(_textura(datos, N), CELDA, 0.0)
+	alturas = _textura(datos, N)
+	var mat := GestorMateriales.terreno(alturas, CELDA, 0.0)
 	var malla := PlaneMesh.new()
 	malla.size = Vector2(TROZO, TROZO)
 	malla.subdivide_width = int(TROZO / CELDA) - 1
