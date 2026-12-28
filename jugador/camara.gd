@@ -13,6 +13,7 @@ var distancia := 4.4
 var _real := 4.4
 var _centro := Vector3.ZERO
 var _quieta := 0.0            ## segundos desde el último gesto de cámara
+var _temblor := 0.0
 var _esfera := SphereShape3D.new()
 
 func _init() -> void:
@@ -46,7 +47,13 @@ func _process(d: float) -> void:
 	basis = Basis.from_euler(Vector3(inclinacion, giro, 0))
 	var libre := _hueco(_centro, basis.z * distancia)
 	_real = minf(libre, lerpf(_real, libre, 1.0 - exp(-5.0 * d)))   # se acerca al instante, se aleja suave
+	_temblor = move_toward(_temblor, 0.0, d * 0.5)
+	h_offset = randf_range(-1, 1) * _temblor
+	v_offset = randf_range(-1, 1) * _temblor
 	position = _centro + basis.z * _real
+
+func sacudir(fuerza: float) -> void:
+	_temblor = maxf(_temblor, fuerza)
 
 func _hueco(desde: Vector3, brazo: Vector3) -> float:
 	var q := PhysicsShapeQueryParameters3D.new()

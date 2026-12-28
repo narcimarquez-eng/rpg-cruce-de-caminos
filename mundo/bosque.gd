@@ -8,7 +8,7 @@ const ESPECIES := {
 	"abeto": {"tamano": Vector2(11.03, 18.4), "tinte": Color(0.92, 1.0, 0.72), "fuste": 0.42},
 	"liquidambar": {"tamano": Vector2(11.77, 17.34), "tinte": Color(0.86, 0.80, 0.50), "fuste": 0.36},
 }
-const CERCA := Vector2(12, 16)        ## metros en que se funde el primer nivel con el segundo
+const CERCA := Vector2(9, 13)        ## metros en que se funde el primer nivel con el segundo
 const LEJOS := Vector2(42, 50)
 const SOMBRA := 60.0
 const MARGEN := 1.5

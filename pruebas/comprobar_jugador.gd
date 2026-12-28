@@ -10,6 +10,7 @@ func _initialize() -> void:
 	root.add_child(j)
 	await pasos(40)
 	p = j.jugador
+	j.orco.queue_free()      # aquí se mide el movimiento; el combate tiene su propia prueba
 	ver("en el suelo al empezar", p.is_on_floor(), "desfase %.3f m" % (p.position.y - suelo()))
 	var a := p.position
 	j.mandos.tactil = Vector2(0, -1)

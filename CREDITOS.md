@@ -2,6 +2,8 @@
 | Recurso | Origen | Licencia |
 |---|---|---|
 | Aren y armadura Centinela de Ceniza | Estudio propio `Armaduras-glb` | Repositorio propio, sin licencia declarada |
+| Orco de guerra (`drogath`) | Kit propio `Enemigos-juveniles-` (`kit-web`) | Repositorio propio, sin licencia declarada |
+| Herrero y tabernero | Generador de aldeanos de `Armaduras-glb`, con `herramientas/extraer_personaje.mjs` | Repositorio propio, sin licencia declarada |
 | Cabeza, piel y manos | MakeHuman | CC0 1.0 |
 | Animaciones base | Universal Animation Library, Quaternius | CC0 1.0 |
 | Motor | Godot Engine | MIT |

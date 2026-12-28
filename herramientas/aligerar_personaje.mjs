@@ -9,6 +9,8 @@ await MeshoptSimplifier.ready;
 const doc = await new NodeIO().registerExtensions(ALL_EXTENSIONS).read(ent), root = doc.getRoot();
 const tri = () => root.listMeshes().reduce((s, m) => s + m.listPrimitives().reduce((a, p) => a + (p.getIndices()?.getCount() ?? p.getAttribute('POSITION').getCount()) / 3, 0), 0);
 const antes = tri();
+// CLIPS=idle,talk… deja solo esas animaciones
+if (process.env.CLIPS) root.listAnimations().filter(c => !process.env.CLIPS.split(',').includes(c.getName())).forEach(c => c.dispose());
 await doc.transform(dedup(), weld(), resample());
 if (process.env.VER) for (const m of root.listMeshes()) for (const p of m.listPrimitives()) console.log(m.getName(), Math.round(p.getIndices().getCount() / 3), p.getMaterial()?.getName());
 const ratio = Math.min(1, +meta / antes);
@@ -16,7 +18,7 @@ for (const m of root.listMeshes()) for (const p of m.listPrimitives()) {
   const n = p.getIndices().getCount() / 3, mat = p.getMaterial()?.getName() || '';
   if (n < 300) continue;
   const cara = /Rostro/.test(mat), pelo = /Cabello/.test(mat);   // la cara conserva más; el pelo no admite tanta poda
-  simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio: Math.min(1, ratio * (cara ? 1.8 : pelo ? 1.3 : 1)), error: pelo ? .02 : .006, lockBorder: false });
+  simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio: Math.min(1, ratio * (cara ? 1.8 : pelo ? 1.3 : 1)), error: +(process.env.ERROR || 0) || (pelo ? .02 : .006), lockBorder: false });
 }
 // 1K solo donde se mira de cerca (cara, peto, escudo); el resto a la mitad
 const cerca = new Set(root.listMaterials().filter(m => /Rostro|Peto|Escudo/.test(m.getName())).flatMap(m => [m.getBaseColorTexture(), m.getNormalTexture()]).filter(Boolean));

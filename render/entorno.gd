@@ -41,12 +41,10 @@ func _ready() -> void:
 	sol.light_color = Color(1.0, 0.80, 0.58)
 	sol.light_energy = 1.75
 	sol.shadow_enabled = true
-	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sol.directional_shadow_max_distance = 70
+	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sol.directional_shadow_max_distance = 60
 	sol.directional_shadow_blend_splits = true
-	sol.directional_shadow_split_1 = 0.08
-	sol.directional_shadow_split_2 = 0.2
-	sol.directional_shadow_split_3 = 0.45
+	sol.directional_shadow_split_1 = 0.22       # dos tramos: la mitad de coste en el bosque
 	sol.shadow_bias = 0.04
 	sol.shadow_normal_bias = 1.2
 	sol.shadow_blur = 1.3

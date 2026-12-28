@@ -1,8 +1,12 @@
 class_name Jugador
 extends CharacterBody3D
-## Movimiento del protagonista: caminar, correr, saltar y esquivar.
+## Movimiento del protagonista: caminar, correr, saltar, esquivar y combatir.
 
-enum Estado { SUELO, AIRE, ATERRIZA, ESQUIVA }
+signal caido
+signal acierto(fuerte: bool)
+signal herido
+
+enum Estado { SUELO, AIRE, ATERRIZA, ESQUIVA, ATACA, HERIDO, MUERTO }
 
 const CORRER := 4.9
 const ACELERA := 16.0
@@ -15,28 +19,45 @@ const MEMORIA := 0.15         ## un botón pulsado un poco antes también cuenta
 const ESQUIVA_VEL := 6.4
 const ESQUIVA_RUEDA := 0.60   ## segundos de avance
 const ESQUIVA_FIN := 0.80
+const INTOCABLE := 0.52       ## durante la esquiva no recibe golpes
 const LIMITE := 60.0
+# Tajo y golpe fuerte encadenado: impacto = cuándo corta; enlace = desde cuándo se puede encadenar
+const GOLPES := [
+	{"anim": "normal_slash", "impacto": 0.27, "enlace": 0.50, "fin": 0.95, "dano": 14.0},
+	{"anim": "normal_heavy", "impacto": 0.38, "enlace": 0.72, "fin": 1.05, "dano": 24.0},
+]
+const ALCANCE := 2.5
+const BUSCA := 3.6            ## el golpe se orienta solo hacia un enemigo así de cerca
 
 @export var modelo: Node3D
 @export var animador: Animador
 var mandos: Mandos
 var camara: CamaraTercera
 var estado := Estado.SUELO
+var vida := Vida.new()
+var filo := 1.0               ## multiplica el daño
 
 var _t := 0.0
 var _sin_suelo := 0.0
 var _quiere_salto := 0.0
 var _quiere_esquiva := 0.0
 var _dir_esquiva := Vector3.FORWARD
+var _quiere_ataque := 0.0
+var _golpe := 0
+var _corto := false
+var _presa: Node3D
+var _paz := 0.0               ## segundos sin combatir: entonces se recupera
 
 func _ready() -> void:
 	animador.preparar(modelo)
+	add_child(vida)
 
 func conectar(m: Mandos, c: CamaraTercera) -> void:
 	mandos = m
 	camara = c
 	m.saltar.connect(func(): _quiere_salto = MEMORIA)
 	m.esquivar.connect(func(): _quiere_esquiva = MEMORIA)
+	m.atacar.connect(func(): _quiere_ataque = 0.35)
 
 func mirada() -> Vector3:
 	return Vector3(sin(modelo.rotation.y), 0, cos(modelo.rotation.y))
@@ -47,6 +68,10 @@ func _physics_process(d: float) -> void:
 	_t += d
 	_quiere_salto -= d
 	_quiere_esquiva -= d
+	_quiere_ataque -= d
+	_paz += d
+	if _paz > 7.0 and vida.viva() and vida.actual < vida.tope:
+		vida.curar(6.0 * d)
 	_sin_suelo = 0.0 if is_on_floor() else _sin_suelo + d
 	var e := mandos.direccion()
 	var deseo := Vector3(e.x, 0, e.y).rotated(Vector3.UP, camara.giro)
@@ -57,6 +82,8 @@ func _physics_process(d: float) -> void:
 				_pasar(Estado.SUELO)
 			if _quiere_esquiva > 0.0 and _sin_suelo < COYOTE:
 				_esquivar(deseo)
+			elif _quiere_ataque > 0.0 and _sin_suelo < COYOTE:
+				_atacar(0, deseo)
 			elif _quiere_salto > 0.0 and _sin_suelo < COYOTE:
 				_saltar()
 			elif _sin_suelo > 0.25:
@@ -75,8 +102,18 @@ func _physics_process(d: float) -> void:
 			velocity.x = _dir_esquiva.x * v
 			velocity.z = _dir_esquiva.z * v
 			_girar(_dir_esquiva, d * 2.0)
-			if _t > ESQUIVA_FIN and (deseo.length() > 0.1 or _t > 1.1):
+			if _t > ESQUIVA_FIN * 0.85 and _quiere_ataque > 0.0:
+				_atacar(0, deseo)
+			elif _t > ESQUIVA_FIN and (deseo.length() > 0.1 or _t > 1.1):
 				_pasar(Estado.SUELO)
+		Estado.ATACA:
+			_golpear(deseo, d)
+		Estado.HERIDO:
+			_frenar(d)
+			if _t > 0.42:
+				_pasar(Estado.SUELO)
+		Estado.MUERTO:
+			_frenar(d)
 	velocity.y = maxf(velocity.y - GRAVEDAD * d, -30.0)
 	move_and_slide()
 	position.x = clampf(position.x, -LIMITE, LIMITE)
@@ -106,6 +143,90 @@ func _esquivar(deseo: Vector3) -> void:
 	_dir_esquiva = deseo.normalized() if deseo.length() > 0.1 else mirada()
 	_pasar(Estado.ESQUIVA)
 	animador.accion("dodge", 0.0, 1.0, 0.06)
+
+func _frenar(d: float) -> void:
+	var h := Vector3(velocity.x, 0, velocity.z).move_toward(Vector3.ZERO, FRENA * 0.6 * d)
+	velocity.x = h.x
+	velocity.z = h.z
+
+func _atacar(n: int, deseo: Vector3) -> void:
+	_quiere_ataque = 0.0
+	_golpe = n
+	_corto = false
+	_paz = 0.0
+	_presa = _buscar(deseo)
+	_pasar(Estado.ATACA)
+	animador.accion(GOLPES[n]["anim"], 0.0, 1.0, 0.08)
+
+## El enemigo cercano que mejor encaja con hacia dónde mira o empuja el jugador.
+func _buscar(deseo: Vector3) -> Node3D:
+	var hacia := deseo.normalized() if deseo.length() > 0.1 else mirada()
+	var mejor: Node3D = null
+	var nota := INF
+	for e: Node3D in get_tree().get_nodes_in_group("enemigos"):
+		var a := e.global_position - global_position
+		a.y = 0
+		if a.length() < BUSCA and (a.length() < 1.6 or hacia.dot(a.normalized()) > -0.2):
+			var k := a.length() - hacia.dot(a.normalized())
+			if k < nota:
+				nota = k
+				mejor = e
+	return mejor
+
+func _golpear(deseo: Vector3, d: float) -> void:
+	var g: Dictionary = GOLPES[_golpe]
+	var paso := Vector3.ZERO
+	if _t < g["impacto"]:
+		var hacia := deseo
+		paso = mirada() * 1.6
+		if is_instance_valid(_presa):
+			hacia = _presa.global_position - global_position
+			hacia.y = 0
+			paso = mirada() * clampf((hacia.length() - 1.55) * 6.0, 0.0, 6.0)      # zancada justa para llegar
+		if hacia.length() > 0.1:
+			_girar(hacia, d * 1.6)
+	var h := Vector3(velocity.x, 0, velocity.z).move_toward(paso, 40.0 * d)
+	velocity.x = h.x
+	velocity.z = h.z
+	if not _corto and _t >= g["impacto"]:
+		_corto = true
+		for e: Node3D in get_tree().get_nodes_in_group("enemigos"):
+			var a := e.global_position - global_position
+			if absf(a.y) < 1.5 and Vector2(a.x, a.z).length() < ALCANCE and mirada().dot(Vector3(a.x, 0, a.z).normalized()) > 0.35:
+				e.recibir(g["dano"] * filo, global_position)
+				acierto.emit(_golpe == 1)
+	if _t >= g["enlace"]:
+		if _quiere_esquiva > 0.0:
+			_esquivar(deseo)
+		elif _quiere_ataque > 0.0:
+			_atacar((_golpe + 1) % GOLPES.size(), deseo)
+		elif _t >= g["fin"] or (deseo.length() > 0.1 and _t > g["enlace"] + 0.12):
+			_pasar(Estado.SUELO)
+
+func recibir(dano: float, desde: Vector3) -> void:
+	if not vida.viva() or (estado == Estado.ESQUIVA and _t < INTOCABLE):
+		return
+	_paz = 0.0
+	vida.quitar(dano)
+	herido.emit()
+	Destello.en(modelo, Color(1.0, 0.25, 0.15))
+	var e := global_position - desde
+	e.y = 0
+	velocity = e.normalized() * 3.5
+	if vida.viva():
+		_pasar(Estado.HERIDO)
+		animador.accion("hit", 0.0, 1.2, 0.05)
+	else:
+		_pasar(Estado.MUERTO)
+		animador.accion("death", 0.0, 1.0, 0.1)
+		caido.emit()
+
+func revivir(donde: Vector3) -> void:
+	position = donde
+	velocity = Vector3.ZERO
+	reset_physics_interpolation()
+	vida.curar(vida.tope)
+	_pasar(Estado.SUELO)
 
 func _pasar(nuevo: Estado) -> void:
 	estado = nuevo

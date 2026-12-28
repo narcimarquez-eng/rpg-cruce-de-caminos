@@ -1,10 +1,11 @@
+// Aldeanos: persona = aldeano:<oficio>[:hombre|mujer|anciano|anciana] (herrero, tabernero, mercader…)
 // node extraer.mjs <Armaduras-glb> <three> <persona> <conjunto(subcadena)|-> <salida.glb> <ratio> [accion js]
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const [repo, three, quien, conjunto, salida, ratio, extra = ''] = process.argv.slice(2);
 const PAG = 'public/assets/aistudio/Parametric_Character_Outfitter___Wardrobe_Studio__10__fc55dc6c.html';
 const TIPO = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
-const DENTRO = 'window.__int = { ROSTRO, PERSONAS, ENEMIGOS, ponerPersona, buildLightweightExportScene, CABEZA, faltanBlender, updateWardrobePieces, getLightExportClips, aligeraClips, loadMeshoptSimplifier, flushPaintedBake, restoreAllClothRestPose, restoreBindPose: typeof restoreBindPose === "function" ? restoreBindPose : null };\n';
+const DENTRO = 'window.__int = { generateVillagerCharacter, ROSTRO, PERSONAS, ENEMIGOS, ponerPersona, buildLightweightExportScene, CABEZA, faltanBlender, updateWardrobePieces, getLightExportClips, aligeraClips, loadMeshoptSimplifier, flushPaintedBake, restoreAllClothRestPose, restoreBindPose: typeof restoreBindPose === "function" ? restoreBindPose : null };\n';
 const srv = http.createServer((q, r) => {
   const f = path.join(repo, decodeURIComponent(q.url.split('?')[0]));
   if (!f.startsWith(repo + path.sep) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
@@ -26,10 +27,10 @@ try {
   const r = await p.evaluate(async ([quien, conjunto, ratio, extra]) => {
     const I = window.__int, E = window.__studio, M = window.__motor, espera = ms => new Promise(ok => setTimeout(ok, ms));
     const info = { conjuntos: window.__tarjetasConjunto.map(q => `${q[1].grado || '-'} ${q[1].clase || '-'} ${q[1].name}`) };
-    const d = (I.PERSONAS[quien] || I.ENEMIGOS[quien]); if (M.cargarPeinado) await M.cargarPeinado(d.q[4]);
+    const oficio = quien.startsWith('aldeano:') && quien.split(':')[1], d = oficio ? null : (I.PERSONAS[quien] || I.ENEMIGOS[quien]); if (oficio) { I.ROSTRO.fijo = true; I.generateVillagerCharacter({ professionId: oficio, gender: quien.split(':')[2] || 'hombre', build: 'fornido' }); await espera(1500); } else { if (M.cargarPeinado) await M.cargarPeinado(d.q[4]);
     I.ROSTRO.fijo = true; const cj = d.conjunto || conjunto;
     const t = window.__tarjetasConjunto.find(q => q[1].name.includes(cj) || q[1].id === cj); info.puesto = t && t[1].name; if (t) t[0].click();
-    I.ponerPersona(quien); await espera(800); if (extra) await (new (async () => {}).constructor('M', 'E', 'I', extra))(M, E, I);
+    I.ponerPersona(quien); await espera(800); } if (extra) await (new (async () => {}).constructor('M', 'E', 'I', extra))(M, E, I);
     I.updateWardrobePieces(); for (let i = 0; i < 80 && (i < 6 || I.faltanBlender()); i++) await espera(400);
     I.flushPaintedBake(); if (I.restoreBindPose) I.restoreBindPose(); I.restoreAllClothRestPose();
     const MS = ratio < 1 ? await I.loadMeshoptSimplifier() : null; info.ms = !!MS;
