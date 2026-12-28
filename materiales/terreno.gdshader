@@ -9,7 +9,7 @@ uniform sampler2D control : filter_linear, repeat_disable;      // R distancia a
 uniform sampler2D ruido : filter_linear_mipmap, repeat_enable;
 uniform float celda = 0.5;        // metros entre muestras del mapa de alturas
 uniform float hueco = 0.0;        // la malla lejana se hunde bajo la cercana
-uniform vec4 tamano_m = vec4(2.0, 1.3, 3.0, 1.6);   // tamaño físico de cada textura
+uniform vec4 tamano_m = vec4(2.0, 1.3, 3.0, 2.0);   // tamaño físico de cada textura
 uniform float fundido : hint_range(0.02, 0.5) = 0.16;
 
 varying highp vec3 pos;
@@ -44,7 +44,8 @@ void capa(int i, vec2 xz, float zona, out vec4 a, out vec4 b) {
 	vec2 o2 = sin(vec2(3.0, 7.0) * (floor(l) + 1.0 + float(i) * 5.0));
 	vec4 a1 = textureGrad(color_altura, vec3(uv + o1, float(i)), dx, dy);
 	vec4 a2 = textureGrad(color_altura, vec3(uv + o2, float(i)), dx, dy);
-	f = smoothstep(0.3, 0.7, f + 0.35 * (a2.a - a1.a));
+	float m = i == 3 ? 0.07 : 0.2;      // en el empedrado, franja estrecha: no parte los cantos
+	f = smoothstep(0.5 - m, 0.5 + m, f + (i == 3 ? 0.12 : 0.35) * (a2.a - a1.a));
 	a = mix(a1, a2, f);
 	b = mix(textureGrad(nra, vec3(uv + o1, float(i)), dx, dy), textureGrad(nra, vec3(uv + o2, float(i)), dx, dy), f);
 }
@@ -90,8 +91,9 @@ void fragment() {
 	col[0].rgb *= mix(vec3(0.58, 0.70, 0.44), vec3(0.56, 0.52, 0.36), c.b * 0.8);
 	col[1].rgb = mix(vec3(dot(col[1].rgb, vec3(0.33))), col[1].rgb, 0.5) * vec3(0.92, 0.88, 0.78);
 	col[2].rgb = mix(vec3(dot(col[2].rgb, vec3(0.33))), col[2].rgb, 0.7) * 0.72;
-	col[3].rgb *= vec3(0.62, 0.59, 0.54);
+	col[3].rgb *= vec3(0.76, 0.735, 0.69);
 	vec3 alb = col[0].rgb * p.x + col[1].rgb * p.y + col[2].rgb * p.z + col[3].rgb * p.w;
+	det[3].rg = mix(vec2(0.5), det[3].rg, 0.6);     // relieve sacado de la foto: más suave
 	vec4 n = det[0] * p.x + det[1] * p.y + det[2] * p.z + det[3] * p.w;
 
 	// Variación grande: rompe la uniformidad vista de lejos
