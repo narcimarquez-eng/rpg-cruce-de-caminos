@@ -19,7 +19,13 @@ func _ready() -> void:
 	e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	e.ambient_light_energy = 1.55
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES
-	e.tonemap_exposure = 1.0
+	# Con ajustes activos, Godot aplica el tono siempre al final. Sin ellos lo hace en cada material
+	# mientras la resolución es 1.0, y al bajarla (Calidad) cambiaría la luz y recompilaría todo.
+	e.adjustment_enabled = true
+	e.adjustment_brightness = 1.13
+	e.adjustment_contrast = 1.02
+	e.adjustment_saturation = 0.84
+	e.tonemap_exposure = 0.72
 	e.tonemap_white = 6.0
 	e.fog_enabled = true
 	e.fog_mode = Environment.FOG_MODE_EXPONENTIAL

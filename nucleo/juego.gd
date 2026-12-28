@@ -13,6 +13,7 @@ var mandos := Mandos.new()
 var camara := CamaraTercera.new()
 var tactil := MandosTactiles.new()
 var interfaz := Interfaz.new()
+var velo := Velo.new()
 var mision := Mision.new()
 var herrero := Aldeano.new("herrero", "Herrero")
 var tabernero := Aldeano.new("tabernero", "Tabernero")
@@ -27,17 +28,22 @@ func _ready() -> void:
 	add_child(camara)
 	jugador.conectar(mandos, camara)
 	camara.seguir(jugador, mandos)
-	camara.make_current()
 	$Cruce/Pasto.pisa = jugador
 	var calidad := Calidad.new()
 	calidad.pasto = $Cruce/Pasto
-	add_child(calidad)
 	add_child(mision)
 	_interfaz()
 	_poblar()
 	_combate()
 	get_window().size_changed.connect(_escalar)
 	_escalar()
+	mandos.bloqueado = true
+	add_child(velo)
+	velo.listo.connect(func():
+		camara.make_current()
+		mandos.bloqueado = false
+		add_child(calidad))
+	velo.preparar(terreno, [jugador.modelo, orco.modelo])
 
 func _suelo(p: Vector2) -> Vector3:
 	return Vector3(p.x, terreno.altura(p.x, p.y) + 0.05, p.y)

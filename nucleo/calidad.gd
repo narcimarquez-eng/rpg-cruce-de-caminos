@@ -8,7 +8,7 @@ const MINIMO := 38.0
 const PERIODO := 2.5
 var pasto: Pasto
 var _nivel := 0
-var _t := -8.0          ## margen para la carga inicial
+var _t := -3.0          ## margen tras levantarse el velo de carga
 var _n := 0
 
 func _process(d: float) -> void:
