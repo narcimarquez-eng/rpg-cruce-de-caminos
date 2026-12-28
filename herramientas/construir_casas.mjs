@@ -1,0 +1,129 @@
+// Construye la taberna y el poste del cruce (las demás casas salen de exportar_pueblo.mjs): paredes con huecos, vigas biseladas y tejado por hiladas.
+// Las UV van en metros; los materiales se asignan en Godot por nombre.   node construir_casas.mjs <carpeta de salida>
+import { Document, NodeIO } from '@gltf-transform/core';
+const add = (a, b, k = 1) => a.map((v, i) => v + b[i] * k), sub = (a, b) => add(a, b, -1), mul = (a, k) => a.map(v => v * k), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], uni = a => mul(a, 1 / Math.hypot(...a)), mix = (a, b, t) => add(a, sub(b, a), t);
+const suave = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, Y = [0, 1, 0];
+let M, semilla, alero;
+const az = (a = 0, b = 1) => { semilla = (semilla * 16807) % 2147483647; return a + (b - a) * semilla / 2147483647; };
+// Oclusión y suciedad horneadas en el vértice: junto al suelo y bajo el alero
+const tono = p => (.58 + .42 * suave(p[1], -.1, .9)) * (alero ? 1 - .42 * suave(p[1], alero - 1, alero) * (p[1] < alero + .05 ? 1 : 0) : 1);
+const mat = m => M[m] ||= { p: [], n: [], t: [], c: [], i: [] };
+function vert(m, p, n, uv, k) { const g = mat(m), t = m == 'pizarra' ? k : tono(p) * k; g.p.push(...p); g.n.push(...n); g.t.push(uv[0], -uv[1]); g.c.push(t, t, t, 1); return g.p.length / 3 - 1; }
+// Cuadrilátero a-b-c-d (antihorario visto desde fuera), subdividido
+function cara(m, a, b, c, d, uv, { nx = 1, ny = 1, k = 1, nrm } = {}) {
+  const n = nrm || uni(cruz(sub(b, a), sub(d, a))), g = mat(m), id = [];
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const u = i / nx, v = j / ny; id.push(vert(m, mix(mix(a, b, u), mix(d, c, u), v), n, mix(mix(uv[0], uv[1], u), mix(uv[3], uv[2], u), v), k)); }
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const q = j * (nx + 1) + i, r = q + nx + 1; g.i.push(id[q], id[q + 1], id[r + 1], id[q], id[r + 1], id[r]); }
+}
+// Pieza biselada: centro, tamaño (el eje Y local es el largo), ejes propios
+function pieza(m, c, t, ej = [[1, 0, 0], Y, [0, 0, 1]], bis = .018, k = az(.82, 1.05)) {
+  const h = mul(t, .5), P = v => add(add(add(c, ej[0], v[0]), ej[1], v[1]), ej[2], v[2]), D = v => uni(add(add(mul(ej[0], v[0]), ej[1], v[1]), ej[2], v[2])), o = [az(0, 3), az(0, 3)];
+  bis = Math.min(bis, ...h.map(x => x * .6)); const g = mat(m);
+  for (let e = 0; e < 3; e++) for (const s of [-1, 1]) {
+    const u = (e + 1) % 3, v = (e + 2) % 3, pt = (a, b) => { const x = [0, 0, 0]; x[e] = s * h[e]; x[u] = a * (h[u] - bis); x[v] = b * (h[v] - bis); return x; }, q = s > 0 ? [[-1, -1], [1, -1], [1, 1], [-1, 1]] : [[-1, -1], [-1, 1], [1, 1], [1, -1]];
+    const w = q.map(([a, b]) => pt(a, b)), uv = w.map(x => e == 1 ? [x[0] + o[0], x[2] + o[1]] : [(e == 0 ? x[2] : x[0]) + o[0], x[1] + o[1]]), L = m == 'pizarra' ? 1 : Math.max(1, Math.round(t[1] / 1.2));
+    const eje = {}; const dU = Math.abs(w[1][1] - w[0][1]) > .01; cara(m, ...w.map(P), uv, { nx: e != 1 && dU ? L : 1, ny: e != 1 && !dU ? L : 1, k, nrm: D([0, 0, 0].map((_, i) => i == e ? s : 0)) });
+  }
+  for (let e = 0; e < 3; e++) for (const a of [-1, 1]) for (const b of [-1, 1]) {      // aristas
+    const u = (e + 1) % 3, v = (e + 2) % 3, n = [0, 0, 0]; n[u] = a; n[v] = b; const q = (z, w) => { const x = [0, 0, 0]; x[e] = z * (h[e] - bis); x[u] = a * (h[u] - (w ? bis : 0)); x[v] = b * (h[v] - (w ? 0 : bis)); return x; };
+    let w = [q(-1, 0), q(1, 0), q(1, 1), q(-1, 1)]; const N = D(n); if (dot(cruz(sub(P(w[1]), P(w[0])), sub(P(w[3]), P(w[0]))), N) < 0) w.reverse();
+    cara(m, ...w.map(P), w.map(x => [x[0] + x[2] + o[0], x[1] + o[1]]), { k: k * 1.08, nrm: N });
+  }
+  for (const a of [-1, 1]) for (const b of [-1, 1]) for (const d of [-1, 1]) { const s = [a, b, d], N = D(s), w = [0, 1, 2].map(e => P(s.map((q, i) => q * (h[i] - (i == e ? 0 : bis))))); if (dot(cruz(sub(w[1], w[0]), sub(w[2], w[0])), N) < 0) w.reverse(); g.i.push(...w.map(p => vert(m, p, N, [o[0], o[1]], k))); }
+}
+// Viga entre dos puntos; n = hacia fuera de la pared
+function viga(a, b, ancho, grueso, n, m = 'madera', bis = .02) { const d = sub(b, a), y = uni(d), z = uni(sub(n, mul(y, dot(n, y)))); pieza(m, mix(a, b, .5), [ancho * az(.92, 1.08), Math.hypot(...d), grueso], [uni(cruz(y, z)), y, z], bis); }
+// Pared con huecos {x, y, w, h, tipo}; o = esquina inferior izquierda vista desde fuera
+function pared(m, o, u, w, h, huecos = []) {
+  const n = uni(cruz(u, Y)), P = (x, y, z = 0) => add(add(add(o, u, x), Y, y), n, z), xs = [0, w], ys = [0, h], of = [az(0, 5), az(0, 5)];
+  for (const q of huecos) { xs.push(q.x, q.x + q.w); ys.push(q.y, q.y + q.h); } xs.sort((a, b) => a - b); ys.sort((a, b) => a - b);
+  for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < ys.length - 1; j++) {
+    const [x0, x1, y0, y1] = [xs[i], xs[i + 1], ys[j], ys[j + 1]]; if (x1 - x0 < .001 || y1 - y0 < .001) continue;
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; if (huecos.some(q => cx > q.x && cx < q.x + q.w && cy > q.y && cy < q.y + q.h)) continue;
+    cara(m, P(x0, y0), P(x1, y0), P(x1, y1), P(x0, y1), [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(q => [q[0] + of[0], q[1] + of[1]]), { nx: Math.ceil((x1 - x0) / 1.2), ny: Math.ceil((y1 - y0) / .5) });
+  }
+  for (const q of huecos) {
+    const f = .26, a = P(q.x, q.y), b = P(q.x + q.w, q.y), c = P(q.x + q.w, q.y + q.h), d = P(q.x, q.y + q.h), at = p => add(p, n, -f);
+    for (const [s, t] of [[b, a], [c, b], [d, c], [a, d]]) { const l = Math.hypot(...sub(t, s)); cara(m, t, s, at(s), at(t), [[0, 0], [l, 0], [l, f], [0, f]], { k: .7 }); }
+    const V = (x0, y0, x1, y1, an, gr, z, mm) => viga(P(q.x + x0, q.y + y0, z), P(q.x + x1, q.y + y1, z), an, gr, n, mm), { w: W, h: H } = q;
+    V(-.07, -.05, -.07, H + .05, .16, .2, 0); V(W + .07, -.05, W + .07, H + .05, .16, .2, 0); V(-.24, H + .08, W + .24, H + .08, .2, .26, .02);
+    if (q.tipo == 'puerta') {
+      const np = 5; for (let i = 0; i < np; i++) V((i + .5) * W / np, 0, (i + .5) * W / np, H, W / np - .012, .06, -.17 + az(-.008, .008));
+      for (const y of [.35, H - .4]) V(.02, y, W - .15, y, .07, .025, -.125, 'hierro');
+      V(W - .16, H * .46, W - .16, H * .46 + .2, .035, .05, -.1, 'hierro');
+      pieza('piedra', P(q.x + W / 2, q.y - .09, .34), [W + .5, .2, .75], [u, Y, n], .03);
+    } else {
+      cara('ventana', P(q.x, q.y, -.2), P(q.x + W, q.y, -.2), P(q.x + W, q.y + H, -.2), P(q.x, q.y + H, -.2), [[0, 0], [1, 0], [1, 1], [0, 1]], { nx: 2, ny: 2 });
+      V(W / 2, 0, W / 2, H, .05, .06, -.16); V(0, H * .55, W, H * .55, .05, .06, -.16); V(-.2, -.06, W + .2, -.06, .13, .34, .05);
+      if (q.hojas) for (const s of [-1, 1]) { const x = s < 0 ? -.16 - W * .27 : W + .16 + W * .27; for (let i = -1; i <= 1; i++) V(x + i * W * .17, 0, x + i * W * .17, H, W * .165, .045, .05); for (const y of [.18, H - .18]) V(x - W * .25, y, x + W * .25, y, .08, .03, .085); }
+    }
+  }
+}
+// Faldón de pizarra por hiladas solapadas. o = esquina baja, a = a lo largo, s = pendiente arriba
+function faldon(o, a, s, La, Ls, hundido = 0) {
+  const n = uni(cruz(a, s)), paso = .30, filas = Math.ceil(Ls / paso), nx = Math.max(2, Math.round(La / .42)), H = x => -hundido * Math.sin(Math.PI * Math.min(1, Math.max(0, x / La)));
+  const P = (x, y, z) => add(add(add(add(o, a, x), s, y), n, z), Y, H(x));
+  for (let f = 0; f < filas; f++) {
+    const y0 = f * paso, y1 = Math.min(Ls, y0 + paso * 1.35), des = (f % 2) * .21; let prev;
+    for (let i = 0; i <= nx; i++) {
+      const x0 = Math.max(0, i * La / nx - des), x1 = Math.min(La, (i + 1) * La / nx - des); if (x1 - x0 < .02) continue;
+      const j = az(-.035, .02), z = .055 + az(-.012, .016), k = az(.72, 1.08), g = .006, A = P(x0 + g, y0 + j, z), B = P(x1 - g, y0 + j, z), C = P(x1 - g, y1, .012), D = P(x0 + g, y1, .012), uv = [[x0, y0 + j], [x1, y0 + j], [x1, y1], [x0, y1]];
+      cara('pizarra', A, B, C, D, uv, { k }); const A2 = P(x0 + g, y0 + j, z - .05), B2 = P(x1 - g, y0 + j, z - .05); cara('pizarra', A2, B2, B, A, [[x0, 0], [x1, 0], [x1, .05], [x0, .05]], { k: k * .6 });
+    }
+  }
+  cara('madera', P(0, 0, -.02), P(0, Ls, -.02), P(La, Ls, -.02), P(La, 0, -.02), [[0, 0], [0, Ls], [La, Ls], [La, 0]], { k: .4 });
+}
+function tejado(W, D, y, pend, vuelo, sag) {      // cumbrera a lo largo de z
+  const an = Math.atan(pend), Ls = (W / 2 + vuelo) / Math.cos(an), yc = y + W / 2 * pend, yb = y - vuelo * pend, L = D + 2 * vuelo;
+  for (const s of [-1, 1]) {
+    faldon([s * (W / 2 + vuelo), yb + .1, s * L / 2], [0, 0, -s], [-s * Math.cos(an), Math.sin(an), 0], L, Ls, sag);
+    for (const z of [-1, 1]) viga([s * (W / 2 + vuelo + .02), yb + .02, z * (L / 2 - .05)], [0, yc + .04, z * (L / 2 - .05)], .24, .09, [0, 0, z]);
+    for (let z = -L / 2 + .5; z < L / 2 - .3; z += .75) viga([s * (W / 2 - .1), y + .1 * pend - .08, z], [s * (W / 2 + vuelo - .06), yb - .04, z], .12, .1, [s, 0, 0]);
+  }
+  const nc = Math.round(L / .42); for (let i = 0; i < nc; i++) { const z = -L / 2 + (i + .5) * L / nc, h = -sag * Math.sin(Math.PI * (z / L + .5)); for (const s of [-1, 1]) pieza('pizarra', [s * .1, yc + .15 + h, z], [.27, L / nc + .03, .045], [[Math.cos(an) * .9, -s * Math.sin(an) * .8, 0], [0, 0, 1], [s * Math.sin(an) * .8, Math.cos(an) * .9, 0]].map(uni), .01, az(.7, 1)); }
+  return yc;
+}
+const repartir = (w, hs, m = 1.35) => { const f = [.1, ...hs.flatMap(q => [q.x - .12, q.x + q.w + .12]), w - .1].sort((a, b) => a - b), r = []; for (let i = 0; i < f.length; i++) { r.push(f[i]); const g = (f[i + 1] ?? f[i]) - f[i], enH = hs.some(q => f[i] > q.x - .2 && f[i] < q.x); if (g > m * 1.2 && !enH) { const n = Math.round(g / m); for (let k = 1; k < n; k++) r.push(f[i] + g * k / n); } } return r; };
+function entramado(o, u, w, h, hs) {      // pies derechos, soleras, travesaños y tornapuntas
+  const n = uni(cruz(u, Y)), P = (x, y) => add(add(add(o, u, x), Y, y), n, .03), xs = repartir(w, hs);
+  viga(P(0, .1), P(w, .1), .22, .2, n); viga(P(0, h - .1), P(w, h - .1), .22, .2, n);
+  xs.forEach((x, i) => { viga(P(x, .15), P(x, h - .15), i == 0 || i == xs.length - 1 ? .24 : .17, .16, n); const b = xs[i + 1]; if (!b || hs.some(q => q.x > x - .05 && q.x < b)) return;
+    if (i == 0) viga(P(x, .2), P(b, h * .62), .15, .13, n); else if (i == xs.length - 2) viga(P(b, .2), P(x, h * .62), .15, .13, n); else viga(P(x, h * .5), P(b, h * .5), .15, .13, n); });
+}
+function casa(nombre, { W, D, h1, h2, vol, pend, frente, lados, alto, chim, porche }, sem) {
+  M = {}; semilla = sem; const b = -.7, Wu = W + 2 * vol, Du = D + 2 * vol; alero = h1 + h2;
+  const L = (w, d, y) => [[[-w / 2, y, d / 2], [1, 0, 0], w, frente], [[w / 2, y, d / 2], [0, 0, -1], d, lados[0]], [[w / 2, y, -d / 2], [-1, 0, 0], w, []], [[-w / 2, y, -d / 2], [0, 0, 1], d, lados[1]]];
+  const guarda = alero; alero = h1; for (const [o, u, w, hs] of L(W, D, b)) pared('piedra', o, u, w, h1 - b, hs.map(q => ({ ...q, y: q.y - b })));
+  // Zócalo, esquinas de sillería y losa de entrada
+  for (const [o, u, w, hs] of L(W, D, 0)) { const n = uni(cruz(u, Y)), pt = hs.filter(q => q.tipo == 'puerta'); let x = -.1; const tr = [...pt.flatMap(q => [q.x - .15, q.x + q.w + .15]), w + .1]; for (let i = 0; i < tr.length; i += 2) { const a = x, c = tr[i]; let z = a; while (z < c - .05) { const l = Math.min(c - z, az(.55, .95)); pieza('piedra', add(add(o, u, z + l / 2), [0, -.12 + az(0, .05), 0]), [l - .015, .95, .26], [u, Y, n], .03); z += l; } x = tr[i + 1]; } }
+  for (const x of [-1, 1]) for (const z of [-1, 1]) for (let y = .38, i = 0; y < h1 - .2; y += .36, i++) pieza('piedra', [x * (W / 2 - .12), y + .17, z * (D / 2 - .12)], i % 2 ? [.62, .34, .34] : [.34, .34, .62], undefined, .03);
+  alero = guarda;
+  for (const [i, [o, u, w]] of L(Wu, Du, h1).entries()) { const n = uni(cruz(u, Y)), hs = (alto[i] || []); pared('revoco', o, u, w, h2, hs); entramado(o, u, w, h2, hs); if (vol) for (let x = .3; x < w - .2; x += .62) viga(add(add(add(o, u, x), Y, -.1), n, -vol - .1), add(add(add(o, u, x), Y, -.1), n, .1), .17, .17, Y); }
+  if (vol) cara('madera', [-Wu / 2, h1, -Du / 2], [Wu / 2, h1, -Du / 2], [Wu / 2, h1, Du / 2], [-Wu / 2, h1, Du / 2], [[0, 0], [Wu, 0], [Wu, Du], [0, Du]], { k: .35 });
+  const y = h1 + h2, yt = y + Wu / 2 * pend; alero = 0;
+  for (const s of [-1, 1]) {      // hastiales
+    const z = s * Du / 2, n = [0, 0, s], N = 8, g = mat('revoco'); for (let i = 0; i < N; i++) { const x0 = -Wu / 2 + i * Wu / N, x1 = x0 + Wu / N, H = x => y + (Wu / 2 - Math.abs(x)) * pend, q = [[x0, y, z], [x1, y, z], [x1, H(x1), z], [x0, H(x0), z]]; if (s < 0) q.reverse(); cara('revoco', ...q, q.map(p => [p[0], p[1]]), { nrm: n, k: .86 }); }
+    const hh = yt - y, P = (x, k) => [x, y + k * hh, z + s * .03]; viga(P(-Wu / 2 * .56, .42), P(Wu / 2 * .56, .42), .18, .15, n); viga(P(0, .45), P(0, .95), .17, .15, n);
+    for (const x of [-1, 1]) { viga(P(x * Wu * .27, .03), P(x * Wu * .27, .42), .17, .14, n); viga(P(x * Wu * .27, .06), P(x * Wu * .1, .4), .13, .12, n); viga(P(x * Wu * .2, .45), P(0, .75), .13, .12, n); }
+    if (s > 0) { const a = .34, c = [0, y + hh * .21, z]; cara('ventana', add(c, [-a, -a, .05]), add(c, [a, -a, .05]), add(c, [a, a, .05]), add(c, [-a, a, .05]), [[0, 0], [1, 0], [1, 1], [0, 1]]); for (const e of [-1, 1]) { viga(add(c, [e * a, -a - .08, .08]), add(c, [e * a, a + .08, .08]), .11, .16, n); viga(add(c, [-a, e * a, .08]), add(c, [a, e * a, .08]), .11, .15, n); } viga(add(c, [0, -a, .07]), add(c, [0, a, .07]), .04, .06, n); }
+  }
+  const yc = tejado(Wu, Du, y, pend, .5, .13);
+  if (chim) { const [cx, cz] = [chim[0] * (W / 2 + .3), chim[1] * D], H = yc + .7; pieza('piedra', [cx, h1 / 2 - .3, cz], [1.0, h1 + .8, 1.5], undefined, .06, .95); pieza('piedra', [cx, (h1 + H) / 2, cz], [.8, H - h1 + .4, 1.0], undefined, .05, .9); pieza('piedra', [cx, H + .2, cz], [1.0, .18, 1.2], undefined, .04, .85); for (const z of [-.25, .25]) pieza('piedra', [cx, H + .42, cz + z], [.3, .34, .3], undefined, .05, .55); }
+  if (porche) { const { x, w, f, y: yp } = porche, z = D / 2; for (const e of [x - w / 2 + .1, x + w / 2 - .1]) { viga([e, .1, z + f - .15], [e, yp, z + f - .15], .2, .2, [0, 0, 1]); pieza('piedra', [e, -.05, z + f - .15], [.36, .5, .36], undefined, .04); viga([e, yp - .7, z + f - .15], [e + (e < x ? .55 : -.55), yp - .05, z + f - .15], .12, .12, [0, 0, 1]); viga([e, yp, z + f], [e, yp + .55, z], .15, .15, Y); }
+    viga([x - w / 2 - .1, yp, z + f - .15], [x + w / 2 + .1, yp, z + f - .15], .2, .18, [0, 0, 1]); const s = uni([0, .62, -f - .25]); faldon([x - w / 2 - .25, yp + .06, z + f + .2], [1, 0, 0], s, w + .5, Math.hypot(.62, f + .25), .03); }
+  return nombre;
+}
+const io = new NodeIO();
+async function guardar(nombre) {
+  const d = new Document(), bf = d.createBuffer(), me = d.createMesh(nombre), ac = (a, t) => d.createAccessor().setArray(a).setType(t).setBuffer(bf); let t = 0;
+  for (const [k, g] of Object.entries(M)) { t += g.i.length / 3; me.addPrimitive(d.createPrimitive().setMaterial(d.createMaterial(k)).setIndices(ac(new Uint32Array(g.i), 'SCALAR')).setAttribute('POSITION', ac(new Float32Array(g.p), 'VEC3')).setAttribute('NORMAL', ac(new Float32Array(g.n), 'VEC3')).setAttribute('TEXCOORD_0', ac(new Float32Array(g.t), 'VEC2')).setAttribute('COLOR_0', ac(new Float32Array(g.c), 'VEC4'))); }
+  d.createScene().addChild(d.createNode(nombre).setMesh(me)); await io.write(`${process.argv[2]}/${nombre}.glb`, d); console.log(nombre, t, 'triángulos', Object.keys(M).join());
+}
+const V = (x, y = 1.05, w = .85, h = .95, hojas = false) => ({ x, y, w, h, hojas }), P = (x, w = 1.1, h = 2.05) => ({ x, y: .02, w, h, tipo: 'puerta' });
+casa('taberna', { W: 7.4, D: 9, h1: 2.8, h2: 2.3, vol: .45, pend: 1.05, frente: [V(.9, 1.05, 1.1), P(3.1, 1.25, 2.15), V(5.4, 1.05, 1.1)], lados: [[V(1.4), V(4), V(6.6)], [V(2), V(6)]], alto: { 0: [V(1.3, .75, .9, 1, true), V(3.7, .75, .9, 1), V(6.1, .75, .9, 1, true)], 1: [V(2, .75), V(6.8, .75)], 3: [V(2, .75), V(6.8, .75)] }, chim: [-1, .1], porche: { x: 0, w: 3.2, f: 1.7, y: 2.5 } }, 23); await guardar('taberna');
+M = {}; semilla = 5; alero = 0;      // poste indicador del cruce
+viga([0, -.5, 0], [.03, 2.75, .02], .17, .17, [0, 0, 1], 'madera', .03); pieza('madera', [.03, 2.8, .02], [.27, .08, .27], undefined, .03);
+[[2.35, 72, 1], [2.0, 165, 1], [1.65, 262, 1], [1.3, 340, 1]].forEach(([y, g]) => { const a = g * Math.PI / 180, u = [Math.sin(a), 0, -Math.cos(a)], n = [u[2], 0, -u[0]]; viga(add([0, y, 0], u, -.22), add([0, y + .02, 0], u, 1.0), .25, .045, n, 'madera', .012); });
+for (let i = 0; i < 7; i++) { const a = i * .9; pieza('piedra', [Math.cos(a) * .27, .02, Math.sin(a) * .27], [az(.2, .32), az(.18, .32), az(.2, .3)], [[Math.cos(a), 0, Math.sin(a)], Y, [-Math.sin(a), 0, Math.cos(a)]], .06); }
+await guardar('poste');

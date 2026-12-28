@@ -7,6 +7,10 @@ const VISTAS := {
 	"Ras de suelo": [2.2, 0.45, 5.6, 20, -5],
 	"Camino al bosque": [-9.5, 1.8, -16, 25, -4],
 	"Hacia el sol": [15, 1.9, -9, 150, -4],
+	"Aldea": [34, 1.9, -19, 2, 0],
+	"Plaza": [38.5, 1.8, -28.5, 40, 3],
+	"Bosque": [-19, 1.8, -33, 20, 4],
+	"Cabaña": [-9, 1.8, -25, -40, 2],
 	"Aérea": [14, 34, 44, 18, -42],
 	"Cenital": [0, 60, 0, 0, -90],
 }
@@ -50,6 +54,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func _interfaz() -> void:
 	var capa := CanvasLayer.new()
+	capa.name = "Interfaz"
 	add_child(capa)
 	rotulo.position = Vector2(20, 14)
 	rotulo.add_theme_font_size_override("font_size", 24)

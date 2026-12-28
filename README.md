@@ -10,3 +10,6 @@ RPG medieval en tercera persona hecho con Godot 4.5 (renderizador Compatibility,
 - `herramientas/web.sh`: exporta la versión web en `pagina/`.
 
 Para abrirlo: importa `project.godot` con Godot 4.5.
+
+Para traer de nuevo las casas cuando cambie el Creador de Pueblos:
+`node herramientas/exportar_pueblo.mjs <Mundos-2.0> <paquete three> assets/modelos herramientas/aldea.json`

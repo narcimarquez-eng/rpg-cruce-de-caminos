@@ -17,7 +17,9 @@ canvas{display:block;outline:none;touch-action:none}
 <script src="index.js"></script>
 <script>
 {
-  const PARTES = __PARTES__, TOTAL = __TOTAL__; let n = 0;
+  const gl = document.createElement('canvas').getContext('webgl2');
+  // Dos paquetes iguales salvo el formato de las texturas: s = ordenador (S3TC), e = tableta y móvil (ETC2).
+  const LOTE = gl?.getExtension('WEBGL_compressed_texture_s3tc') ? __S__ : __E__, PARTES = LOTE.partes, TOTAL = LOTE.total; gl?.getExtension('WEBGL_lose_context')?.loseContext(); let n = 0;
   const barra = document.querySelector('#barra i'), aviso = document.getElementById('aviso'), carga = document.getElementById('carga');
   const fallo = e => { console.error(e); carga.hidden = false; aviso.textContent = 'No se pudo abrir el juego: ' + (e?.message || e) + '. Recarga la página para intentarlo otra vez.'; };
   // El motor se guarda comprimido: aquí se descarga, se mide y se descomprime.

@@ -40,9 +40,9 @@ func _initialize() -> void:
 	var peor := 0.0
 	var cam := INF
 	var volando := 0
+	var donde := {}
 	for i in 70:
-		p.position = Vector3(randf_range(-60, 60), 0, randf_range(-60, 60))
-		p.position.y = suelo() + 0.1
+		p.position = libre()
 		p.velocity = Vector3.ZERO
 		j.mandos.tactil = Vector2.from_angle(randf() * TAU)
 		j.camara.inclinacion = randf_range(-1.2, 0.45)
@@ -52,16 +52,50 @@ func _initialize() -> void:
 			await physics_frame
 			peor = minf(peor, p.position.y - suelo())
 			if k > 5: cam = minf(cam, j.camara.position.y - j.terreno.altura(j.camara.position.x, j.camara.position.z))
-			if i % 5 and p.estado == Jugador.Estado.AIRE: volando += 1
+			if i % 5 and p.estado == Jugador.Estado.AIRE:
+				volando += 1
+				donde[i] = p.position.snapped(Vector3.ONE)
 	ver("no atraviesa el suelo", peor > -0.15, "%.3f m" % peor)
 	ver("la cámara no entra en el suelo", cam > 0.05, "mínimo %.2f m" % cam)
-	ver("no se despega al bajar cuestas", volando < 40, "%d fotogramas" % volando)
+	ver("no se despega al bajar cuestas", volando < 40, "%d fotogramas %s" % [volando, donde])
 	p.position = Vector3(59, 0, 0); p.position.y = suelo() + 0.1
 	j.camara.giro = -PI / 2
 	j.mandos.tactil = Vector2(0, -1)
 	await pasos(90)
 	ver("no sale del mapa", p.position.x <= 60.0, "x %.1f" % p.position.x)
+	await ir(Vector2(33, -40.5), Vector2(33, -48), 150)
+	ver("la taberna le cierra el paso", p.position.z > -44.0, "z %.1f" % p.position.z)
+	for tramo in [[Vector2(1, 1), Vector2(9, -5)], [Vector2(9, -5), Vector2(20, -7)], [Vector2(20, -7), Vector2(34, -15)], [Vector2(34, -15), Vector2(32, -21)], [Vector2(32, -21), Vector2(33.5, -32)], [Vector2(-10, -22), Vector2(-21, -36)], [Vector2(-21, -36), Vector2(-23, -56)], [Vector2(-10, -22), Vector2(-3.4, -29.6)]]:
+		await ir(tramo[0], tramo[1], 420)
+		var falta := tramo[1].distance_to(Vector2(p.position.x, p.position.z)) as float
+		ver("camino libre hasta %s" % tramo[1], falta < 1.0, "falta %.1f m" % falta)
 	quit(1 if mal else 0)
+
+## Un punto al azar donde Aren cabe de pie: ni dentro de una casa ni de un tronco.
+func libre() -> Vector3:
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = CapsuleShape3D.new()
+	q.shape.radius = 0.4
+	q.shape.height = 1.5
+	q.collision_mask = 5
+	while true:
+		var x := randf_range(-60, 60)
+		var z := randf_range(-60, 60)
+		var y := j.terreno.altura(x, z)
+		q.transform.origin = Vector3(x, y + 1.6, z)
+		if j.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty():
+			return Vector3(x, y + 0.1, z)
+	return Vector3.ZERO
+
+func ir(desde: Vector2, hasta: Vector2, n: int) -> void:
+	p.position = Vector3(desde.x, j.terreno.altura(desde.x, desde.y) + 0.1, desde.y)
+	p.velocity = Vector3.ZERO
+	for k in n:
+		var v := hasta - Vector2(p.position.x, p.position.z)
+		if v.length() < 0.6: break
+		j.mandos.tactil = v.normalized().rotated(j.camara.giro)
+		await physics_frame
+	j.mandos.tactil = Vector2.ZERO
 
 func pasos(n: int) -> void:
 	for i in n: await physics_frame

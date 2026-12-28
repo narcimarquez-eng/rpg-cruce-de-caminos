@@ -1,0 +1,184 @@
+class_name Bosque
+extends Node3D
+## Siembra árboles y rocas. Cada especie se dibuja con pocas órdenes: ramas de cerca, versión ligera
+## a media distancia y silueta a lo lejos; un cuarto grupo, invisible, solo da sombra.
+
+const RUTA := "res://assets/modelos/bosque/"
+const ESPECIES := {
+	"abeto": {"tamano": Vector2(11.03, 18.4), "tinte": Color(0.92, 1.0, 0.72), "fuste": 0.42},
+	"liquidambar": {"tamano": Vector2(11.77, 17.34), "tinte": Color(0.86, 0.80, 0.50), "fuste": 0.36},
+}
+const CERCA := Vector2(12, 16)        ## metros en que se funde el primer nivel con el segundo
+const LEJOS := Vector2(42, 50)
+const SOMBRA := 48.0
+const MARGEN := 1.5
+
+@export var terreno: Terreno
+var _grupos := []
+var _ultima := Vector3.INF
+
+func _ready() -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = 20
+	var sitios := {"abeto": [], "liquidambar": []}
+	_sembrar(r, sitios, 4.7, 0.0, 62.0)
+	_sembrar(r, sitios, 6.2, 62.0, 124.0)
+	for e in ESPECIES:
+		_especie(e, sitios[e])
+	_troncos(sitios)
+	_rocas(r)
+
+func _sembrar(r: RandomNumberGenerator, sitios: Dictionary, paso: float, desde: float, hasta: float) -> void:
+	var n := int(hasta / paso)
+	for j in range(-n, n + 1):
+		for i in range(-n, n + 1):
+			var x := (i + r.randf_range(-0.38, 0.38)) * paso
+			var z := (j + r.randf_range(-0.38, 0.38)) * paso
+			var azar := r.randf()
+			var esc := r.randf_range(0.72, 1.08)
+			var giro := r.randf() * TAU
+			var otono := r.randf()
+			var claro := r.randf_range(0.82, 1.12)
+			var lado := maxf(absf(x), absf(z))
+			if lado < desde or lado >= hasta:
+				continue
+			var c := terreno.zona(x, z)
+			# Bosque cerrado donde manda la máscara; fuera, algún árbol suelto
+			var densidad := smoothstep(0.35, 0.7, c.b) * 0.72 + 0.03
+			if azar > densidad or c.r * 6.0 < 3.4 or c.a > 0.12 or c.g > 0.5:
+				continue
+			var borde := c.b < 0.75
+			var e := "liquidambar" if otono < (0.4 if borde else 0.1) else "abeto"
+			var b := Basis(Vector3.UP, giro).scaled(Vector3(esc, esc * r.randf_range(0.92, 1.1), esc))
+			sitios[e].append([Transform3D(b, Vector3(x, terreno.altura_mundo(x, z) - 0.12, z)), Color(claro, claro, claro * r.randf_range(0.85, 1.0))])
+
+func _especie(nombre: String, lista: Array) -> void:
+	var d: Dictionary = ESPECIES[nombre]
+	var esc: Node = load(RUTA + nombre + ".glb").instantiate()
+	var g := {"pos": PackedVector3Array(), "dato": [], "mm": {}}
+	for s in lista:
+		var t: Transform3D = s[0]
+		g["pos"].append(t.origin)
+		g["dato"].append(PackedFloat32Array([
+			t.basis.x.x, t.basis.y.x, t.basis.z.x, t.origin.x, t.basis.x.y, t.basis.y.y, t.basis.z.y, t.origin.y,
+			t.basis.x.z, t.basis.y.z, t.basis.z.z, t.origin.z, s[1].r, s[1].g, s[1].b, 1.0]))
+	var tramos := {"cerca": Vector4(0, 0, CERCA.x, CERCA.y), "lejos": Vector4(CERCA.x, CERCA.y, LEJOS.x, LEJOS.y), "sombra": Vector4(0, 0, 9000, 9001)}
+	for nivel in tramos:
+		var malla: Mesh = (esc.find_child(nivel, true, false) as MeshInstance3D).mesh
+		for i in malla.get_surface_count():
+			var orig: BaseMaterial3D = malla.surface_get_material(i)
+			var hoja := orig.resource_name == "hojas"
+			var m := ShaderMaterial.new()
+			m.shader = load("res://materiales/follaje.gdshader" if hoja else "res://materiales/corteza.gdshader")
+			m.set_shader_parameter("hojas" if hoja else "corteza", orig.albedo_texture)
+			m.set_shader_parameter("tramo", tramos[nivel])
+			if hoja:
+				m.set_shader_parameter("tinte", d["tinte"])
+			malla.surface_set_material(i, m)
+		g["mm"][nivel] = _grupo(malla, lista.size(), nivel == "sombra")
+	var q := QuadMesh.new()
+	var m := ShaderMaterial.new()
+	m.shader = load("res://materiales/arbol_lejano.gdshader")
+	m.set_shader_parameter("silueta", load(RUTA + nombre + "_lejano.png"))
+	m.set_shader_parameter("tamano", d["tamano"])
+	m.set_shader_parameter("tinte", d["tinte"])
+	m.set_shader_parameter("tramo", Vector4(LEJOS.x, LEJOS.y, 9000, 9001))
+	q.material = m
+	g["mm"]["silueta"] = _grupo(q, lista.size(), false)
+	esc.free()
+	_grupos.append(g)
+
+func _grupo(malla: Mesh, n: int, sombra: bool) -> MultiMesh:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = malla
+	mm.instance_count = n
+	mm.visible_instance_count = 0
+	var o := MultiMeshInstance3D.new()
+	o.multimesh = mm
+	o.custom_aabb = AABB(Vector3(-130, -20, -130), Vector3(260, 90, 260))
+	o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if sombra else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(o)
+	return mm
+
+func _process(_d: float) -> void:
+	var c := get_viewport().get_camera_3d()
+	if c and c.global_position.distance_to(_ultima) > 1.0:
+		_ultima = c.global_position
+		_repartir()
+
+## Decide qué árboles van en cada nivel según la distancia a la cámara.
+func _repartir() -> void:
+	for g in _grupos:
+		var b := {"cerca": PackedFloat32Array(), "lejos": PackedFloat32Array(), "sombra": PackedFloat32Array(), "silueta": PackedFloat32Array()}
+		var pos: PackedVector3Array = g["pos"]
+		for i in pos.size():
+			var d := Vector2(pos[i].x - _ultima.x, pos[i].z - _ultima.z).length()
+			var f: PackedFloat32Array = g["dato"][i]
+			if d < CERCA.y + MARGEN:
+				b["cerca"].append_array(f)
+			if d > CERCA.x - MARGEN and d < LEJOS.y + MARGEN:
+				b["lejos"].append_array(f)
+			if d < SOMBRA:
+				b["sombra"].append_array(f)
+			if d > LEJOS.x - MARGEN:
+				b["silueta"].append_array(f)
+		for n in b:
+			var mm: MultiMesh = g["mm"][n]
+			var datos: PackedFloat32Array = b[n]
+			mm.visible_instance_count = datos.size() / 16
+			datos.resize(mm.instance_count * 16)
+			mm.buffer = datos
+
+func _troncos(sitios: Dictionary) -> void:
+	var s := StaticBody3D.new()
+	s.collision_layer = Aldea.CAPA_ESTORBO
+	add_child(s)
+	for e in sitios:
+		for a in sitios[e]:
+			var t: Transform3D = a[0]
+			if maxf(absf(t.origin.x), absf(t.origin.z)) > 62.0:
+				continue
+			var f := CylinderShape3D.new()
+			f.radius = ESPECIES[e]["fuste"] * t.basis.x.length()
+			f.height = 4.0
+			var c := CollisionShape3D.new()
+			c.shape = f
+			c.position = t.origin + Vector3.UP * 1.8
+			s.add_child(c)
+
+func _rocas(r: RandomNumberGenerator) -> void:
+	var esc: Node = load(RUTA + "rocas.glb").instantiate()
+	var mallas := []
+	for mi: MeshInstance3D in esc.find_children("*", "MeshInstance3D", true, false):
+		mallas.append([mi.mesh, mi.mesh.create_convex_shape(true, true)])
+	esc.free()
+	var s := StaticBody3D.new()
+	s.collision_layer = Aldea.CAPA_ESTORBO
+	add_child(s)
+	var puestas := 0
+	for intento in 3000:
+		if puestas >= 70:
+			break
+		var x := r.randf_range(-61, 61)
+		var z := r.randf_range(-61, 61)
+		var c := terreno.zona(x, z)
+		# Cerca de los afloramientos, en el bosque y al borde de los caminos
+		var orilla := c.r * 6.0 > 2.9 and c.r * 6.0 < 4.2
+		if c.a > 0.1 or c.r * 6.0 < 2.9 or r.randf() > 0.06 + 0.7 * float(c.g > 0.15) + 0.2 * c.b + 0.22 * float(orilla):
+			continue
+		var k := r.randf_range(0.3, 0.75) if orilla else r.randf_range(0.5, 1.5)
+		var m: Array = mallas[r.randi() % mallas.size()]
+		var o := MeshInstance3D.new()
+		o.mesh = m[0]
+		o.position = Vector3(x, terreno.altura(x, z) - 0.05 * k, z)
+		o.rotation = Vector3(r.randf_range(-0.15, 0.15), r.randf() * TAU, r.randf_range(-0.15, 0.15))
+		o.scale = Vector3.ONE * k
+		o.visibility_range_end = 45.0 + 35.0 * k
+		add_child(o)
+		var f := CollisionShape3D.new()
+		f.shape = m[1]
+		f.transform = o.transform
+		s.add_child(f)
+		puestas += 1

@@ -19,7 +19,9 @@ sm = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 
 CAMINOS = [[(0, 0), (9, -5), (20, -7), (34, -15), (52, -17), (78, -30), (118, -34)],        # aldea, al este
            [(0, 0), (-7, -9), (-10, -22), (-21, -36), (-23, -56), (-38, -80), (-44, -118)],    # bosque, al norte
            [(0, 0), (-11, 4), (-24, 3), (-38, 12), (-58, 14), (-84, 27), (-118, 28)],        # oeste
-           [(0, 0), (3, 10), (11, 22), (10, 38), (19, 56), (17, 84), (30, 118)]]              # sur
+           [(0, 0), (3, 10), (11, 22), (10, 38), (19, 56), (17, 84), (30, 118)],              # sur
+           [(34, -15), (32, -21), (34, -28), (33, -36)],            # ramal a la plaza
+           [(-10, -22), (-7, -27), (-3, -30)]]                      # senda de la cabaña
 def curva(p, n=14):
     p = np.array(p, float); p = np.vstack([2 * p[0] - p[1], p, 2 * p[-1] - p[-2]]); o = []
     for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
@@ -32,15 +34,18 @@ def distancia(x, z):
         for a, b in zip(c, c[1:]):
             v = b - a; t = np.clip(((x - a[0]) * v[0] + (z - a[1]) * v[1]) / (v @ v), 0, 1); d = np.minimum(d, np.hypot(x - a[0] - t * v[0], z - a[1] - t * v[1]))
     return d
-ALDEA = (33, -34, 17)
+ALDEA = (33, -35, 21)
+CABANA = (0, -36, 9)
 def base(x, z):       # formas grandes: el camino las sigue tal cual
     h = (muestra(R[0], x / 260 + .13, z / 260 + .41) - .5) * 5 + (muestra(R[1], x / 210 + .7, z / 210 + .2) - .5) * 1.6
     r = np.hypot(x, z); h = h * sm(r, 4, 45) ** .7
     h += 7 * np.exp(-(((x + 44) / 24) ** 2 + ((z + 34) / 26) ** 2)) + 4.5 * np.exp(-(((x - 40) / 20) ** 2 + ((z - 38) / 17) ** 2)) + 3 * np.exp(-(((x + 34) / 15) ** 2 + ((z - 42) / 13) ** 2))
     return h + sm(r, 85, 250) * (5 + 26 * muestra(R[2], x / 700 + .3, z / 700 + .6))       # colinas del horizonte
-H_ALDEA = float(base(np.array([[ALDEA[0]]], float), np.array([[ALDEA[1]]], float))[0, 0])
+LLANOS = [(x, z, r, float(base(np.array([[x]], float), np.array([[z]], float))[0, 0])) for x, z, r in (ALDEA, CABANA)]
 def altura(x, z):
-    d = distancia(x, z); al = 1 - sm(np.hypot(x - ALDEA[0], z - ALDEA[1]), ALDEA[2] * .8, ALDEA[2] * 1.7); h = base(x, z) * (1 - al) + H_ALDEA * al
+    d = distancia(x, z); h = base(x, z); al = np.zeros(x.shape)
+    for cx, cz, r, y in LLANOS:
+        a = 1 - sm(np.hypot(x - cx, z - cz), r * .8, r * 1.7); h = h * (1 - a) + y * a; al = np.maximum(al, a)
     fuera = sm(d, 1.4, 8) * (1 - .8 * al)
     h += fuera * ((muestra(R[3], x / 95, z / 95) - .5) * .32 + (muestra(R[1], x / 120 + .5, z / 120) - .5) * 1.7)
     aflora = sm(muestra(R[2], x / 120 + .55, z / 120 + .15), .74, .97) * sm(d, 5, 13) * (1 - al)

@@ -10,6 +10,7 @@ script = ExtResource("1")
 modelo = NodePath("Modelo")
 animador = NodePath("Animador")
 collision_layer = 2
+collision_mask = 5
 floor_max_angle = 0.87
 floor_snap_length = 0.45
 [node name="Forma" type="CollisionShape3D" parent="."]

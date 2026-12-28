@@ -4,7 +4,7 @@ extends Node3D
 
 const HDRI := "res://assets/hdri/kloppenheim_06_puresky.hdr"
 @export var sol_u := 0.613              ## posición horizontal del sol en el HDRI (0-1)
-@export var sol_elevacion := 17.0     ## algo más alto que en la foto: sombras largas pero legibles
+@export var sol_elevacion := 24.0     ## algo más alto que en la foto: sombras largas pero legibles
 
 func _ready() -> void:
 	var p := PanoramaSkyMaterial.new()
@@ -17,7 +17,7 @@ func _ready() -> void:
 	e.background_mode = Environment.BG_SKY
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	e.ambient_light_energy = 1.1
+	e.ambient_light_energy = 1.55
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES
 	e.tonemap_exposure = 1.0
 	e.tonemap_white = 6.0
@@ -39,7 +39,7 @@ func _ready() -> void:
 	add_child(sol)
 	sol.look_at_from_position(hacia_sol, Vector3.ZERO)
 	sol.light_color = Color(1.0, 0.80, 0.58)
-	sol.light_energy = 1.9
+	sol.light_energy = 1.75
 	sol.shadow_enabled = true
 	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sol.directional_shadow_max_distance = 70
@@ -50,3 +50,4 @@ func _ready() -> void:
 	sol.shadow_bias = 0.04
 	sol.shadow_normal_bias = 1.2
 	sol.shadow_blur = 1.3
+	sol.shadow_opacity = 0.84            # la copa real deja pasar algo de luz

@@ -1,6 +1,7 @@
 """Descarga de Poly Haven (CC0) los mapas originales. Uso: python3 descargar_polyhaven.py <carpeta destino>"""
 import json, sys, urllib.request, pathlib, concurrent.futures as cf
-TEXTURAS = ["leafy_grass", "brown_mud_leaves_01", "mossy_rock"]
+TEXTURAS = ["leafy_grass", "brown_mud_leaves_01", "mossy_rock",
+            "stone_wall", "clay_plaster", "rough_wood", "roof_slates_02", "reed_roof_04"]
 MAPAS = {"Diffuse": "diff", "nor_gl": "nor", "arm": "arm", "Displacement": "disp"}   # nor_gl: Godot usa Y+
 HDRI = [("kloppenheim_06_puresky", "2k")]
 dst = pathlib.Path(sys.argv[1]); dst.mkdir(parents=True, exist_ok=True)

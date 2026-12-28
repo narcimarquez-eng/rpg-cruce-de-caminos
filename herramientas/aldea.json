@@ -1,0 +1,113 @@
+[
+ {
+  "nombre": "casa_entramado",
+  "estilo": "european",
+  "semilla": 38,
+  "plantas": 3,
+  "casa": {
+   "id": "c5",
+   "w": 9.2,
+   "d": 8.2,
+   "zona": "plaza"
+  }
+ },
+ {
+  "nombre": "casa_en_ele",
+  "estilo": "fortified",
+  "semilla": 87,
+  "plantas": 2,
+  "casa": {
+   "id": "c12",
+   "w": 7.2,
+   "d": 7.6,
+   "zona": "afueras"
+  }
+ },
+ {
+  "nombre": "casa_buhardilla",
+  "estilo": "fortified",
+  "semilla": 101,
+  "plantas": 3,
+  "casa": {
+   "id": "c14",
+   "w": 9.2,
+   "d": 7.6,
+   "zona": "centro"
+  }
+ },
+ {
+  "nombre": "casa_paja",
+  "estilo": "frontier",
+  "semilla": 45,
+  "plantas": 2,
+  "casa": {
+   "id": "c6",
+   "w": 7.2,
+   "d": 7.6,
+   "zona": "afueras"
+  }
+ },
+ {
+  "nombre": "casa_piedra",
+  "estilo": "fortified",
+  "semilla": 122,
+  "plantas": 3,
+  "casa": {
+   "id": "c17",
+   "w": 9.2,
+   "d": 8.2,
+   "zona": "plaza"
+  }
+ },
+ {
+  "nombre": "pozo",
+  "pieza": "pozo"
+ },
+ {
+  "nombre": "carro",
+  "pieza": "carro",
+  "args": [
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "nombre": "lena",
+  "pieza": "lena",
+  "args": [
+   0,
+   0,
+   2.4,
+   5
+  ]
+ },
+ {
+  "nombre": "abrevadero",
+  "pieza": "abrevadero",
+  "args": [
+   0,
+   0
+  ]
+ },
+ {
+  "nombre": "cerca",
+  "largo": 4,
+  "cerca": {
+   "tipo": "troncos",
+   "col": "#77614a",
+   "alto": 1.05,
+   "pico": true
+  }
+ },
+ {
+  "nombre": "tapia",
+  "largo": 4,
+  "cerca": {
+   "tipo": "piedra",
+   "col": "#9a8f80",
+   "alto": 0.95,
+   "pico": false
+  }
+ }
+]

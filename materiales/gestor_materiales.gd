@@ -17,3 +17,72 @@ static func terreno(alturas: Texture2D, celda: float, hueco: float) -> ShaderMat
 	m.set_shader_parameter("celda", celda)
 	m.set_shader_parameter("hueco", hueco)
 	return m
+
+# --- Edificios -------------------------------------------------------------
+# El nombre del material en el GLB decide la superficie. Escala = repeticiones por unidad de UV.
+# Creador de Pueblos: 1 UV son unos 2 m. Modelos propios (metros = true): 1 UV es 1 m.
+const _SUPERFICIES := {
+	"piedra": ["piedra", 1.0, Color(0.80, 0.79, 0.80)], "cPiedra": ["piedra", 1.0, Color(0.92, 0.91, 0.92)],
+	"trim": ["piedra", 1.0, Color(0.95, 0.93, 0.90)],
+	"cMuro": ["revoco", 1.0, Color(0.80, 0.82, 0.88)], "revoco": ["revoco", 1.0, Color(0.80, 0.74, 0.63)],
+	"cMadera": ["madera", 2.0, Color(2.3, 2.2, 2.1)], "madera": ["madera", 2.0, Color(0.62, 0.46, 0.34)],
+	"cTeja0": ["pizarra", 0.75, Color(0.80, 0.70, 0.66)], "cTeja1": ["pizarra", 0.75, Color(0.66, 0.70, 0.78)],
+	"pizarra": ["pizarra", 0.75, Color(0.66, 0.70, 0.78)], "tejado": ["pizarra", 0.75, Color(0.8, 0.75, 0.72)],
+	"cTeja2": ["paja", 0.9, Color(1.0, 0.92, 0.78)],
+}
+const _MAPAS := "res://assets/materiales/"
+static var _hechos := {}
+
+static func superficie(nombre: String, metros := false) -> Material:
+	var clave := nombre + str(metros)
+	if not _hechos.has(clave):
+		_hechos[clave] = _crear(nombre, metros)
+	return _hechos[clave]
+
+static func _crear(nombre: String, metros: bool) -> Material:
+	if _SUPERFICIES.has(nombre):
+		var s: Array = _SUPERFICIES[nombre]
+		var o := ORMMaterial3D.new()
+		o.albedo_texture = load(_MAPAS + s[0] + "_diff.jpg")
+		o.normal_enabled = true
+		o.normal_texture = load(_MAPAS + s[0] + "_nor.jpg")
+		o.orm_texture = load(_MAPAS + s[0] + "_arm.jpg")
+		o.albedo_color = s[2]
+		o.vertex_color_use_as_albedo = true
+		o.uv1_scale = Vector3.ONE * s[1] * (0.5 if metros else 1.0)
+		o.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		return o
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.roughness = 0.85
+	match nombre:
+		"cCristal", "ventana":
+			m.vertex_color_use_as_albedo = false
+			m.albedo_texture = load(_MAPAS + "ventanas.png")
+			m.emission_enabled = true
+			m.emission_texture = load(_MAPAS + "ventanas_luz.png")
+			m.emission_energy_multiplier = 0.9
+			m.roughness = 0.4
+			if nombre == "ventana":
+				m.uv1_scale = Vector3(0.25, 0.5, 1)
+				m.uv1_offset = Vector3(0, 0.5, 0)
+		"cHoja":
+			m.albedo_texture = load(_MAPAS + "enredadera.png")
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			m.alpha_scissor_threshold = 0.4
+			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		"agua":
+			m.vertex_color_use_as_albedo = false
+			m.albedo_color = Color(0.03, 0.05, 0.05)
+			m.roughness = 0.06
+		"hierro":
+			m.albedo_color = Color(0.05, 0.05, 0.055)
+			m.roughness = 0.5
+			m.metallic = 0.6
+	return m
+
+## Cambia los materiales de un modelo importado por los compartidos.
+static func vestir(nodo: Node, metros := false) -> void:
+	for mi: MeshInstance3D in nodo.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			mi.set_surface_override_material(i, superficie(mi.mesh.surface_get_material(i).resource_name, metros))

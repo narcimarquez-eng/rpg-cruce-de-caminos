@@ -9,9 +9,13 @@ const CELDA := 0.5
 const TROZO := 16.0
 
 var datos: PackedFloat32Array
+var _lejos: PackedFloat32Array
+var _control: Image
 
 func _ready() -> void:
 	datos = _leer("altura_cerca.bin")
+	_lejos = _leer("altura_lejos.bin")
+	_control = (load("res://assets/terreno/control.png") as Texture2D).get_image()
 	var mat := GestorMateriales.terreno(_textura(datos, N), CELDA, 0.0)
 	var malla := PlaneMesh.new()
 	malla.size = Vector2(TROZO, TROZO)
@@ -27,7 +31,7 @@ func _ready() -> void:
 	lejos.size = Vector2(512, 512)
 	lejos.subdivide_width = 127
 	lejos.subdivide_depth = 127
-	lejos.material = GestorMateriales.terreno(_textura(_leer("altura_lejos.bin"), 129), 4.0, LADO / 2)
+	lejos.material = GestorMateriales.terreno(_textura(_lejos, 129), 4.0, LADO / 2)
 	_malla(lejos, Vector3.ZERO, AABB(Vector3(-256, -20, -256), Vector3(512, 90, 512)))
 	_colision()
 
@@ -40,6 +44,21 @@ func altura(x: float, z: float) -> float:
 	var a := lerpf(datos[j * N + i], datos[j * N + i + 1], u - i)
 	var b := lerpf(datos[(j + 1) * N + i], datos[(j + 1) * N + i + 1], u - i)
 	return lerpf(a, b, v - j)
+
+## También fuera de la zona jugable, hasta 256 m del cruce.
+func altura_mundo(x: float, z: float) -> float:
+	if maxf(absf(x), absf(z)) < LADO / 2:
+		return altura(x, z)
+	var u := clampf(x / 4.0 + 64.0, 0, 127.99)
+	var v := clampf(z / 4.0 + 64.0, 0, 127.99)
+	var i := int(u)
+	var j := int(v)
+	return lerpf(lerpf(_lejos[j * 129 + i], _lejos[j * 129 + i + 1], u - i),
+			lerpf(_lejos[(j + 1) * 129 + i], _lejos[(j + 1) * 129 + i + 1], u - i), v - j)
+
+## Máscaras del suelo: r = distancia al camino / 6 m, g = roca, b = bosque, a = explanada.
+func zona(x: float, z: float) -> Color:
+	return _control.get_pixel(clampi(int((x + 128) * 4), 0, 1023), clampi(int((z + 128) * 4), 0, 1023))
 
 func _leer(nombre: String) -> PackedFloat32Array:
 	return FileAccess.get_file_as_bytes("res://assets/terreno/" + nombre).to_float32_array()

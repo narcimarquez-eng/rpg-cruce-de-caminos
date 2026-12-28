@@ -53,5 +53,6 @@ func _hueco(desde: Vector3, brazo: Vector3) -> float:
 	q.shape = _esfera
 	q.transform.origin = desde
 	q.motion = brazo
+	q.collision_mask = Aldea.CAPA_MUNDO
 	q.exclude = [objetivo.get_rid()]
 	return maxf(get_world_3d().direct_space_state.cast_motion(q)[0] * brazo.length(), 0.6)
