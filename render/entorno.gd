@@ -1,0 +1,52 @@
+class_name Entorno
+extends Node3D
+## Cielo HDRI, luz ambiental, sol, niebla y tono. El sol se alinea con el del HDRI.
+
+const HDRI := "res://assets/hdri/kloppenheim_06_puresky.hdr"
+@export var sol_u := 0.613              ## posición horizontal del sol en el HDRI (0-1)
+@export var sol_elevacion := 17.0     ## algo más alto que en la foto: sombras largas pero legibles
+
+func _ready() -> void:
+	var p := PanoramaSkyMaterial.new()
+	p.panorama = load(HDRI)
+	p.energy_multiplier = 0.72
+	var e := Environment.new()
+	e.sky = Sky.new()
+	e.sky.sky_material = p
+	e.sky.radiance_size = Sky.RADIANCE_SIZE_256
+	e.background_mode = Environment.BG_SKY
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	e.ambient_light_energy = 1.1
+	e.tonemap_mode = Environment.TONE_MAPPER_ACES
+	e.tonemap_exposure = 1.0
+	e.tonemap_white = 6.0
+	e.fog_enabled = true
+	e.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	e.fog_density = 0.0065
+	e.fog_light_color = Color(0.60, 0.63, 0.70)
+	e.fog_sun_scatter = 0.12
+	e.fog_aerial_perspective = 0.35
+	e.fog_sky_affect = 0.15
+	var w := WorldEnvironment.new()
+	w.environment = e
+	add_child(w)
+
+	var a := sol_u * TAU
+	var el := deg_to_rad(sol_elevacion)
+	var hacia_sol := Vector3(sin(a) * cos(el), sin(el), -cos(a) * cos(el))
+	var sol := DirectionalLight3D.new()
+	add_child(sol)
+	sol.look_at_from_position(hacia_sol, Vector3.ZERO)
+	sol.light_color = Color(1.0, 0.80, 0.58)
+	sol.light_energy = 1.9
+	sol.shadow_enabled = true
+	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sol.directional_shadow_max_distance = 70
+	sol.directional_shadow_blend_splits = true
+	sol.directional_shadow_split_1 = 0.08
+	sol.directional_shadow_split_2 = 0.2
+	sol.directional_shadow_split_3 = 0.45
+	sol.shadow_bias = 0.04
+	sol.shadow_normal_bias = 1.2
+	sol.shadow_blur = 1.3

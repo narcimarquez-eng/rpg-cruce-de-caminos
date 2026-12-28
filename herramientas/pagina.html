@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>El cruce de caminos</title>
+<meta name="claude:search" content="Vista previa en 3D de un RPG medieval hecho con Godot: un cruce de caminos empedrados entre colinas al atardecer, con un caballero de armadura. Se elige una vista con botones, se arrastra para mirar y se avanza por el terreno.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1d1b1a;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;outline:none;touch-action:none}
+#carga{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:linear-gradient(#8c97a3,#5a5048 60%,#231f1c);color:#1a1512;font:700 18px/1.4 ui-rounded,system-ui,sans-serif}
+#carga h1{margin:0;font-size:clamp(32px,8vw,52px);line-height:1.05}
+#barra{width:min(320px,75vw);height:18px;border-radius:9px;background:#1a1512;overflow:hidden}
+#barra i{display:block;height:100%;width:0;background:#c8552b;border-radius:9px}
+#aviso{margin:0;color:#f4ece0;max-width:34ch}
+</style></head><body>
+<canvas id="canvas" tabindex="0">Tu navegador no puede mostrar el juego.</canvas>
+<div id="carga"><h1>El cruce de caminos</h1><div id="barra"><i></i></div><p id="aviso" role="status">Cargando…</p></div>
+<script src="index.js"></script>
+<script>
+{
+  const PARTES = __PARTES__, TOTAL = __TOTAL__; let n = 0;
+  const barra = document.querySelector('#barra i'), aviso = document.getElementById('aviso'), carga = document.getElementById('carga');
+  const fallo = e => { console.error(e); carga.hidden = false; aviso.textContent = 'No se pudo abrir el juego: ' + (e?.message || e) + '. Recarga la página para intentarlo otra vez.'; };
+  // El motor se guarda comprimido: aquí se descarga, se mide y se descomprime.
+  const original = window.fetch.bind(window);
+  window.fetch = async (r, o) => {
+    const u = String(r?.url || r), motor = u.endsWith('index.wasm');
+    if (!motor && !u.endsWith('juego.bin')) return original(r, o);
+    // Cada archivo puede ir en varias partes: se leen seguidas, como si fuera uno.
+    const lista = motor ? ['motor.bin'] : PARTES;
+    const cuerpo = new ReadableStream({ async start(c) { try { for (const f of lista) { const x = await original(f); if (!x.ok) throw new Error('descarga ' + x.status); const l = x.body.getReader(); for (;;) { const { done, value } = await l.read(); if (done) break; c.enqueue(value); } } c.close(); } catch (e) { c.error(e); } } });
+    const medir = new TransformStream({ transform(b, c) { n += b.byteLength; const p = Math.min(100, Math.round(n / TOTAL * 100)); barra.style.width = p + '%'; aviso.textContent = p < 100 ? 'Cargando… ' + p + ' %' : 'Preparando la escena…'; c.enqueue(b); } });
+    return new Response(cuerpo.pipeThrough(medir).pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': motor ? 'application/wasm' : 'application/octet-stream' } });
+  };
+  const falta = Engine.getMissingFeatures({ threads: false }).filter(f => !/Secure Context|Cross.Origin/i.test(f));
+  if (falta.length) fallo('a este navegador le falta ' + falta.join(', '));
+  else new Engine({ executable: 'index', mainPack: 'juego.bin', args: [], canvasResizePolicy: 2, focusCanvas: true, experimentalVK: false, gdextensionLibs: [], fileSizes: {} })
+    .startGame().then(() => carga.remove(), fallo);
+}
+</script></body></html>
