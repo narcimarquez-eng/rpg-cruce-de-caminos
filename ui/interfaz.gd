@@ -5,12 +5,17 @@ extends CanvasLayer
 signal dialogo_cerrado
 signal frase
 signal pausar
+signal oficio
 
 const TINTA := Color(0.97, 0.92, 0.82)
 const SOMBRA := Color(0.10, 0.08, 0.07)
 
 var vida := Barra.new()
 var enemigo := Barra.new()
+var experiencia := Barra.new()
+var _nivel := rotulo("", 19)
+var _boton_oficio := Button.new()
+var _avisos: Array = []        ## los que esperan su turno
 var _nombre := rotulo("", 21)
 var _meta := rotulo("", 21)
 var _aviso := Tema.titular("", 46)
@@ -36,13 +41,20 @@ func _ready() -> void:
 	vida.position = Vector2(24, 24)
 	vida.size = Vector2(290, 18)
 	add_child(vida)
-	_meta.position = Vector2(22, 52)
+	experiencia.position = Vector2(24, 50)
+	experiencia.estela = false
+	experiencia.size = Vector2(290, 5)
+	experiencia.color = Color(0.80, 0.60, 0.22)
+	add_child(experiencia)
+	_nivel.position = Vector2(22, 58)
+	add_child(_nivel)
+	_meta.position = Vector2(22, 84)
 	add_child(_meta)
 	add_child(marca)
 	_boton_pausa()
 	fps.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	fps.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	fps.offset_right = -92
+	fps.offset_right = -166
 	fps.offset_top = 26
 	add_child(fps)
 	enemigo.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -57,6 +69,8 @@ func _ready() -> void:
 	_nombre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	enemigo.add_child(_nombre)
 	enemigo.visible = false
+	get_viewport().size_changed.connect(_estrechar)
+	_estrechar.call_deferred()
 	_aviso.set_anchors_and_offsets_preset(Control.PRESET_HCENTER_WIDE)
 	_aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_aviso.offset_top -= 190
@@ -64,6 +78,12 @@ func _ready() -> void:
 	_aviso.modulate.a = 0.0
 	add_child(_aviso)
 	_dialogo()
+
+## En vertical, la barra del enemigo baja para no pisar la del héroe.
+func _estrechar() -> void:
+	var baja := 100.0 if get_viewport().get_visible_rect().size.x < 1040.0 else 0.0
+	enemigo.offset_top = 24 + baja
+	enemigo.offset_bottom = 38 + baja
 
 func _dialogo() -> void:
 	_caja.add_theme_stylebox_override("panel", Tema.panel())
@@ -106,11 +126,27 @@ func objetivo(t: String) -> void:
 	create_tween().tween_property(_meta, "modulate", Color.WHITE, 1.5)
 
 func aviso(t: String, dura := 2.0) -> void:
-	_aviso.text = t
+	_avisos.append([t, dura])
+	if _avisos.size() == 1:
+		_avisar()
+
+func _avisar() -> void:
+	_aviso.text = _avisos[0][0]
 	var w := create_tween()
 	w.tween_property(_aviso, "modulate:a", 1.0, 0.3)
-	w.tween_interval(dura)
-	w.tween_property(_aviso, "modulate:a", 0.0, 0.7)
+	w.tween_interval(_avisos[0][1])
+	w.tween_property(_aviso, "modulate:a", 0.0, 0.5)
+	w.tween_callback(func():
+		_avisos.pop_front()
+		if _avisos:
+			_avisar())
+
+## Nivel, rango y experiencia. El botón se ilumina si hay puntos por gastar.
+func progreso(o: Oficio) -> void:
+	_nivel.text = "Nivel %d  ·  %s" % [o.nivel, o.titulo()]
+	experiencia.poner(o.experiencia, o.falta())
+	_boton_oficio.set_meta("puntos", o.puntos)
+	_boton_oficio.queue_redraw()
 
 func hablar(quien: String, lineas: Array) -> void:
 	_quien.text = quien
@@ -146,27 +182,45 @@ func _input(e: InputEvent) -> void:
 			_siguiente()
 
 func _boton_pausa() -> void:
+	var o := _boton_oficio
+	_esquina(o, 92)
+	o.draw.connect(func():
+		var c := Vector2(30, 30)
+		var puntos: int = o.get_meta("puntos", 0)
+		var e: PackedVector2Array = []
+		for i in 10:
+			e.append(c + Vector2(0, -17.0 if i % 2 == 0 else -7.5).rotated(i * PI / 5))
+		o.draw_colored_polygon(e, Tema.ORO if puntos else Color(Tema.TINTA, 0.85))
+		if puntos:
+			o.draw_circle(Vector2(50, 10), 13, Color(0.70, 0.16, 0.10))
+			var f := o.get_theme_default_font()
+			var w := f.get_string_size(str(puntos), HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
+			o.draw_string(f, Vector2(50 - w / 2, 16), str(puntos), HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Tema.TINTA))
+	o.pressed.connect(func(): oficio.emit())
 	var b := Button.new()
-	b.theme = Tema.tema()
-	b.focus_mode = Control.FOCUS_NONE
-	b.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	b.offset_left = -78
-	b.offset_right = -18
-	b.offset_top = 14
-	b.offset_bottom = 74
+	_esquina(b, 18)
 	b.draw.connect(func():
 		for x in [21, 33]:
 			b.draw_rect(Rect2(x, 19, 7, 22), Tema.TINTA))
 	b.pressed.connect(func(): pausar.emit())
+
+func _esquina(b: Button, margen: float) -> void:
+	b.theme = Tema.tema()
+	b.focus_mode = Control.FOCUS_NONE
+	b.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	b.offset_left = -margen - 60
+	b.offset_right = -margen
+	b.offset_top = 14
+	b.offset_bottom = 74
 	add_child(b)
 
 ## Recordatorio de los controles, unos segundos.
 func ayuda() -> void:
 	var l := rotulo("Pulgar izquierdo: moverte   ·   Arrastra a la derecha: mirar   ·   Dos dedos: acercar" \
 			if DisplayServer.is_touchscreen_available() else \
-			"WASD: moverte   ·   Clic o J: atacar   ·   Q: habilidad   ·   C: esquivar   ·   Espacio: saltar   ·   E: hablar   ·   Arrastra: mirar", 21)
+			"WASD: moverte   ·   Clic o J: atacar   ·   Q, R, T: habilidades   ·   O: oficio   ·   C: esquivar   ·   Espacio: saltar   ·   E: hablar   ·   Arrastra: mirar", 21)
 	l.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	l.offset_top = 92
+	l.offset_top = 124
 	l.offset_left = 24
 	l.offset_right = -24
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

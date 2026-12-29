@@ -3,12 +3,13 @@ extends Control
 ## Barra de vida: la pérdida reciente se queda un instante en claro.
 
 var color := Color(0.62, 0.13, 0.10)
+var estela := true             ## la de experiencia no la lleva
 var valor := 1.0
 var _rastro := 1.0
 
 func poner(actual: float, tope: float) -> void:
 	valor = actual / tope
-	_rastro = maxf(_rastro, valor)
+	_rastro = maxf(_rastro, valor) if estela else valor
 	queue_redraw()
 
 func _process(d: float) -> void:

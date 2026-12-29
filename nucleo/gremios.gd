@@ -1,0 +1,57 @@
+class_name Gremios
+## Los tres gremios que armaron a los Doce: quién enseña el oficio, qué dice y qué trabajos encarga. Solo datos.
+
+const MAESTROS := {
+	"Yunque": {"nombre": "Tello, del Yunque", "modelo": "maestro_yunque",
+		"saluda": ["Bonita chapa. La cerré yo, para alguien que no volvió. Soy Tello, del Gremio del Yunque.",
+			"Aquí se armaron los Doce Guardianes. Y ninguno empezó de guardián: barrían la fragua, como todos.",
+			"Llevas una esquirla de su Sello y no sabes usarla. Eso es un oficio, y se aprende trabajando. ¿Entras?"],
+		"asciende": [
+			["Has vuelto entero, y el camino también. Ya no eres escudero: levántate, caballero.", "Tu esquirla te ha enseñado otro golpe. Lo he visto antes en otra mano."],
+			["Oí caer al chamán desde la fragua. Paladín: así llamamos a quien se pone delante de los demás."],
+			["Aldric fue maestro de este gremio. Ahora descansa como tal, y su sitio en la fragua queda libre.", "Es tuyo. Maestro del Yunque. Los Doce llegaron hasta aquí antes de que el Umbral los llamara."]]},
+	"Halcón": {"nombre": "Leandra, ojo del Halcón", "modelo": "maestro_halcon",
+		"saluda": ["Te he oído llegar desde el poste. Eso habrá que arreglarlo. Soy Leandra, del Gremio del Halcón.",
+			"Los Doce Guardianes aprendieron a cazar con nosotros. El primer día hacían tanto ruido como tú.",
+			"Llevas una esquirla de su Sello y no sabes usarla. Eso es un oficio, y se aprende trabajando. ¿Entras?"],
+		"asciende": [
+			["Limpio y rápido. No te vieron hasta que ya era tarde. Has subido un escalón.", "Tu esquirla te ha enseñado otra cosa. Pruébala donde no haya casas."],
+			["El chamán miraba al cielo, y tú venías por el suelo. Bien pensado. Otro escalón."],
+			["Aldric era de los nuestros antes que de nadie. Mejor tú que yo. Gracias.", "No me queda nada que enseñarte. Los Doce llegaron hasta aquí antes de que el Umbral los llamara."]]},
+	"Velo": {"nombre": "Isaura, guarda del Velo", "modelo": "maestro_velo",
+		"saluda": ["He sentido encenderse una esquirla, y aquí estás. Soy Isaura, del Gremio del Velo.",
+			"Nosotros tejimos los Sellos que guardaban los Doce. Ellos también empezaron ovillando hilo.",
+			"Llevas un trozo de uno y no sabes usarlo. Eso es un oficio, y se aprende trabajando. ¿Entras?"],
+		"asciende": [
+			["El camino vuelve a sonar como debe. Ya no ovillas hilo: tejes luz.", "Tu esquirla ha soltado otra hebra. Cuidado: esta cae del cielo."],
+			["He oído apagarse los cantos del chamán. Desde hoy, en Torrevela te llamarán hechicera."],
+			["Morir y no saberlo es la peor de las magias. A Aldric se la has quitado tú.", "Guarda del Velo, como yo. Los Doce llegaron hasta aquí antes de que el Umbral los llamara."]]},
+}
+
+## `quien`: enemigo y dónde se pone respecto a `donde`. `pide`: lo que dice el maestro al encargarlo.
+const TRABAJOS := [
+	{"nombre": "Saqueadores en el camino", "donde": Vector2(10.4, 37), "exp": 60,
+		"quien": [["saqueador", -1.8, 0.4], ["saqueador", 1.8, -0.6], ["saqueador", 0.2, -3.0]],
+		"meta": "Echa a los saqueadores del camino del sur",
+		"pide": ["Primer trabajo: han bajado tres saqueadores del Umbral y cobran por pasar por el camino del sur. Échalos.",
+			"Cada pelea te enseña algo. Mira tu Oficio, arriba a la derecha, y decide en qué quieres mejorar."]},
+	{"nombre": "El que llama a los otros", "donde": Vector2(-39, 11.8), "exp": 90,
+		"quien": [["chaman", 0.0, 0.0], ["saqueador", 2.4, 1.6], ["saqueador", 2.0, -2.0]],
+		"meta": "Acaba con el chamán del camino del oeste",
+		"pide": ["Los saqueadores no vinieron solos. Un chamán los llama desde el camino del oeste, junto a las lomas.",
+			"Lanza fuego frío desde lejos. No te quedes en línea recta, y llega hasta él."]},
+	{"nombre": "El caballero sin guerra", "donde": Vector2(-17.6, -37.2), "exp": 140,
+		"quien": [["aldric", 0.0, 0.0]],
+		"meta": "Da descanso a Aldric en el bosque",
+		"pide": ["Queda el examen. Aldric peleó junto a los Doce y volvió para guardar el camino del bosque. No sabe que ha muerto.",
+			"Tiene que caer ante alguien del oficio. Cuando el suelo se encienda a su alrededor, sal del círculo."]},
+]
+const ESPERA := ["El trabajo sigue ahí fuera. Yo no me muevo de aquí."]
+const LIBRE := ["El valle no se queda limpio solo. Hay trabajo para quien tiene oficio."]
+const AVISO_RONDA := "Limpia el camino que te ha señalado tu gremio"
+## Trabajos que se repiten cuando ya se es maestro.
+const RONDAS := [
+	{"donde": Vector2(10.4, 37), "exp": 50, "quien": [["lobo", -1.6, 0.0], ["lobo", 1.6, 0.4], ["lobo", 0.0, -2.4]]},
+	{"donde": Vector2(-39, 11.8), "exp": 60, "quien": [["saqueador", 0.0, 1.8], ["saqueador", 0.0, -1.8], ["lobo", 2.4, 0.0]]},
+	{"donde": Vector2(-17.6, -37.2), "exp": 70, "quien": [["chaman", 0.0, 0.0], ["lobo", 2.0, 2.0], ["lobo", -2.0, 2.0]]},
+]

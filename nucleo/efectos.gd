@@ -10,6 +10,7 @@ func unir(j: Juego) -> void:
 	j.jugador.acierto.connect(_acierto)
 	j.jugador.herido.connect(_herido)
 	j.jugador.lanza.connect(_vuela)
+	j.jugador.invoca.connect(func(a: Arte): a.choca.connect(_estalla))
 
 func enemigo(e: Enemigo) -> void:
 	e.hace.connect(func(que: String): _enemigo(e, que))
@@ -21,6 +22,12 @@ func _vuela(p: Proyectil) -> void:
 		if p.clase == "glacial":
 			_j.particulas.polvo(donde - Vector3.UP * 0.6, 1.6, Color(0.70, 0.88, 1.0))
 			_j.sonido.en("poder", donde, -4.0, 1.5))
+
+func _estalla(donde: Vector3, fuerte: bool, color: Color) -> void:
+	_j.particulas.fulgor(donde + Vector3.UP * 0.4, color, true)
+	_j.particulas.polvo(donde, 1.6 if fuerte else 0.8, color.lightened(0.5))
+	_j.sonido.en("golpe", donde, 0.0 if fuerte else -7.0, 0.6 if fuerte else 0.9)
+	_j.camara.sacudir(0.14 if fuerte else 0.04)
 
 func _suelo(p: Vector3) -> String:
 	var z := _j.terreno.zona(p.x, p.z)
@@ -90,6 +97,13 @@ func _enemigo(o: Enemigo, que: String) -> void:
 			s.en("aire", p, linear_to_db(peso), 0.5 * tono)
 			s.en("golpe", p, -8.0 + linear_to_db(peso), 0.6 * tono)
 			_j.particulas.polvo(p + f * 1.5, peso)
+		"lanza":
+			s.en("magia", p, 0.0, 0.7)
+		"arrasa":
+			s.en("golpe", p, 2.0, 0.55)
+			for k in 4:
+				_j.particulas.polvo(p + Vector3(2.4, 0, 0).rotated(Vector3.UP, k * PI / 2), 1.4)
+			_j.camara.sacudir(0.12)
 		"paso":
 			s.en("paso_" + _suelo(p), p, -2.0 + 1.4 * linear_to_db(peso), 0.6 * tono)
 			_j.particulas.polvo(p, 0.35 * peso)

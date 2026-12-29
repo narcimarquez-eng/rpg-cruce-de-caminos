@@ -3,6 +3,8 @@
 |---|---|---|
 | Darian, Aelis, Zuri, Lyra y sus armaduras de grado D | *Crónicas del Umbral Roto* (`Mundos-2.0`), hechos en el estudio propio `Armaduras-glb` | Repositorio propio, sin licencia declarada |
 | Historia, nombres y habilidades | *Crónicas del Umbral Roto*, del autor del proyecto | Del autor |
+| Saqueador, chamán, maestros de los gremios y animaciones de las habilidades | *Crónicas del Umbral Roto* (`Mundos-2.0`), hechos en `Armaduras-glb` | Repositorio propio, sin licencia declarada |
+| Aldric (`esqueleto_guerrero`) y su mandoble | *Crónicas del Umbral Roto* (`Mundos-2.0`), de Salón 3D | Del autor |
 | Lobo del Umbral | Salón 3D propio, de *Crónicas del Umbral Roto* | Del autor |
 | Orco de guerra (`drogath`) | Kit propio `Enemigos-juveniles-` (`kit-web`) | Repositorio propio, sin licencia declarada |
 | Herrero y tabernero | Generador de aldeanos de `Armaduras-glb`, con `herramientas/extraer_personaje.mjs` | Repositorio propio, sin licencia declarada |

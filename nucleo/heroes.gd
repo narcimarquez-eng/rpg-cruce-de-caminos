@@ -19,20 +19,51 @@ const ARMAS := {
 		{"clip": "golpe1", "golpes": [0.30], "enlace": 0.58, "fin": 0.95, "dano": 11.0, "tiro": "arcana"},
 		{"clip": "golpe2", "golpes": [0.42], "enlace": 0.80, "fin": 1.10, "dano": 17.0, "tiro": "arcana", "fuerte": true}]},
 }
-## La primera habilidad de cada arma, la que despierta la esquirla.
+## Tres por arma: la primera la despierta la esquirla; las otras llegan al ascender en el oficio (Oficio.HABILIDADES).
+## `esquiva`: mientras golpea no le dan. `quema`: segundos que arde el enemigo. `zona`: magia que cae en un sitio (ver Arte).
 const HABILIDADES := {
-	"espada": {"nombre": "Corte Relámpago", "breve": "Relámpago", "recarga": 7.0, "busca": 18.0,
-		"clip": "golpe2", "golpes": [0.40], "enlace": 0.75, "fin": 1.05, "dano": 34.0, "tiro": "onda", "fuerte": true,
-		"dice": "un tajo que vuela y atraviesa a todos los que encuentra"},
-	"hojas": {"nombre": "Paso de Sombra", "breve": "Sombra", "recarga": 6.0, "busca": 13.0,
-		"clip": "golpe2", "ritmo": 1.15, "golpes": [0.16, 0.46], "enlace": 0.70, "fin": 1.0, "dano": 17.0, "sombra": true, "fuerte": true,
-		"dice": "apareces detrás del enemigo y le das dos puñaladas"},
-	"arco": {"nombre": "Flecha Glacial", "breve": "Glacial", "recarga": 8.0, "busca": 30.0,
-		"clip": "tiro", "desde": 1.6, "ritmo": 1.5, "golpes": [0.50], "enlace": 0.80, "fin": 1.05, "dano": 30.0, "tiro": "glacial", "fuerte": true,
-		"dice": "estalla en hielo y deja lentos a los enemigos"},
-	"baston": {"nombre": "Cañón Solar", "breve": "Solar", "recarga": 9.0, "busca": 18.0,
-		"clip": "ElementalShot", "desde": 0.2, "ritmo": 1.2, "golpes": [0.45], "enlace": 0.95, "fin": 1.25, "dano": 42.0, "tiro": "solar", "fuerte": true,
-		"dice": "un rayo de sol que atraviesa todo lo que tienes delante"},
+	"espada": [
+		{"nombre": "Corte Relámpago", "breve": "Relámpago", "recarga": 7.0, "busca": 18.0,
+			"clip": "h1", "desde": 0.35, "ritmo": 1.25, "golpes": [0.36], "enlace": 0.60, "fin": 0.90, "dano": 34.0, "tiro": "onda", "fuerte": true,
+			"dice": "un tajo que vuela y atraviesa a todos los que encuentra"},
+		{"nombre": "Asalto Relámpago", "breve": "Asalto", "recarga": 10.0, "busca": 12.0, "color": Color(0.13, 0.83, 0.93),
+			"clip": "h2", "ritmo": 1.15, "golpes": [0.13, 0.41, 0.71], "enlace": 0.90, "fin": 1.15, "dano": 18.0, "embiste": 17.0, "esquiva": true, "alcance": 3.0, "arco": 0.2, "fuerte": true,
+			"dice": "tres golpes a la carrera; mientras dura no te pueden dar"},
+		{"nombre": "Espada Celestial", "breve": "Celestial", "recarga": 24.0, "busca": 14.0, "color": Color(0.99, 0.88, 0.28),
+			"clip": "h3", "desde": 0.1, "ritmo": 1.25, "golpes": [0.92], "enlace": 1.15, "fin": 1.35, "dano": 86.0, "zona": "columna", "radio": 4.6, "delante": 3.4, "fuerte": true,
+			"dice": "una espada de luz cae sobre el enemigo y quienes le rodean"}],
+	"hojas": [
+		{"nombre": "Paso de Sombra", "breve": "Sombra", "recarga": 6.0, "busca": 13.0,
+			"clip": "h1", "desde": 0.2, "ritmo": 1.2, "golpes": [0.20, 0.50], "enlace": 0.68, "fin": 0.95, "dano": 17.0, "sombra": true, "esquiva": true, "fuerte": true,
+			"dice": "apareces detrás del enemigo y le das dos puñaladas"},
+		{"nombre": "Zigzag Relámpago", "breve": "Zigzag", "recarga": 11.0, "busca": 11.0, "color": Color(0.91, 0.47, 0.98),
+			"clip": "h2", "ritmo": 1.05, "golpes": [0.15, 0.45, 0.78, 1.07], "enlace": 1.18, "fin": 1.40, "dano": 24.0, "zigzag": true, "esquiva": true, "alcance": 2.8, "arco": -1.0, "fuerte": true,
+			"dice": "cuatro cortes saltando de un enemigo a otro"},
+		{"nombre": "Ráfaga Sombría", "breve": "Ráfaga", "recarga": 23.0, "busca": 9.0, "color": Color(0.29, 0.87, 0.50),
+			"clip": "h3", "ritmo": 1.4, "golpes": [0.09, 0.30, 0.54, 0.75, 0.93, 1.46], "enlace": 1.55, "fin": 1.75, "dano": 20.0, "embiste": 9.0, "esquiva": true, "alcance": 3.6, "arco": -1.0, "fuerte": true,
+			"dice": "seis cortes a tu alrededor; mientras dura no te pueden dar"}],
+	"arco": [
+		{"nombre": "Flecha Glacial", "breve": "Glacial", "recarga": 8.0, "busca": 30.0,
+			"clip": "h1", "desde": 1.35, "ritmo": 2.0, "golpes": [0.48], "enlace": 0.75, "fin": 0.95, "dano": 30.0, "tiro": "glacial", "fuerte": true,
+			"dice": "estalla en hielo y deja lentos a los enemigos"},
+		{"nombre": "Descarga de Meteoros", "breve": "Descarga", "recarga": 11.0, "busca": 26.0, "color": Color(0.98, 0.45, 0.09),
+			"clip": "h2", "desde": 1.3, "ritmo": 2.0, "golpes": [0.45], "enlace": 0.72, "fin": 0.95, "dano": 15.0, "tiro": "fuego", "abanico": 5, "quema": 3.0, "fuerte": true,
+			"dice": "cinco flechas de fuego en abanico; de cerca le dan todas al mismo"},
+		{"nombre": "Lluvia Prisma", "breve": "Prisma", "recarga": 25.0, "busca": 30.0, "color": Color(0.96, 0.45, 0.71),
+			"clip": "h3", "desde": 1.1, "ritmo": 1.9, "golpes": [0.58], "enlace": 0.90, "fin": 1.10, "dano": 18.0, "zona": "lluvia", "radio": 4.6, "delante": 9.0, "impactos": 12, "durante": 2.2, "alcanza": 2.1,
+			"colores": [Color(0.96, 0.45, 0.71), Color(0.22, 0.74, 0.97), Color(0.99, 0.88, 0.28)],
+			"dice": "una lluvia de flechas de colores sobre toda una zona"}],
+	"baston": [
+		{"nombre": "Cañón Solar", "breve": "Solar", "recarga": 9.0, "busca": 18.0,
+			"clip": "h1", "desde": 0.4, "ritmo": 1.3, "golpes": [0.35], "enlace": 0.85, "fin": 1.15, "dano": 42.0, "tiro": "solar", "fuerte": true,
+			"dice": "un rayo de sol que atraviesa todo lo que tienes delante"},
+		{"nombre": "Lluvia de Meteoros", "breve": "Meteoros", "recarga": 13.0, "busca": 26.0, "color": Color(0.98, 0.45, 0.09),
+			"clip": "h2", "desde": 0.4, "ritmo": 1.4, "golpes": [0.29], "enlace": 0.62, "fin": 0.85, "dano": 27.0, "zona": "lluvia", "radio": 3.2, "delante": 9.0, "impactos": 5, "durante": 1.4, "alcanza": 2.6, "quema": 3.0, "fuerte": true,
+			"colores": [Color(0.98, 0.45, 0.09), Color(0.75, 0.52, 0.99), Color(0.99, 0.88, 0.28)],
+			"dice": "cinco meteoros caen sobre el enemigo y los suyos, y queman"},
+		{"nombre": "Supernova Astral", "breve": "Supernova", "recarga": 24.0, "busca": 7.0, "color": Color(0.75, 0.52, 0.99),
+			"clip": "h3", "desde": 0.35, "ritmo": 1.3, "golpes": [0.67], "enlace": 0.95, "fin": 1.10, "dano": 84.0, "zona": "nova", "radio": 7.0, "esquiva": true, "fuerte": true,
+			"dice": "estallas en luz y dañas a todos los que te rodean"}],
 }
 
 ## `camino`: por dónde llega al cruce. `lobos`: dónde le esperan.

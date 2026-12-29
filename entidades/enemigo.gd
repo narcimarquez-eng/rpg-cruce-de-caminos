@@ -25,16 +25,21 @@ var _rumbo := 0.0
 var _fase := 0.0
 var _frio := 0.0               ## segundos que le quedan helado
 var _ritmo := 1.0
+var _a: Dictionary             ## el ataque en curso: el suyo o, cada tantos, `otro`
+var _cuantos := 0
+var _fuego := 0.0              ## segundos que le quedan ardiendo
+var _quema := 0.0
+var _aviso: MeshInstance3D     ## círculo que avisa de un golpe en área
 var _enfado := 0.0             ## si le disparan de lejos, va a por quien sea
 
-func _init(que := "orco") -> void:
+func _init(que := "orco", dureza := 1.0) -> void:
 	f = Bestiario.FICHAS[que]
 	collision_layer = 8
 	collision_mask = 7
 	floor_max_angle = 0.87
 	floor_snap_length = 0.45
 	add_to_group("enemigos")
-	vida.tope = f["vida"]
+	vida.tope = f["vida"] * dureza
 	add_child(vida)
 	var c := CollisionShape3D.new()
 	c.shape = CapsuleShape3D.new()
@@ -45,6 +50,25 @@ func _init(que := "orco") -> void:
 	modelo = load("res://assets/modelos/entidades/%s.glb" % f["modelo"]).instantiate()
 	modelo.scale = Vector3.ONE * f["escala"]
 	add_child(modelo)
+	if "empuna" in f:
+		_empunar(f["empuna"])
+	if "otro" in f:
+		_aviso = MeshInstance3D.new()
+		_aviso.material_override = Arte.circulo(Color(1.0, 0.25, 0.10))
+		_aviso.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_aviso.visible = false
+		add_child(_aviso)
+
+func _empunar(d: Dictionary) -> void:
+	var s: Skeleton3D = modelo.find_children("*", "Skeleton3D", true, false)[0]
+	var h := BoneAttachment3D.new()
+	h.bone_name = d["hueso"]
+	s.add_child(h)
+	var m: Node3D = load("res://assets/modelos/entidades/%s.glb" % d["modelo"]).instantiate()
+	m.position = d["en"]
+	m.rotation_degrees = d["giro"]
+	m.scale = Vector3.ONE * d["escala"]
+	h.add_child(m)
 
 func _ready() -> void:
 	_casa = position
@@ -66,6 +90,20 @@ func helar(segundos: float) -> void:
 	_frio = segundos
 	_marcar(_ritmo)
 
+## Quema poco a poco, sin hacerle tambalear.
+func arder(segundos: float, cada: float) -> void:
+	_fuego = segundos
+	_quema = cada
+
+func _quemarse(d: float) -> void:
+	var antes := ceili(_fuego * 2.0)
+	_fuego -= d
+	if ceili(_fuego * 2.0) < antes:
+		vida.quitar(_quema)
+		Destello.en(modelo, Color(1.0, 0.45, 0.10))
+		if not vida.viva():
+			_morir()
+
 func _marcar(ritmo: float) -> void:
 	_ritmo = ritmo
 	_ap.speed_scale = ritmo * (0.5 if _frio > 0.0 else 1.0)
@@ -73,7 +111,7 @@ func _marcar(ritmo: float) -> void:
 ## En grupo atacan por turnos.
 func _me_toca() -> bool:
 	for e in get_tree().get_nodes_in_group("enemigos"):
-		if e != self and e.estado == Estado.ATACA and e.global_position.distance_to(global_position) < 7.0:
+		if e != self and not "tiro" in e.f and e.estado == Estado.ATACA and e.global_position.distance_to(global_position) < 7.0:
 			return false
 	return true
 
@@ -86,6 +124,8 @@ func _physics_process(d: float) -> void:
 		d *= 0.5
 		if _frio <= 0.0:
 			_marcar(_ritmo)
+	if _fuego > 0.0 and vivo():
+		_quemarse(d)
 	_t += d
 	_espera -= d
 	_entereza -= d
@@ -100,8 +140,7 @@ func _physics_process(d: float) -> void:
 		Estado.GUARDIA:
 			_animar(f["quieto"])
 			if presa and lejos < f["ver"]:
-				_pasar(Estado.PERSIGUE)
-				provocado.emit(true)
+				_alzarse()
 				hace.emit("ve")
 		Estado.PERSIGUE:
 			if not presa or global_position.distance_to(_casa) > f["correa"] or (lejos > f["ver"] * 1.6 and _enfado <= 0.0):
@@ -109,29 +148,42 @@ func _physics_process(d: float) -> void:
 				provocado.emit(false)
 			elif lejos < f["alcance"]:
 				_mirar(a, d)
-				_animar(f["quieto"])
-				if _espera <= 0.0 and _de_frente(a, 0.7) and _me_toca():
+				if "tiro" in f and lejos < f["huye"]:
+					meta = -a.normalized() * f["vuelve"]
+					_moverse(meta.length())
+				else:
+					_animar(f["quieto"])
+				if _espera <= 0.0 and _de_frente(a, 0.7) and ("tiro" in f or _me_toca()):
 					_pasar(Estado.ATACA)
 					_pega = false
-					_marcar(1.0)
-					_ap.play(f["ataca"], 0.15)
-					_ap.seek(f["desde"])
+					_cuantos += 1
+					_a = f["otro"] if "otro" in f and _cuantos % (3 if vida.actual > vida.tope * 0.5 else 2) == 0 else f
+					_marcar(_a.get("ritmo", 1.0))
+					_ap.play(_a["ataca"], 0.15)
+					_ap.seek(_a["desde"])
+					if "area" in _a:
+						_aviso.mesh = Arte.tender(get_world_3d(), global_position, _a["area"])
 					hace.emit("amaga")
 			else:
 				_mirar(a, d)
 				meta = a.normalized() * f["vel"] * (0.6 if lejos < f["alcance"] + 0.8 else 1.0)
 				_moverse(meta.length())
 		Estado.ATACA:
-			if _t < f["impacto"] * 0.7:
+			if "area" in _a:
+				_aviso.visible = not _pega
+				_aviso.material_override.albedo_color.a = clampf(_t / float(_a["impacto"]) * 1.2, 0.25, 1.0)
+			elif _t < _a["impacto"] * (0.95 if "tiro" in _a else 0.7):
 				_mirar(a, d * 0.5)            # al final del gesto ya no corrige: ahí se esquiva
-			elif _t < f["impacto"] and lejos > 1.2:
-				meta = _frente() * f["empuje"]
-			if not _pega and _t >= f["impacto"]:
+			elif _t < _a["impacto"] and lejos > 1.2:
+				meta = _frente() * _a["empuje"]
+			if not _pega and _t >= _a["impacto"]:
 				_pega = true
-				hace.emit("tajo")
-				if presa and lejos < f["alcance"] + 0.45 and _de_frente(a, 0.5):
-					objetivo.recibir(f["dano"], global_position)
-			if _t > f["fin"]:
+				hace.emit("lanza" if "tiro" in _a else "arrasa" if "area" in _a else "tajo")
+				if "tiro" in _a:
+					_lanzar()
+				elif presa and (lejos < _a["area"] if "area" in _a else lejos < f["alcance"] + 0.45 and _de_frente(a, 0.5)):
+					objetivo.recibir(_a["dano"], global_position)
+			if _t > _a["fin"]:
 				_espera = f["descanso"] * randf_range(0.7, 1.4)
 				_pasar(Estado.PERSIGUE)
 		Estado.HERIDO:
@@ -165,6 +217,12 @@ func _physics_process(d: float) -> void:
 	velocity = Vector3(h.x, maxf(velocity.y - 18.0 * d, -30.0), h.z)
 	move_and_slide()
 
+func _lanzar() -> void:
+	var desde := global_position + Vector3.UP * 1.5 + _frente() * 0.8
+	var o := Orbe.new(objetivo, objetivo.global_position + Vector3.UP - desde, f["dano"], f["tiro"])
+	o.position = desde
+	get_parent().add_child(o)
+
 func recibir(dano: float, desde: Vector3) -> void:
 	if not vivo():
 		return
@@ -172,19 +230,10 @@ func recibir(dano: float, desde: Vector3) -> void:
 	vida.quitar(dano)
 	Destello.en(modelo)
 	if not vida.viva():
-		_pasar(Estado.MUERTO)
-		_frio = 0.0
-		collision_layer = 0
-		_marcar(1.0)
-		_ap.play("Death", 0.1)
-		hace.emit("muere")
-		remove_from_group("enemigos")
-		provocado.emit(false)
-		cae.emit()
+		_morir()
 		return
 	if estado in [Estado.GUARDIA, Estado.VUELVE]:
-		provocado.emit(true)
-		_pasar(Estado.PERSIGUE)
+		_alzarse()
 	if _entereza <= 0.0:
 		_entereza = f["entereza"]
 		var e := global_position - desde
@@ -196,7 +245,30 @@ func recibir(dano: float, desde: Vector3) -> void:
 		hace.emit("duele")
 		_ap.seek(0.0)
 
+## Empieza a pelear y avisa a los suyos.
+func _alzarse() -> void:
+	_pasar(Estado.PERSIGUE)
+	_enfado = maxf(_enfado, 4.0)
+	provocado.emit(true)
+	for e: Enemigo in get_tree().get_nodes_in_group("enemigos"):
+		if e.estado == Estado.GUARDIA and e.global_position.distance_to(global_position) < 9.0:
+			e._alzarse()
+
+func _morir() -> void:
+	_pasar(Estado.MUERTO)
+	_frio = 0.0
+	_fuego = 0.0
+	collision_layer = 0
+	_marcar(1.0)
+	_ap.play("Death", 0.1)
+	hace.emit("muere")
+	remove_from_group("enemigos")
+	provocado.emit(false)
+	cae.emit()
+
 func _pasar(n: Estado) -> void:
+	if _aviso:
+		_aviso.visible = false
 	estado = n
 	_t = 0.0
 

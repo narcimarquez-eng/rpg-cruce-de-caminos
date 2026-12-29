@@ -113,7 +113,7 @@ func mostrar(h: String) -> void:
 	jugador.modelo.rotation.y = 0.35
 	_luz.visible = true
 	var f: Dictionary = Heroes.DATOS[h]
-	var b: Dictionary = Heroes.HABILIDADES[f["arma"]]
+	var b: Dictionary = Heroes.HABILIDADES[f["arma"]][0]
 	_nombre.text = f["nombre"]
 	_texto.text = "[center]%s  ·  Gremio del %s[/center]\n\n%s\n\n[b]%s[/b]\n[b]%s:[/b] %s." % [f["de"], f["gremio"], f["desc"], f["estilo"], b["nombre"], b["dice"]]
 	_ver.text = "Ver su ropa de casa" if _gala else "Ver su primera armadura"

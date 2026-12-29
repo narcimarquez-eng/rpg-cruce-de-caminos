@@ -4,7 +4,8 @@ extends Node
 
 signal objetivo(texto: String)
 
-enum Paso { LLEGADA, ESQUIRLA, INICIO, CAZA, VUELVE, HECHA }
+enum Paso { LLEGADA, ESQUIRLA, INICIO, CAZA, VUELVE, HECHA,
+	TRABAJO_1, VUELTA_1, TRABAJO_2, VUELTA_2, TRABAJO_3, VUELTA_3, MAESTRIA, RONDA }
 
 const HERRERO := {
 	Paso.LLEGADA: ["¿Has oído eso? Lobos, y a pleno día. Desde que se abrió la grieta no hay camino seguro."],
@@ -17,7 +18,7 @@ const HERRERO := {
 	Paso.VUELVE: ["¿Ha caído Drogath? ¡Mañana volverán a pasar los carros!",
 		"Lo prometido. Es una armadura del Gremio del %s, grado D. La encargó alguien que no volvió a por ella.",
 		"Hay cuatro grados más, y nadie los regala: se ganan. Póntela. Creo que te estaba esperando."],
-	Paso.HECHA: ["Te sienta bien. Dicen que por los otros caminos del cruce viene más gente con un cristal como el tuyo."],
+	Paso.HECHA: ["Te sienta bien. Y alguien del gremio la ha reconocido: te espera junto al pozo."],
 }
 const METAS := {
 	Paso.LLEGADA: "Ábrete paso entre los lobos",
@@ -25,7 +26,9 @@ const METAS := {
 	Paso.INICIO: "Habla con el herrero en la plaza de la aldea",
 	Paso.CAZA: "Derrota al orco del camino del bosque",
 	Paso.VUELVE: "Vuelve con el herrero",
-	Paso.HECHA: "Encargo cumplido. Explora el valle",
+	Paso.HECHA: "Habla con %s, junto al pozo",
+	Paso.MAESTRIA: "Pide trabajo en tu gremio o explora el valle",
+	Paso.RONDA: Gremios.AVISO_RONDA,
 }
 const TABERNERO := {
 	false: ["Pasa, pasa. La sopa está caliente, aunque sin leña no sé cuánto durará.", "Si buscas trabajo, el herrero anda preguntando por alguien que sepa pelear."],
@@ -33,12 +36,35 @@ const TABERNERO := {
 }
 var paso := Paso.INICIO
 var gremio := ""
+const SIGUE := ["He oído lo tuyo con el gremio. Los Doce compraban aquí los clavos, ¿sabes?"]
 var _cayo_antes := false
 
+## Qué trabajo del gremio toca: 0, 1 o 2; -1 si ninguno.
+func trabajo() -> int:
+	return (paso - Paso.TRABAJO_1) / 2 if paso >= Paso.TRABAJO_1 and paso <= Paso.VUELTA_3 else -1
+
+func en_trabajo() -> bool:
+	return paso in [Paso.TRABAJO_1, Paso.TRABAJO_2, Paso.TRABAJO_3]
+
+func _maestro() -> Array:
+	var m: Dictionary = Gremios.MAESTROS[gremio]
+	match paso:
+		Paso.HECHA:
+			return m["saluda"] + Gremios.TRABAJOS[0]["pide"]
+		Paso.VUELTA_1, Paso.VUELTA_2:
+			return m["asciende"][trabajo()] + Gremios.TRABAJOS[trabajo() + 1]["pide"]
+		Paso.VUELTA_3:
+			return m["asciende"][2]
+		Paso.MAESTRIA:
+			return Gremios.LIBRE
+	return Gremios.ESPERA
+
 func lineas(quien: String) -> Array:
+	if quien == Gremios.MAESTROS[gremio]["nombre"]:
+		return _maestro()
 	if quien != "Herrero":
 		return TABERNERO[paso >= Paso.VUELVE]
-	return HERRERO[paso].map(func(t: String): return t % gremio if "%s" in t else t)
+	return HERRERO.get(paso, SIGUE).map(func(t: String): return t % gremio if "%s" in t else t)
 
 func orco_caido() -> void:
 	_cayo_antes = true
@@ -57,4 +83,9 @@ func conversado() -> bool:
 
 func poner(p: Paso) -> void:
 	paso = p
-	objetivo.emit(METAS[p])
+	var t: String = METAS.get(p, "Vuelve con tu gremio, junto al pozo")
+	if en_trabajo():
+		t = Gremios.TRABAJOS[trabajo()]["meta"]
+	elif p == Paso.HECHA:
+		t = t % Gremios.MAESTROS[gremio]["nombre"].get_slice(",", 0)
+	objetivo.emit(t)

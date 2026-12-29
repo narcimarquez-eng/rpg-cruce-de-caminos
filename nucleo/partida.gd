@@ -6,11 +6,13 @@ const ARCHIVO := "user://partida.cfg"
 var heroe := "darian"
 var paso := 0
 var grado := ""                ## "" = ropa de casa; "D" = primera armadura
+var oficio := Oficio.new()
 var guarda := true             ## las pruebas no escriben en el disco
 
 static func nueva(quien: String, desde := 0, en_disco := true) -> Partida:
 	var p := Partida.new()
 	p.heroe = quien
+	p.oficio.heroe = quien
 	p.paso = desde
 	p.guarda = en_disco
 	return p
@@ -26,6 +28,7 @@ static func leer() -> Partida:
 		return null
 	var p := nueva(quien, n)
 	p.grado = "D" if str(c.get_value("partida", "grado", "")) == "D" else ""
+	p.oficio.leer(c)
 	return p
 
 func escribir() -> void:
@@ -35,4 +38,5 @@ func escribir() -> void:
 	c.set_value("partida", "heroe", heroe)
 	c.set_value("partida", "paso", paso)
 	c.set_value("partida", "grado", grado)
+	oficio.guardar(c)
 	c.save(ARCHIVO)

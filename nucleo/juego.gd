@@ -5,6 +5,7 @@ extends Node3D
 const SALIDA := Vector2(3, 10)               ## llega por el camino del sur
 const PUESTO_HERRERO := Vector2(29.6, -38.2)
 const PUESTO_TABERNERO := Vector2(34.7, -41.7)       ## a la puerta de su taberna
+const PUESTO_MAESTRO := Vector2(30.6, -33.4)         ## junto al pozo
 const PUESTO_ORCO := Vector2(-21.6, -43.0)
 
 static var directo := false                  ## pruebas y «Volver a empezar»: sin portada
@@ -28,7 +29,11 @@ var jugando := false
 var mision := Mision.new()
 var herrero := Aldeano.new("herrero", "Herrero")
 var tabernero := Aldeano.new("tabernero", "Tabernero")
+var maestro: Aldeano          ## el de su gremio; llega cuando el herrero le da la armadura
 var orco: Enemigo
+var cuadrilla: Array[Enemigo] = []       ## los del trabajo en marcha
+var hoja := HojaOficio.new()
+var _previos: Array = []       ## modelos ya leídos, para que no haya tirón cuando aparezcan
 var lobos: Array[Enemigo] = []
 var esquirla: Esquirla
 var eleccion: Eleccion
@@ -54,6 +59,7 @@ func _ready() -> void:
 	_poblar()
 	_combate()
 	_menu()
+	_oficio()
 	efectos.unir(self)
 	efectos.enemigo(orco)
 	get_window().size_changed.connect(_escalar)
@@ -76,6 +82,10 @@ func _ready() -> void:
 		e.position = p
 		add_child(e)
 		velo.listo.connect(e.queue_free)
+		for z in Arte.FORMAS:
+			var a := Arte.new({"zona": z, "radio": 2.0, "impactos": 1, "durante": 0.1, "colores": [Color.WHITE]}, Color.WHITE)
+			a.position = p
+			add_child(a)
 		particulas.polvo(p)
 		particulas.chispas(p, Vector3.UP, true)
 		particulas.hojas(p, 1.0))
@@ -111,7 +121,10 @@ func _empezar() -> void:
 	eleccion.cerrar()
 	portada.queue_free()
 	jugador.visible = true
+	jugador.oficio = partida.oficio
 	jugador.vestir(partida.heroe, partida.grado)
+	partida.oficio.cambia.connect(_al_dia)
+	partida.oficio.sube.connect(_subir)
 	if partida.paso >= Mision.Paso.INICIO:
 		jugador.aprender()
 	jugador.position = _suelo(_entrada())
@@ -120,6 +133,9 @@ func _empezar() -> void:
 	camara.giro = atan2(-al_cruce.x, -al_cruce.y)
 	jugador.reset_physics_interpolation()
 	mision.gremio = jugador.heroe["gremio"]
+	_al_dia()
+	if partida.paso >= Mision.Paso.VUELVE:
+		_venir()
 	mision.poner(partida.paso)
 	if partida.paso > Mision.Paso.CAZA:
 		orco.queue_free()
@@ -135,6 +151,10 @@ func _empezar() -> void:
 			_soltar_esquirla(_suelo(jugador.heroe["lobos"]))
 			mandos.bloqueado = false
 		_:
+			if mision.en_trabajo():
+				_reunir(Gremios.TRABAJOS[mision.trabajo()])
+			elif mision.paso == Mision.Paso.RONDA:
+				_ronda()
 			interfaz.ayuda()
 			mandos.bloqueado = false
 
@@ -147,6 +167,9 @@ func _anotar() -> void:
 	partida.escribir()
 
 func _pausar() -> void:
+	if hoja.visible:
+		_ver_oficio()
+		return
 	if not jugando or interfaz.hablando():
 		return
 	var si := not get_tree().paused
@@ -216,8 +239,8 @@ func _vecino(v: Aldeano, donde: Vector2, rumbo: float) -> void:
 	add_child(v)
 
 func _cercano() -> Aldeano:
-	for v: Aldeano in [herrero, tabernero]:
-		if v.al_alcance():
+	for v: Aldeano in [herrero, tabernero, maestro]:
+		if v and v.al_alcance():
 			return v
 	return null
 
@@ -227,8 +250,8 @@ func _orco() -> void:
 		interfaz.aviso("Enemigo derrotado", 1.4)
 		mision.orco_caido())
 
-func _enemigo(que: String, donde: Vector2, rumbo: float) -> Enemigo:
-	var e := Enemigo.new(que)
+func _enemigo(que: String, donde: Vector2, rumbo: float, dureza := 1.0) -> Enemigo:
+	var e := Enemigo.new(que, dureza)
 	e.objetivo = jugador
 	e.position = _suelo(donde)
 	e.modelo.rotation.y = rumbo
@@ -236,12 +259,15 @@ func _enemigo(que: String, donde: Vector2, rumbo: float) -> Enemigo:
 	e.vida.cambia.connect(func(_a: float, _t: float):
 		if e in _rivales:
 			interfaz.rival(e))
+	e.cae.connect(func():
+		partida.oficio.ganar(e.f["exp"])
+		_anotar())
 	e.provocado.connect(func(si: bool): _pelea(e, si))
 	return e
 
 ## Lleva la cuenta de quién está peleando: de ahí salen la barra de vida y la música.
 func _pelea(e: Enemigo, si: bool) -> void:
-	_rivales.erase(e)
+	_rivales = _rivales.filter(func(r): return is_instance_valid(r) and r != e)
 	if si:
 		_rivales.append(e)
 	interfaz.rival(_rivales.back() if _rivales else null)
@@ -269,7 +295,7 @@ func _soltar_esquirla(donde: Vector3) -> void:
 		_contar("", jugador.heroe["esquirla"], func():
 			jugador.aprender()
 			mision.poner(Mision.Paso.INICIO)
-			interfaz.aviso("Nueva habilidad: " + jugador.habilidad["nombre"], 3.2)
+			interfaz.aviso("Nueva habilidad: " + jugador.habilidades[0]["nombre"], 3.2)
 			sonido.aviso("logro")))
 
 func _combate() -> void:
@@ -297,15 +323,112 @@ func _contar(quien: String, lineas: Array, luego: Callable) -> void:
 
 func _despedida() -> void:
 	_con.hablando = false
+	if _con == maestro:
+		_trato()
+		return
 	if _con == herrero and mision.conversado():
 		partida.grado = "D"
 		_anotar()
+		_venir()
 		jugador.vestir(partida.heroe, "D")
 		var p := jugador.global_position + Vector3.UP
 		particulas.fulgor(p, jugador.heroe["color"], true)
 		particulas.polvo(p, 1.2, jugador.heroe["color"].lightened(0.5))
 		interfaz.aviso("Armadura de grado D: " + jugador.heroe["armadura"]["nombre"], 3.6)
 		sonido.aviso("logro")
+
+func _oficio() -> void:
+	add_child(hoja)
+	hoja.cerrada.connect(_ver_oficio)
+	hoja.toque.connect(func(): sonido.aviso("toque"))
+	hoja.mejora.connect(func(d: String):
+		if partida.oficio.mejorar(d):
+			_anotar())
+	interfaz.oficio.connect(_ver_oficio)
+	mandos.oficio.connect(_ver_oficio)
+
+## Abre o cierra la hoja del oficio, con el juego en pausa.
+func _ver_oficio() -> void:
+	if not jugando or interfaz.hablando() or menu.visible:
+		return
+	var si := not hoja.visible
+	get_tree().paused = si
+	tactil.soltar()
+	interfaz.visible = not si
+	if si:
+		hoja.abrir(jugador)
+	else:
+		hoja.cerrar()
+
+func _al_dia() -> void:
+	jugador.mejorar()
+	interfaz.progreso(partida.oficio)
+
+func _subir(nivel: int) -> void:
+	interfaz.aviso("Nivel %d" % nivel, 1.6)
+	_celebrar()
+
+func _celebrar() -> void:
+	var p := jugador.global_position + Vector3.UP
+	particulas.fulgor(p, jugador.heroe["color"], true)
+	particulas.polvo(p, 1.2, jugador.heroe["color"].lightened(0.5))
+	jugador.vida.curar(jugador.vida.tope)
+	sonido.aviso("logro")
+
+## Llega quien le enseñará el oficio, y se leen los modelos de los enemigos que manda buscar.
+func _venir() -> void:
+	if maestro:
+		return
+	var m: Dictionary = Gremios.MAESTROS[mision.gremio]
+	maestro = Aldeano.new(m["modelo"], m["nombre"], {"idle": "Idle", "talk": "Idle", "arms_crossed": "victory"}, 0.92)
+	_vecino(maestro, PUESTO_MAESTRO, 0.9)
+	for n in ["saqueador", "chaman", "aldric", "mandoble_hueso", "lobo"]:
+		_previos.append(load("res://assets/modelos/entidades/%s.glb" % n))
+
+## Lo que pasa al terminar de hablar con el maestro: entrar en el gremio, ascender o recibir trabajo.
+func _trato() -> void:
+	match mision.paso:
+		Mision.Paso.HECHA, Mision.Paso.VUELTA_1, Mision.Paso.VUELTA_2, Mision.Paso.VUELTA_3:
+			if mision.paso != Mision.Paso.HECHA:
+				partida.oficio.ganar(Gremios.TRABAJOS[mision.trabajo()]["exp"])
+			partida.oficio.ascender()
+			var sabia := jugador.habilidades.size()
+			jugador.aprender()
+			interfaz.aviso("Tu oficio: " + partida.oficio.titulo(), 2.6)
+			if jugador.habilidades.size() > sabia:
+				interfaz.aviso("Nueva habilidad: " + jugador.habilidades[-1]["nombre"], 2.8)
+			_celebrar()
+			mision.poner(mision.paso + 1)
+			if mision.en_trabajo():
+				_reunir(Gremios.TRABAJOS[mision.trabajo()])
+		Mision.Paso.MAESTRIA:
+			mision.poner(Mision.Paso.RONDA)
+			_ronda()
+
+func _ronda() -> void:
+	var n := partida.oficio.rondas
+	_reunir(Gremios.RONDAS[n % Gremios.RONDAS.size()], 1.4 + 0.1 * mini(n, 12))
+
+## Coloca a los enemigos de un trabajo.
+func _reunir(t: Dictionary, dureza := 1.0) -> void:
+	cuadrilla.clear()
+	var c: Vector2 = t["donde"]
+	for q in t["quien"]:
+		var e := _enemigo(q[0], c + Vector2(q[1], q[2]), atan2(-c.x, -c.y) + randf_range(-0.6, 0.6), dureza)
+		efectos.enemigo(e)
+		cuadrilla.append(e)
+		e.cae.connect(func():
+			if cuadrilla.all(func(o): return not is_instance_valid(o) or not o.vivo()):
+				_acabado(t))
+
+func _acabado(t: Dictionary) -> void:
+	if mision.paso == Mision.Paso.RONDA:
+		partida.oficio.rondas += 1
+		partida.oficio.ganar(t["exp"])
+		mision.poner(Mision.Paso.MAESTRIA)
+	else:
+		mision.poner(mision.paso + 1)
+	interfaz.aviso("Trabajo cumplido", 1.8)
 
 func _cierra_dialogo() -> void:
 	tactil.visible = DisplayServer.is_touchscreen_available()
@@ -326,6 +449,12 @@ func _meta() -> Node3D:
 			return orco if is_instance_valid(orco) else null
 		Mision.Paso.INICIO, Mision.Paso.VUELVE:
 			return herrero
+		Mision.Paso.HECHA, Mision.Paso.VUELTA_1, Mision.Paso.VUELTA_2, Mision.Paso.VUELTA_3:
+			return maestro
+		Mision.Paso.TRABAJO_1, Mision.Paso.TRABAJO_2, Mision.Paso.TRABAJO_3, Mision.Paso.RONDA:
+			for e in cuadrilla:
+				if is_instance_valid(e) and e.vivo():
+					return e
 	return null
 
 func _process(_d: float) -> void:

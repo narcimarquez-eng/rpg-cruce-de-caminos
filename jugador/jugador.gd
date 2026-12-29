@@ -6,6 +6,7 @@ signal caido
 signal acierto(fuerte: bool, donde: Vector3)
 signal herido
 signal lanza(p: Proyectil)
+signal invoca(a: Arte)
 signal hace(que: String)      ## paso, carrera, salto, aterriza, esquiva, tajo, tiro, magia, habilidad: para sonido y polvo
 
 enum Estado { SUELO, AIRE, ATERRIZA, ESQUIVA, ATACA, HERIDO, MUERTO }
@@ -33,8 +34,9 @@ var filo := 1.0               ## multiplica el daño que hace
 var coraza := 1.0             ## y el que recibe
 var heroe: Dictionary          ## su ficha en Heroes
 var arma: Dictionary
-var habilidad := {}            ## vacía hasta que la despierta la esquirla
-var recarga := 0.0             ## segundos que faltan para repetirla
+var oficio := Oficio.new()     ## su profesión: mejora vida, daño y habilidades
+var habilidades: Array = []    ## vacía hasta que la esquirla despierta la primera
+var recargas := [0.0, 0.0, 0.0]        ## segundos que faltan para repetir cada una
 
 var _t := 0.0
 var _sin_suelo := 0.0
@@ -43,6 +45,8 @@ var _quiere_esquiva := 0.0
 var _dir_esquiva := Vector3.FORWARD
 var _quiere_ataque := 0.0
 var _quiere_habilidad := 0.0
+var _cual := 0                 ## qué habilidad ha pedido
+var _armado := false
 var _golpe := 0
 var _g: Dictionary              ## el golpe en curso
 var _dados := 0                ## cuántos de sus impactos han salido ya
@@ -66,13 +70,21 @@ func vestir(quien: String, grado := "") -> void:
 	modelo.rotation.y = giro
 	add_child(modelo)
 	animador.preparar(modelo)
-	vida.tope = heroe["vida"] + (15.0 if grado else 0.0)
+	_armado = grado != ""
+	mejorar()
 	vida.curar(vida.tope)
-	filo = 1.3 if grado else 1.0
-	coraza = 0.85 if grado else 1.0
 
+## Aplica lo que dan la armadura y el oficio. La vida que gana el tope se la lleva puesta.
+func mejorar() -> void:
+	var antes := vida.tope
+	vida.tope = heroe["vida"] + (15.0 if _armado else 0.0) + oficio.vida()
+	vida.curar(maxf(vida.tope - antes, 0.0))
+	filo = (1.3 if _armado else 1.0) * oficio.dano()
+	coraza = (0.85 if _armado else 1.0) * oficio.aguante()
+
+## Las habilidades que corresponden a su rango en el oficio.
 func aprender() -> void:
-	habilidad = Heroes.HABILIDADES[heroe["arma"]]
+	habilidades = Heroes.HABILIDADES[heroe["arma"]].slice(0, Oficio.HABILIDADES[oficio.rango])
 
 func conectar(m: Mandos, c: CamaraTercera) -> void:
 	mandos = m
@@ -80,7 +92,10 @@ func conectar(m: Mandos, c: CamaraTercera) -> void:
 	m.saltar.connect(func(): _quiere_salto = MEMORIA)
 	m.esquivar.connect(func(): _quiere_esquiva = MEMORIA)
 	m.atacar.connect(func(): _quiere_ataque = 0.35)
-	m.habilidad.connect(func(): _quiere_habilidad = 0.9)
+	for i in 3:
+		m.connect(["habilidad", "habilidad2", "habilidad3"][i], func():
+			_cual = i
+			_quiere_habilidad = 0.9)
 
 func mirada() -> Vector3:
 	return Vector3(sin(modelo.rotation.y), 0, cos(modelo.rotation.y))
@@ -93,7 +108,8 @@ func _physics_process(d: float) -> void:
 	_quiere_esquiva -= d
 	_quiere_ataque -= d
 	_quiere_habilidad -= d
-	recarga = maxf(recarga - d, 0.0)
+	for i in 3:
+		recargas[i] = maxf(recargas[i] - d, 0.0)
 	_paz += d
 	if _paz > 7.0 and vida.viva() and vida.actual < vida.tope:
 		vida.curar(6.0 * d)
@@ -180,10 +196,11 @@ func _frenar(d: float) -> void:
 	velocity.z = h.z
 
 func _lista() -> bool:
-	return _quiere_habilidad > 0.0 and recarga <= 0.0 and not habilidad.is_empty()
+	return _quiere_habilidad > 0.0 and _cual < habilidades.size() and recargas[_cual] <= 0.0
 
 func _usar(deseo: Vector3) -> void:
-	recarga = habilidad["recarga"]
+	var habilidad: Dictionary = habilidades[_cual]
+	recargas[_cual] = habilidad["recarga"] * oficio.espera()
 	_quiere_habilidad = 0.0
 	_golpe = -1
 	_empezar(habilidad, deseo, habilidad["busca"])
@@ -241,13 +258,13 @@ func _golpear(deseo: Vector3, d: float) -> void:
 	var paso := Vector3.ZERO
 	if _dados < golpes.size():
 		var hacia := deseo
-		if not "tiro" in _g:
-			paso = mirada() * 1.6
+		if not "tiro" in _g and not "zona" in _g:
+			paso = mirada() * float(_g.get("embiste", 3.2)) * 0.5
 		if is_instance_valid(_presa) and _presa.vivo():
 			hacia = _presa.global_position - global_position
 			hacia.y = 0
-			if not "tiro" in _g:
-				paso = mirada() * clampf((hacia.length() - 1.05 - float(_presa.f["radio"])) * 6.0, 0.0, 6.0)      # zancada justa para llegar
+			if not "tiro" in _g and not "zona" in _g:
+				paso = mirada() * clampf((hacia.length() - 1.05 - float(_presa.f["radio"])) * 6.0, 0.0, _g.get("embiste", 6.0))      # zancada justa para llegar
 		if hacia.length() > 0.1:
 			_girar(hacia, d * (3.0 if "tiro" in _g else 1.6))
 	var h := Vector3(velocity.x, 0, velocity.z).move_toward(paso, 40.0 * d)
@@ -255,11 +272,17 @@ func _golpear(deseo: Vector3, d: float) -> void:
 	velocity.z = h.z
 	if _silbos < golpes.size() and _t >= golpes[_silbos] - (0.0 if "tiro" in _g else 0.09):
 		_silbos += 1
-		hace.emit(("tiro" if heroe["arma"] == "arco" else "magia") if "tiro" in _g else "tajo")
+		hace.emit(("tiro" if heroe["arma"] == "arco" else "magia") if "tiro" in _g or "zona" in _g else "tajo")
 	if _dados < golpes.size() and _t >= golpes[_dados]:
 		_dados += 1
 		if "tiro" in _g:
-			_disparar()
+			for i in _g.get("abanico", 1):
+				_disparar((i - (int(_g.get("abanico", 1)) - 1) / 2.0) * 0.105)
+		elif "zona" in _g:
+			_invocar()
+		elif "zigzag" in _g:
+			_al_siguiente()
+			_cortar()
 		else:
 			_cortar()
 	if _t >= _g["enlace"]:
@@ -272,28 +295,62 @@ func _golpear(deseo: Vector3, d: float) -> void:
 		elif _t >= _g["fin"] or (deseo.length() > 0.1 and _t > _g["enlace"] + 0.12):
 			_pasar(Estado.SUELO)
 
+## Magia sobre el enemigo elegido o, si no hay, delante; la nova, alrededor.
+func _invocar() -> void:
+	var donde := global_position
+	if _g["zona"] != "nova":
+		donde = _presa.global_position if is_instance_valid(_presa) and _presa.vivo() else donde + mirada() * float(_g["delante"])
+	var q := PhysicsRayQueryParameters3D.create(donde + Vector3.UP * 6.0, donde + Vector3.DOWN * 12.0, Aldea.CAPA_MUNDO)
+	var piso := get_world_3d().direct_space_state.intersect_ray(q)
+	var a := Arte.new(_g, _g.get("color", heroe["color"]))
+	a.position = piso["position"] if piso and _g["zona"] != "nova" else donde
+	var g := _g
+	a.da.connect(func(e: Enemigo, p: Vector3): _herir(e, g, p))
+	invoca.emit(a)
+	get_parent().add_child(a)
+
+## Salta junto a otro enemigo cercano; si solo queda uno, le pasa al otro lado.
+func _al_siguiente() -> void:
+	var otros := get_tree().get_nodes_in_group("enemigos").filter(func(e: Enemigo): return e.global_position.distance_to(global_position) < float(_g["busca"]))
+	if otros.is_empty():
+		return
+	otros.sort_custom(func(a, b): return a.get_instance_id() < b.get_instance_id())
+	_presa = otros[(_dados - 1) % otros.size()]
+	var a := _presa.global_position - global_position
+	a.y = 0
+	var lado := (a.normalized() if a.length() > 0.1 else mirada()).rotated(Vector3.UP, 0.5)
+	var p := _presa.global_position + lado * (float(_presa.f["radio"]) + 0.95) + Vector3.UP * 0.4
+	var q := PhysicsRayQueryParameters3D.create(_presa.centro(), p + Vector3.UP * 0.6, collision_mask & ~8)
+	if not get_world_3d().direct_space_state.intersect_ray(q):
+		global_position = p
+		reset_physics_interpolation()
+	modelo.rotation.y = atan2(-lado.x, -lado.z)
+	hace.emit("sombra")
+
 func _cortar() -> void:
 	for e: Enemigo in get_tree().get_nodes_in_group("enemigos"):
 		var a := e.global_position - global_position
 		var llano := Vector3(a.x, 0, a.z)
-		if absf(a.y) < 1.5 and llano.length() < float(arma["alcance"]) + float(e.f["radio"]) - 0.5 and mirada().dot(llano.normalized()) > 0.35:
+		if absf(a.y) < 1.5 and llano.length() < float(_g.get("alcance", arma["alcance"])) + float(e.f["radio"]) - 0.5 and mirada().dot(llano.normalized()) > float(_g.get("arco", 0.35)) - 0.01:
 			_herir(e, _g, e.centro() - llano.normalized() * float(e.f["radio"]))
 
 func _herir(e: Enemigo, g: Dictionary, donde: Vector3) -> void:
 	var fuerte: bool = g.get("fuerte", false)
-	var dano: float = g["dano"] * filo
+	var dano: float = g["dano"] * filo * (oficio.poder() if "recarga" in g else 1.0)
 	if "espalda" in arma and e.de_espaldas(global_position):
 		dano *= arma["espalda"]
 		fuerte = true
 	e.recibir(dano, global_position)
+	if "quema" in g:
+		e.arder(g["quema"], dano * 0.12)
 	acierto.emit(fuerte, donde)
 
-func _disparar() -> void:
+func _disparar(desvio := 0.0) -> void:
 	var desde := global_position + Vector3.UP * 1.35 + mirada() * 0.55
 	var rumbo := mirada()
 	if is_instance_valid(_presa) and _presa.vivo():
 		rumbo = _presa.centro() - desde
-	var p := Proyectil.new(_g["tiro"], heroe["color"], rumbo)
+	var p := Proyectil.new(_g["tiro"], _g.get("color", heroe["color"]), rumbo.rotated(Vector3.UP, desvio))
 	p.position = desde
 	var g := _g
 	p.da.connect(func(e: Enemigo, donde: Vector3): _herir(e, g, donde))
@@ -301,7 +358,7 @@ func _disparar() -> void:
 	lanza.emit(p)
 
 func recibir(dano: float, desde: Vector3) -> void:
-	if not vida.viva() or (estado == Estado.ESQUIVA and _t < INTOCABLE):
+	if not vida.viva() or (estado == Estado.ESQUIVA and _t < INTOCABLE) or (estado == Estado.ATACA and "esquiva" in _g and _t < _g["golpes"][-1] + 0.1):
 		return
 	_paz = 0.0
 	vida.quitar(dano * coraza)

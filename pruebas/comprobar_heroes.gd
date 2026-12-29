@@ -19,7 +19,7 @@ func _initialize() -> void:
 	ver("cuenta su llegada", j.interfaz.hablando() and not j.interfaz._quien.visible, j.interfaz._texto.text)
 	await leer()
 	ver("mira hacia el cruce", p.mirada().dot(Vector3(-p.position.x, 0, -p.position.z).normalized()) > 0.95, "")
-	ver("aún no tiene habilidad", p.habilidad.is_empty() and j.lobos.size() == 2, "")
+	ver("aún no tiene habilidad", p.habilidades.is_empty() and j.lobos.size() == 2, "")
 	# Andando por su camino hasta los lobos
 	var n := 0
 	while j._rivales.is_empty() and n < 900:
@@ -40,7 +40,7 @@ func _initialize() -> void:
 		n += 1
 	j.mandos.tactil = Vector2.ZERO
 	await leer()
-	ver("la esquirla despierta su habilidad", not p.habilidad.is_empty() and j.mision.paso == Mision.Paso.INICIO, p.habilidad.get("nombre", ""))
+	ver("la esquirla despierta su habilidad", not p.habilidades.is_empty() and j.mision.paso == Mision.Paso.INICIO, p.habilidades[0]["nombre"])
 	# Del cruce al orco
 	j.mision.poner(Mision.Paso.CAZA)
 	await pasos(90)
@@ -59,7 +59,7 @@ func _initialize() -> void:
 	ver("la habilidad hiere", o.vida.actual < antes - 20.0, "%.0f" % (antes - o.vida.actual))
 	if h["arma"] == "arco": ver("y hiela", o._frio > 0.0, "%.1f s" % o._frio)
 	if h["arma"] == "hojas": ver("y aparece detrás", o.de_espaldas(p.position) or o.estado != Enemigo.Estado.GUARDIA, "")
-	ver("tarda en volver", p.recarga > 3.0, "%.1f s" % p.recarga)
+	ver("tarda en volver", p.recargas[0] > 3.0, "%.1f s" % p.recargas[0])
 	t = await pelear(func(): return not o.vivo(), true)
 	ver("vence al orco", not o.vivo() and j.mision.paso == Mision.Paso.VUELVE, "en %.1f s, vida mínima %d de %d" % [t, _minima, p.vida.tope])
 	var d := j.herrero.global_position + j.herrero.global_basis.z * 1.8
@@ -69,7 +69,7 @@ func _initialize() -> void:
 	await pasos(5)
 	await leer()
 	ver("gana la armadura de grado D", j.partida.grado == "D" and p.coraza < 1.0 and p.modelo.scene_file_path.get_file() == h["armadura"]["modelo"] + ".glb", h["armadura"]["nombre"])
-	ver("conserva la habilidad", not p.habilidad.is_empty() and j.mision.paso == Mision.Paso.HECHA, "")
+	ver("conserva la habilidad", not p.habilidades.is_empty() and j.mision.paso == Mision.Paso.HECHA, "")
 	print(quien, "  TODO BIEN" if mal == 0 else "  %d FALLOS" % mal)
 	quit(mal)
 
@@ -82,11 +82,18 @@ func pelear(fin: Callable, esquiva: bool) -> float:
 		var cerca: Enemigo = null
 		for e: Enemigo in get_nodes_in_group("enemigos"):
 			if e in j._rivales and (cerca == null or e.global_position.distance_to(p.position) < cerca.global_position.distance_to(p.position)): cerca = e
+		if cerca == null:
+			for e in j.cuadrilla:
+				if is_instance_valid(e) and e.vivo(): cerca = e
 		j.mandos.tactil = Vector2.ZERO
 		if cerca:
 			var v := cerca.global_position - p.position
-			if v.length() > p.arma["alcance"] * 0.8: j.mandos.tactil = Vector2(v.x, v.z).normalized().rotated(j.camara.giro)
+			j.camara.giro = atan2(-v.x, -v.z)
+			var tapado := p.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p.position + Vector3.UP * 1.35, cerca.centro(), 1))
+			if v.length() > p.arma["alcance"] * 0.8 or tapado or (p.arma["alcance"] > 6.0 and v.length() > 12.0): j.mandos.tactil = Vector2(v.x, v.z).normalized().rotated(j.camara.giro)
 			if esquiva and cerca.estado == Enemigo.Estado.ATACA and absf(cerca._t - cerca.f["impacto"] + 0.2) < 0.01 and randf() < 0.5: j.mandos.esquivar.emit()
+			elif esquiva and n % 6 == 0 and randf() < 0.6 and j.get_children().any(func(o): return o is Orbe and o.global_position.distance_to(p.position + Vector3.UP) < 3.0): j.mandos.esquivar.emit()
+			elif esquiva and n % 45 == 0 and v.length() < 8.0: j.mandos.emit_signal(["habilidad", "habilidad2", "habilidad3"][n / 45 % 3])
 			elif n % 14 == 0: j.mandos.atacar.emit()
 		_minima = minf(_minima, p.vida.actual)
 		await pasos(1)

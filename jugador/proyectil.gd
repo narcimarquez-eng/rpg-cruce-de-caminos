@@ -9,6 +9,7 @@ signal acaba(donde: Vector3)
 const CLASES := {
 	"flecha": {"vel": 34.0, "radio": 0.35, "lejos": 28.0},
 	"glacial": {"vel": 30.0, "radio": 0.4, "lejos": 32.0, "estalla": 3.4, "frio": 4.0},
+	"fuego": {"vel": 27.0, "radio": 0.4, "lejos": 26.0},
 	"arcana": {"vel": 19.0, "radio": 0.45, "lejos": 20.0, "salta": 2},
 	"onda": {"vel": 21.0, "radio": 1.2, "lejos": 20.0, "atraviesa": true},
 	"solar": {"vel": 26.0, "radio": 1.0, "lejos": 18.0, "atraviesa": true},
@@ -115,12 +116,12 @@ func _forma() -> void:
 	luz.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	luz.albedo_color = color.lightened(0.45)
 	match clase:
-		"flecha", "glacial":
+		"flecha", "glacial", "fuego":
 			var madera := StandardMaterial3D.new()
 			madera.albedo_color = Color(0.42, 0.27, 0.14)
 			madera.roughness = 0.8
-			_vara(0.011, 0.011, 0.74, 0.0, luz if clase == "glacial" else madera)
-			_vara(0.0, 0.026, 0.09, -0.41, luz if clase == "glacial" else _acero())
+			_vara(0.011, 0.011, 0.74, 0.0, luz if clase != "flecha" else madera)
+			_vara(0.0, 0.026, 0.09, -0.41, luz if clase != "flecha" else _acero())
 			_vara(0.034, 0.006, 0.14, 0.31, luz)
 			_rastro(0.09 if clase == "flecha" else 0.2, 0.35 if clase == "flecha" else 0.8)
 		"arcana", "solar":
