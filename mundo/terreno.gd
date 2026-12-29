@@ -13,6 +13,7 @@ static var mar := -INF          ## nivel del agua; sin mar, ninguno
 @export_dir var carpeta := "res://assets/terreno"
 @export var arena := false      ## el canal alfa de la máscara es playa, y hay mar en y = 0
 @export var rodadas := true     ## fuera de los pueblos, los caminos son dos rodadas entre la hierba
+var placa := Vector3.ZERO       ## agua que se pisa: x, z, radio
 var alturas: ImageTexture
 var alturas_lejos: ImageTexture
 var datos: PackedFloat32Array
@@ -54,6 +55,10 @@ func altura(x: float, z: float) -> float:
 	var a := lerpf(datos[j * N + i], datos[j * N + i + 1], u - i)
 	var b := lerpf(datos[(j + 1) * N + i], datos[(j + 1) * N + i + 1], u - i)
 	return lerpf(a, b, v - j)
+
+## Donde se pone algo de pie: el suelo o, en la poza parada, el agua.
+func piso(x: float, z: float) -> float:
+	return maxf(altura(x, z), 0.0) if placa.z > 0.0 and Vector2(x - placa.x, z - placa.y).length() < placa.z else altura(x, z)
 
 ## También fuera de la zona jugable, hasta 256 m del cruce.
 func altura_mundo(x: float, z: float) -> float:

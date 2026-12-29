@@ -36,10 +36,10 @@ void vertex() {
 }
 
 // Dos lecturas con desplazamientos al azar según una zona de ruido: la textura deja de formar rejilla.
-void capa(int i, vec2 xz, float zona, out vec4 a, out vec4 b) {
+void capa(int i, vec2 xz, vec2 ddx, vec2 ddy, float zona, out vec4 a, out vec4 b) {
 	float lam = i == 1 && arena > 0.5 ? 4.0 : float(i);
 	vec2 uv = xz / tamano_m[i];
-	vec2 dx = dFdx(uv), dy = dFdy(uv);
+	vec2 dx = ddx / tamano_m[i], dy = ddy / tamano_m[i];
 	float l = zona * 9.0;
 	// Una copia para los números pares y otra para los impares: cada una cambia de sitio solo cuando no se ve
 	float par = 2.0 * floor(l * 0.5 + 0.5);
@@ -70,6 +70,20 @@ void fragment() {
 	w.y *= 1.0 - w.z;
 	w.w *= 1.0 - w.z;
 
+	// En los cortados la roca se proyecta de lado, para que no se estire
+	vec2 px = dFdx(pos.xz), py = dFdy(pos.xz);
+	vec2 q = pos.xz, qx = px, qy = py;
+	vec3 giro = abs(normalize(normal_mundo)) + vec3(0.0, 0.10 * (fino.r - 0.5), 0.12 * (fino.g - 0.5));
+	bool pared = giro.y < 0.68;
+	bool lateral = giro.x > giro.z;
+	vec2 qa = vec2(pos.z, -pos.y), qb = vec2(pos.x, -pos.y);
+	vec2 qax = dFdx(qa), qay = dFdy(qa), qbx = dFdx(qb), qby = dFdy(qb);
+	if (pared) {
+		q = lateral ? qa : qb;
+		qx = lateral ? qax : qbx;
+		qy = lateral ? qay : qby;
+	}
+
 	// Fundido por altura: las piedras asoman y la tierra rellena las juntas.
 	vec4 col[4];
 	vec4 det[4];
@@ -78,7 +92,7 @@ void fragment() {
 		col[i] = vec4(0.0);
 		det[i] = vec4(0.5, 0.5, 1.0, 1.0);
 		if (w[i] > 0.02) {
-			capa(i, pos.xz, i == 3 ? medio.a : macro.a * 0.5 + medio.r * 0.5, col[i], det[i]);
+			capa(i, i == 2 ? q : pos.xz, i == 2 ? qx : px, i == 2 ? qy : py, i == 3 ? medio.a : macro.a * 0.5 + medio.r * 0.5, col[i], det[i]);
 			h[i] = w[i] + col[i].a * 0.55 * smoothstep(0.0, 0.25, w[i]);
 		}
 	}
@@ -109,7 +123,11 @@ void fragment() {
 	vec3 N = normalize(normal_mundo);
 	vec3 T = normalize(vec3(1.0, 0.0, 0.0) - N * N.x);
 	vec3 B = cross(T, N);             // -Z: la "V" de la textura baja hacia +Z y la normal OpenGL sube
-	vec3 nm = normalize(T * nt.x - B * nt.y * sign(B.z) + N * sqrt(max(1.0 - dot(nt, nt), 0.05)));
+	if (pared && p.z > 0.5) {
+		T = normalize(vec3(lateral ? 0.0 : 1.0, 0.0, lateral ? 1.0 : 0.0) - N * (lateral ? N.z : N.x));
+		B = vec3(0.0, -1.0, 0.0);
+	}
+	vec3 nm = normalize(T * nt.x - B * nt.y * (pared && p.z > 0.5 ? 1.0 : sign(B.z)) + N * sqrt(max(1.0 - dot(nt, nt), 0.05)));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nm, 0.0)).xyz);
 	ALBEDO = alb;
 	ROUGHNESS = clamp(n.b + (macro.b - 0.5) * 0.14, 0.6, 1.0);

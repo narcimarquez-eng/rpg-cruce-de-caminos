@@ -59,4 +59,17 @@ const TODOS := {
 		["Mencía", ["He oído que en Cantalba hay un niño que estuvo mucho tiempo sin voz. Yo estuve cuatro lunas sin ver el verde. Le he hecho una canica.", "Está torcida: si la tiras, vuelve. Dile que es a propósito."], "Lleva la canica a Ivo, en Cantalba"],
 		["Ivo", ["¡Vuelve! ¡La tiras y vuelve! ¿Cómo lo ha hecho?", "Dale esto. Es un silbato. Solo tiene una nota, pero es muy verde."], "Lleva el silbato a Mencía, en Claraluz"],
 		["Mencía", ["¿Verde? A ver… … ¡Es verdad! ¡Suena verde!", "Cuando sea mayor voy a ir andando hasta allí. Y tú ya sabes el camino, así que me lo enseñas."], ""]]},
+	# El Valle Quieto
+	"semillas": {"nombre": "Para sembrar en la ceniza", "capitulo": 6, "desde": 0, "exp": 260, "premio": "", "pasos": [
+		["Hilario", ["Cuando se apague ese fuego hará falta sembrar. Digo yo que se apagará. Llevo toda la tarde esperando.", "En Cantalba había una mujer que criaba pájaros. Los pájaros llevan semillas. Pregúntale."], "Pide semillas a Oriana, en Cantalba"],
+		["Oriana", ["¿Hilario? ¿El del valle? Mi abuela me hablaba de él. Decía que hacía la mejor sopa, y que nunca acababa de estar.", "Toma. Es lo que sueltan los mirlos al volver del sur. No sé qué saldrá. Ellos sí."], "Lleva las semillas a Hilario, en el Valle Quieto"],
+		["Hilario", ["¡Uy, si son de saúco! Y esta de fresno. Mira qué casualidad.", "Las plantaré en fila. No, en fila no. Que salgan donde quieran, que bastante quietos hemos estado."], ""]]},
+	"reloj": {"nombre": "Un reloj que atrasa", "capitulo": 6, "desde": 1, "exp": 300, "premio": "punto", "pasos": [
+		["Hilario", ["El reloj de la torre anda, pero le falta el muelle, y atrasa cien años. Bueno, noventa y nueve.", "¿No conocerás a alguien que entienda de cosas pequeñas y cabezotas?"], "Pide un muelle a Marina, en Calallave"],
+		["Marina", ["Marina escucha el problema y se ríe sin hacer ruido. Rebusca en un cajón y saca un muelle que lleva una etiqueta: «Para cuando haga falta».", "Escribe: «Lo hice el día que nació mi hija. Que no se pare más»."], "Lleva el muelle a Hilario, en el Valle Quieto"],
+		["Hilario", ["¿Lo oyes? Tic. … Tac. Es que entre uno y otro hay sitio para pensar.", "Dile que ya va en hora. Y que si quiere saber cuál es, que venga: se ve desde la olla."], ""]]},
+	"hermana": {"nombre": "Una carta de hace cien años", "capitulo": 6, "desde": 1, "exp": 340, "premio": "punto", "pasos": [
+		["Hilario", ["Le debo carta a mi hermana. Se fue a Claraluz a hacer vidrio. La escribí ayer… Bueno. La escribí.", "Ya sé que no la va a leer ella. Pero alguien tendrá su horno."], "Lleva la carta de Hilario a Violante, en Claraluz"],
+		["Violante", ["Este horno era de mi abuela. Remedios. Tenía un hermano que no contestaba las cartas, y le guardó sitio en la mesa hasta el final. No por pena: por si venía.", "Espera. … Toma. Lo sopló ella para él. Es una cuchara de vidrio. Nunca entendimos por qué una cuchara."], "Lleva la cuchara de vidrio a Hilario, en el Valle Quieto"],
+		["Hilario", ["Una cuchara. … Yo siempre quemaba las de madera. Las dejaba dentro de la olla.", "Me ha guardado sitio en la mesa. Entonces no llego tarde. Llego el último, que no es lo mismo."], ""]]},
 }

@@ -62,4 +62,6 @@ const RONDAS := [
 	{"mapa": "cantalba", "desde": 4, "meta": "La maleza ha echado dientes en la hondonada de Cantalba", "donde": Vector2(-17, -24), "exp": 200, "quien": [["dionea", 0.0, 0.0], ["dionea", 4.4, 1.0], ["ciempies", -4.0, 1.0]]},
 	{"mapa": "claraluz", "desde": 5, "meta": "Las ranas del lago han subido a la senda de Claraluz", "donde": Vector2(-33, 24.5), "exp": 220, "quien": [["ranita", 0.0, 0.0], ["ranita", 3.2, 1.2], ["ranita", -3.2, 1.2]]},
 	{"mapa": "claraluz", "desde": 5, "meta": "Las polillas rondan la luz de la ermita de Claraluz", "donde": Vector2(-38, -13), "exp": 240, "quien": [["polilla", 0.0, 0.0], ["polilla", 4.0, 1.4], ["nutria", -4.0, 1.4]]},
+	{"mapa": "valle", "desde": 6, "meta": "Quedan ascuas con patas en el claro del Valle Quieto", "donde": Vector2(34, 11.5), "exp": 280, "quien": [["jabali", 0.0, 0.0], ["jabali", 4.0, 1.4], ["reno", -4.0, 1.4]]},
+	{"mapa": "valle", "desde": 6, "meta": "Las umbras buscan la hora en la plaza de la torre", "donde": Vector2(2, -33), "exp": 300, "quien": [["umbra", 0.0, 0.0], ["umbra", 4.4, 1.4], ["umbra", -4.4, 1.4]]},
 ]

@@ -47,6 +47,18 @@ func _initialize() -> void:
 		Juego.partida.conocidos = Heroes.ORDEN.filter(func(h): return h != quien)
 		Juego.partida.aliado = Juego.partida.conocidos[0 if Juego.partida.paso <= Mision.Paso.PASARELA else 2]
 		for i in 4: Juego.partida.oficio.ascender()
+	if a[1].begins_with("val_"):          # El Valle Quieto: val_llega, val_hilario, val_aliado, val_renos, val_piedra, val_ondar, val_cae, val_fuego, val_compuerta, val_fresno, val_apaga, val_losas, val_umbras, val_valdemar, val_grieta, val_fragua, val_arco
+		Juego.partida.paso = {"val_hilario": Mision.Paso.HILARIO, "val_llega": Mision.Paso.CASCADA, "val_aliado": Mision.Paso.CASCADA, "val_renos": Mision.Paso.RENOS, "val_piedra": Mision.Paso.ONDAS, "val_ondar": Mision.Paso.ONDAR,
+			"val_cae": Mision.Paso.SELLO_1, "val_fuego": Mision.Paso.BOSQUE, "val_compuerta": Mision.Paso.COMPUERTAS, "val_fresno": Mision.Paso.FRESNO, "val_apaga": Mision.Paso.SELLO_2, "val_losas": Mision.Paso.LOSAS,
+			"val_umbras": Mision.Paso.UMBRAS, "val_valdemar": Mision.Paso.VALDEMAR, "val_grieta": Mision.Paso.SELLO_3, "val_fragua": Mision.Paso.FRAGUA, "val_arco": Mision.Paso.SENDA}[a[1]]
+		Juego.partida.mapa = "cruce" if a[1] in ["val_fragua", "val_arco"] else "valle"
+		Juego.partida.capitulo = 6
+		Juego.partida.grado = "C"
+		Juego.partida.conocidos = Heroes.ORDEN.filter(func(h): return h != quien)
+		Juego.partida.aliado = Juego.partida.conocidos[0]
+		var van := 0 if Juego.partida.paso <= Mision.Paso.CASCADA else 1 if Juego.partida.paso <= Mision.Paso.BOSQUE else 2 if Juego.partida.paso <= Mision.Paso.TORRE else 3
+		Juego.partida.juntos = ["zuri" if quien != "zuri" else "lyra", "aelis" if quien != "aelis" else "lyra", "darian" if quien != "darian" else "lyra"].slice(0, van)
+		for i in 4: Juego.partida.oficio.ascender()
 	Juego.directo = not menu
 	j = load("res://nucleo/juego.tscn").instantiate()
 	root.add_child(j)
@@ -55,6 +67,33 @@ func _initialize() -> void:
 	j.tactil.visible = true
 	var p := j.jugador
 	match a[1]:
+		"val_llega", "val_cae", "val_fuego", "val_compuerta", "val_apaga", "val_losas", "val_grieta", "val_piedra", "val_arco":
+			await calla()
+			var k: CapValle = j.cronica.caps[4]
+			var d: Array = {"val_llega": [2, 36, 0.0], "val_cae": [-22, 14, 0.75], "val_fuego": [13, 20.5, -1.2], "val_compuerta": [17.0, 9.5, -0.6], "val_apaga": [30, 17, -0.5], "val_losas": [2, -26.5, 0.0], "val_grieta": [2, -24.5, 0.15],
+				"val_piedra": [-28.5, 11.0, 0.45], "val_arco": [-12.0, 14.6, -2.85]}[a[1]]
+			p.position = j._suelo(Vector2(d[0], d[1]))
+			p.modelo.rotation.y = d[2] + PI
+			j.camara.giro = d[2]
+			await pasos(30)
+			match a[1]:
+				"val_cae", "val_grieta", "val_apaga": k._sellar()
+				"val_piedra":
+					k._oidos["piedra"] = true
+					k.tocar(0)
+				"val_compuerta": k._abrir(k._punto("Compuerta", 0))
+				"val_losas":
+					for i in 4:
+						if PlanoValle.LOSAS[i][2] in Juego.partida.juntos: k._en_losa[i] = PlanoValle.LOSAS[i][2]
+					j.cronica.formar(k._en_losa)
+			await pasos({"val_cae": 260, "val_apaga": 230, "val_losas": 200, "val_grieta": 330, "val_piedra": 100, "val_compuerta": 80}.get(a[1], 30))
+		"val_hilario", "val_aliado", "val_fragua":
+			await calla()
+			var v: Node3D = j.vecino("Hilario") if a[1] == "val_hilario" else j.herrero if a[1] == "val_fragua" else j.cronica.quien_espera()
+			junto(v, 1.9, -0.6)
+			await pasos(60)
+			j.mandos.hablar.emit()
+			await pasos(110)
 		"elige", "elige_gala":
 			j._elegir()
 			j.eleccion._gala = a[1] == "elige_gala"
@@ -213,7 +252,7 @@ func _initialize() -> void:
 			j.camara.giro = 1.15
 			j.camara.inclinacion = 0.02
 			await pasos(60)
-		"cla_orilla", "cla_polillas", "cla_nerthul":
+		"cla_orilla", "cla_polillas", "cla_nerthul", "val_renos", "val_ondar", "val_fresno", "val_umbras", "val_valdemar":
 			await calla()
 			if a[1] == "cla_polillas":
 				for r in Claraluz.ACUDEN[0]["quien"]: j.cronica.acude(r, PlanoClaraluz.NAVE + Vector2(0, 5.0))
@@ -262,7 +301,7 @@ func _initialize() -> void:
 func junto(quien: Node3D, dist: float, lado: float) -> void:
 	var f: Vector3 = quien.global_basis.z if quien is Aldeano or quien is Esquirla or quien is Punto else quien.modelo.global_basis.z
 	var q := quien.global_position + f * dist
-	j.jugador.position = Vector3(q.x, j.terreno.altura(q.x, q.z) + 0.05, q.z)
+	j.jugador.position = j._suelo(Vector2(q.x, q.z))
 	j.jugador.modelo.rotation.y = atan2(-f.x, -f.z)
 	j.jugador.reset_physics_interpolation()
 	j.camara.giro = atan2(f.x, f.z) + lado

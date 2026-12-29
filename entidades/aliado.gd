@@ -4,7 +4,6 @@ extends CharacterBody3D
 ## No cae ni estorba: los enemigos van a por el jugador.
 
 const CERCA := 2.9
-const PARTE := 0.42            ## qué parte de su daño hace yendo de compañía
 const LEJOS := 20.0            ## a esta distancia reaparece junto al jugador
 
 signal hace(que: String)
@@ -13,6 +12,9 @@ var objetivo: Jugador
 var nombre := ""
 var hablando := false
 var unido := false
+var parte := 0.42              ## qué parte de su daño hace yendo de compañía
+var lado := 0.0                ## por dónde sigue al jugador, si van varios
+var plantado := Vector3.INF    ## dónde tiene que quedarse, si se le ha mandado a un sitio
 var heroe: Dictionary
 var arma: Dictionary
 var modelo: Node3D
@@ -28,6 +30,7 @@ func _init(quien := "zuri") -> void:
 	heroe = Heroes.DATOS[quien]
 	arma = Heroes.ARMAS[heroe["arma"]]
 	nombre = heroe["nombre"]
+	add_to_group("aliados")
 	collision_layer = 0
 	collision_mask = 5
 	floor_max_angle = 0.87
@@ -57,10 +60,18 @@ func _physics_process(d: float) -> void:
 			_mirar(a, d)
 	elif a.length() > LEJOS or absf(objetivo.global_position.y - global_position.y) > 7.0:
 		_reaparecer()
+	elif plantado != Vector3.INF:
+		var b := _llano(plantado)
+		if b.length() > 0.15:
+			_mirar(b, d)
+			meta = b.normalized() * clampf(b.length() * 4.0, 0.6, 5.0)
+		else:
+			_mirar(a, d)
 	elif not _g.is_empty():
 		_golpear(d)
 	else:
 		meta = _decidir(a, d)
+	meta += _hueco()
 	var h := Vector3(velocity.x, 0, velocity.z).move_toward(meta, 18.0 * d)
 	velocity = Vector3(h.x, maxf(velocity.y - 18.0 * d, -30.0), h.z)
 	var antes := position
@@ -69,6 +80,20 @@ func _physics_process(d: float) -> void:
 		position = antes
 	if _g.is_empty():
 		_anima.mover(Vector2(velocity.x, velocity.z).length())
+
+## Ya está donde se le mandó.
+func colocado() -> bool:
+	return plantado != Vector3.INF and _llano(plantado).length() < 0.5
+
+## Para no meterse dentro de otro compañero.
+func _hueco() -> Vector3:
+	var v := Vector3.ZERO
+	if unido and plantado == Vector3.INF and _g.is_empty():
+		for o in get_tree().get_nodes_in_group("aliados"):
+			var b := _llano(o.global_position)
+			if o != self and b.length() < 1.2:
+				v -= (b.normalized() if b.length() > 0.05 else Vector3(sin(lado), 0, cos(lado))) * (1.2 - b.length()) * 2.5
+	return v
 
 func _llano(p: Vector3) -> Vector3:
 	var a := p - global_position
@@ -99,6 +124,8 @@ func _decidir(a: Vector3, d: float) -> Vector3:
 			_t = 0.0
 			_anima.accion(_g["clip"], _g.get("desde", 0.0), _g.get("ritmo", 1.0), 0.1)
 		return Vector3.ZERO
+	if lado != 0.0:
+		a = _llano(objetivo.global_position + objetivo.mirada().rotated(Vector3.UP, PI / 2) * lado)
 	if a.length() > 2.8:
 		_mirar(a, d)
 		return a.normalized() * clampf((a.length() - 2.2) * 2.2, 1.2, 6.2)
@@ -111,7 +138,7 @@ func _golpear(d: float) -> void:
 		_mirar(_llano(_presa.global_position), d * 1.5)
 	if _dados < golpes.size() and _t >= golpes[_dados]:
 		_dados += 1
-		var dano: float = _g["dano"] * PARTE * Heroes.GRADOS["D"][1] * (1.0 + 0.04 * objetivo.oficio.nivel)
+		var dano: float = _g["dano"] * parte * Heroes.GRADOS["D"][1] * (1.0 + 0.04 * objetivo.oficio.nivel)
 		if "tiro" in _g:
 			hace.emit("tiro")
 			if vale:
@@ -130,7 +157,7 @@ func _golpear(d: float) -> void:
 
 func _reaparecer() -> void:
 	var m := objetivo.mirada()
-	global_position = objetivo.global_position - m * 1.8 + m.rotated(Vector3.UP, PI / 2) * 0.8 + Vector3.UP * 0.3
+	global_position = objetivo.global_position - m * 1.8 + m.rotated(Vector3.UP, PI / 2) * (lado if lado != 0.0 else 0.8) + Vector3.UP * 0.3
 	velocity = Vector3.ZERO
 	_g = {}
 	reset_physics_interpolation()

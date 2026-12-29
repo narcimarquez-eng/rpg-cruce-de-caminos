@@ -7,6 +7,15 @@ uniform highp sampler2D alturas : filter_nearest, repeat_disable;
 uniform highp sampler2D alturas_lejos : filter_nearest, repeat_disable;
 uniform float calma = 0.0;        // 1: un lago, sin olas que rompan
 uniform float lejano = 0.0;       // la lámina grande deja sitio a la cercana
+// El Valle Quieto: agua sin tiempo, que solo se mueve dentro de la onda del cuerno, y que luego corre por el cauce y las acequias
+uniform float quieta = 0.0;
+uniform vec4 onda = vec4(0.0);          // x, z, radio, fuerza
+uniform float frente = 100000.0;        // hasta qué x ha llegado
+uniform vec4 compuerta_0 = vec4(0.0);   // x, z, hacia dónde corre (1 o -1 en z; 0 no hay), metros abiertos
+uniform vec4 compuerta_1 = vec4(0.0);
+uniform vec4 compuerta_2 = vec4(0.0);
+uniform vec3 salto = vec3(0.0);         // x, z donde cae la cascada, y cuánta espuma
+uniform float corriente = 0.0;
 uniform vec4 cerca = vec4(-64.0, 0.0, 64.0, 64.0);
 varying highp vec2 p;
 varying float viva;
@@ -29,16 +38,24 @@ void vertex() {
 	NORMAL = vec3(0.0, 1.0, 0.0);
 }
 
+bool cerrada(vec4 c) {
+	float a = (p.y - c.y) * c.z;
+	return c.z != 0.0 && abs(p.x - c.x) < 4.0 && a > 0.0 && a > c.w;
+}
+
 void fragment() {
 	if (lejano > 0.5 && p.x > cerca.x && p.x < cerca.z && p.y > cerca.y && p.y < cerca.w) discard;
-	float t = TIME;
+	if (p.x > frente + 0.9 * sin(p.y * 1.7) || cerrada(compuerta_0) || cerrada(compuerta_1) || cerrada(compuerta_2)) discard;
+	float a_onda = distance(p, onda.xy);
+	float movida = max(1.0 - quieta, onda.w * (1.0 - smoothstep(onda.z - 0.6, onda.z, a_onda)));
+	float t = movida > 0.5 ? TIME : 40.0;
 	float prof = hondura(p) + 0.07 * sin(t * 0.7 + p.x * 0.09) + 0.04 * sin(t * 1.13 - p.x * 0.23);
 	if (prof < 0.0) discard;
 	float lejos = length(VERTEX);
 	vec4 a = texture(agua, p / 7.0 + vec2(0.012, -0.03) * t);
 	vec4 b = texture(agua, p.yx / 17.0 + vec2(-0.017, 0.008) * t);
 	vec4 c = texture(agua, p / 3.1 + vec2(-0.03, -0.045) * t);
-	vec2 n = (a.ba + b.ba + c.ba * 0.6 - 1.3) * mix(0.55, 0.16, smoothstep(10.0, 110.0, lejos)) * (1.0 - 0.6 * calma);
+	vec2 n = (a.ba + b.ba + c.ba * 0.6 - 1.3) * mix(0.55, 0.16, smoothstep(10.0, 110.0, lejos)) * (1.0 - 0.6 * calma) * mix(0.30, 1.0, movida);
 
 	vec3 col = mix(vec3(0.13, 0.36, 0.34), vec3(0.03, 0.17, 0.21), smoothstep(0.2, 2.2, prof));
 	col = mix(col, vec3(0.012, 0.075, 0.12), smoothstep(1.8, 5.5, prof));
@@ -59,10 +76,20 @@ void fragment() {
 	// Borreguillos mar adentro
 	espuma *= 1.0 - 0.75 * calma;
 	espuma = max(espuma, (1.0 - calma) * 0.5 * viva * smoothstep(0.93, 1.25, texture(agua, p / 23.0 + vec2(0.01, -0.02) * t).g * 0.8 + b.g * 0.55));
+	if (corriente > 0.0) {
+		float hilos = texture(agua, vec2(p.x / 6.5 - t * 0.22, p.y / 1.9 + 0.1 * sin(p.x * 0.5))).g * 0.6 + texture(agua, vec2(p.x / 3.0 - t * 0.38, p.y / 1.3)).g * 0.4;
+		espuma = max(espuma, corriente * smoothstep(-21.0, -15.0, p.x) * smoothstep(0.50, 0.86, hilos) * 0.55 * smoothstep(0.02, 0.25, prof));
+		espuma = max(espuma, (1.0 - smoothstep(0.0, 1.6, frente - p.x)) * step(p.x, frente) * 0.8);
+	}
+	float cae = distance(p, salto.xy);
+	espuma = max(espuma, salto.z * (1.0 - smoothstep(2.0, 8.5, cae)) * smoothstep(0.25, 0.75, texture(agua, p / 4.2 + normalize(salto.xy - p + 0.001) * t * 0.35).g + 0.45 * (1.0 - smoothstep(1.0, 5.0, cae))));
+	float anillo = onda.w * exp(-pow((a_onda - onda.z) / 0.28, 2.0));
+	espuma = max(espuma, anillo);
+	al = mix(max(al, 0.72), al, movida);
 	ALBEDO = mix(col, vec3(0.86, 0.90, 0.89), espuma);
 	ALPHA = max(al * smoothstep(0.0, 0.05, prof), espuma * 0.92);
 	vec3 nm = normalize(vec3(n.x, 1.0, n.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nm, 0.0)).xyz);
-	ROUGHNESS = mix(mix(0.07, 0.24, smoothstep(10.0, 140.0, lejos)), 0.8, espuma);
+	ROUGHNESS = mix(mix(mix(0.02, 0.07, movida), 0.24, smoothstep(10.0, 140.0, lejos)), 0.8, espuma);
 	SPECULAR = mix(0.55, 0.1, espuma);
 }

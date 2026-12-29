@@ -53,6 +53,8 @@ func _init(que := "orco", dureza := 1.0) -> void:
 	modelo = load("res://assets/modelos/entidades/%s.glb" % f["modelo"]).instantiate()
 	modelo.scale = Vector3.ONE * f["escala"]
 	add_child(modelo)
+	if "vetas" in f:
+		_vetas(f["vetas"])
 	if "empuna" in f:
 		_empunar(f["empuna"])
 	if "otro" in f:
@@ -61,6 +63,17 @@ func _init(que := "orco", dureza := 1.0) -> void:
 		_aviso.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_aviso.visible = false
 		add_child(_aviso)
+
+## Las bestias de piel agrietada llevan el dibujo de lo que brilla en su segundo juego de UV.
+func _vetas(tono: Color) -> void:
+	for mi: MeshInstance3D in modelo.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			var m: BaseMaterial3D = mi.mesh.surface_get_material(i)
+			if m.emission_enabled:
+				m.emission_on_uv2 = true
+				m.emission = tono
+				m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+				m.emission_energy_multiplier = 1.5
 
 func _empunar(d: Dictionary) -> void:
 	var s: Skeleton3D = modelo.find_children("*", "Skeleton3D", true, false)[0]
@@ -182,6 +195,8 @@ func _physics_process(d: float) -> void:
 			if not _pega and _t >= _a["impacto"]:
 				_pega = true
 				hace.emit("lanza" if "tiro" in _a else "arrasa" if "area" in _a else "tajo")
+				if "area" in _a and "ascuas" in f:
+					_prender()
 				if "tiro" in _a:
 					_lanzar()
 				elif presa and (lejos < _a["area"] if "area" in _a else lejos < f["alcance"] + 0.45 and _de_frente(a, 0.5)):
@@ -228,6 +243,17 @@ func _lanzar() -> void:
 	var o := Orbe.new(objetivo, objetivo.global_position + Vector3.UP - desde, f["dano"], f["tiro"])
 	o.position = desde
 	get_parent().add_child(o)
+
+## Deja un corro de fuegos alrededor: hay que buscar los huecos.
+func _prender() -> void:
+	var gira := randf() * TAU
+	for i in 6:
+		var o := Ascuas.new(objetivo)
+		var u := Vector2.from_angle(gira + TAU * i / 6.0) * (3.4 if i % 2 else 5.4)
+		var p := global_position + Vector3(u.x, 0, u.y)
+		var q := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 3.0, p + Vector3.DOWN * 4.0, Aldea.CAPA_MUNDO))
+		o.position = q["position"] if q else p
+		get_parent().add_child(o)
 
 func recibir(dano: float, desde: Vector3) -> void:
 	if not vivo():

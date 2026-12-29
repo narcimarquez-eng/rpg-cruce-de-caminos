@@ -17,9 +17,12 @@ enum Paso { LLEGADA, ESQUIRLA, INICIO, CAZA, VUELVE, HECHA,
 	AE_ORIANA, AE_JAULAS, AE_PELEA, AE_SALIDA,
 	# Capítulo V (Claraluz) y prólogo de Lyra
 	VEGA, VIOLANTE, CRISTALES, ORILLA, PASARELA, ESPEJOS, NERTHUL, ROSETON, PRISMA, DESPEDIDA,
-	LY_VIOLANTE, LY_CRISTALES, LY_PELEA, LY_SALIDA }
+	LY_VIOLANTE, LY_CRISTALES, LY_PELEA, LY_SALIDA,
+	# Capítulo VI (el Valle Quieto): los tres Sellos
+	SENDA, HILARIO, CASCADA, RENOS, ONDAS, ONDAR, SELLO_1, BOSQUE, COMPUERTAS, FRESNO, SELLO_2,
+	TORRE, LOSAS, UMBRAS, VALDEMAR, SELLO_3, SOPA, FRAGUA, CIERRE }
 
-const ULTIMO_CAPITULO := 5
+const ULTIMO_CAPITULO := 6
 
 const HERRERO := {
 	Paso.LLEGADA: ["¿Has oído eso? Lobos, y a pleno día. Desde que se abrió la grieta no hay camino seguro."],
@@ -56,7 +59,7 @@ var _cayo_antes := false
 
 ## Si el héroe todavía no tiene su esquirla.
 static func sin_esquirla(p: int) -> bool:
-	return p <= Paso.ESQUIRLA or (p >= Paso.PRO_MADRE and p <= Paso.PRO_SALIDA) or (p >= Paso.DA_PADRE and p <= Paso.DA_SALIDA) or (p >= Paso.AE_ORIANA and p <= Paso.AE_SALIDA) or p >= Paso.LY_VIOLANTE
+	return p <= Paso.ESQUIRLA or (p >= Paso.PRO_MADRE and p <= Paso.PRO_SALIDA) or (p >= Paso.DA_PADRE and p <= Paso.DA_SALIDA) or (p >= Paso.AE_ORIANA and p <= Paso.AE_SALIDA) or (p >= Paso.LY_VIOLANTE and p <= Paso.LY_SALIDA)
 
 ## Con quién hay que hablar para seguir la historia del cruce, si es con alguien.
 func espera_a() -> String:
@@ -110,13 +113,13 @@ func conversado() -> bool:
 
 func poner(p: Paso) -> void:
 	paso = p
-	var t: String = METAS.get(p, Calallave.METAS.get(p, Altaguarda.METAS.get(p, Cantalba.METAS.get(p, Claraluz.METAS.get(p, "Vuelve con tu gremio, junto al pozo")))))
+	var t: String = METAS.get(p, Calallave.METAS.get(p, Altaguarda.METAS.get(p, Cantalba.METAS.get(p, Claraluz.METAS.get(p, Valle.METAS.get(p, "Vuelve con tu gremio, junto al pozo"))))))
 	if p == Paso.RONDA:
 		t = ronda
 	elif en_trabajo():
 		t = Gremios.TRABAJOS[trabajo()]["meta"]
 	elif p == Paso.MAESTRIA and capitulo < ULTIMO_CAPITULO:
-		t = "Ha llegado una carta: habla con tu gremio"
+		t = "Ha llegado una carta: habla con tu gremio" if capitulo < 5 else "El arco del prado se ha encendido: habla con tu gremio"
 	elif p == Paso.HECHA:
 		t = t % Gremios.MAESTROS[gremio]["nombre"].get_slice(",", 0)
 	objetivo.emit(t)

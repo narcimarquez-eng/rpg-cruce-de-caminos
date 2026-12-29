@@ -109,13 +109,14 @@ func _initialize() -> void:
 	await viaja()
 	ver("vuelve al cruce y dos esperan", j.mapa == "cruce" and j.cronica.esperan.size() == 2, "")
 	await habla(j.maestro)
-	ver("capítulo V cerrado", j.mision.paso == Mision.Paso.MAESTRIA and "recados" in j.interfaz._meta.text, j.interfaz._meta.text)
+	ver("capítulo V cerrado", j.mision.paso == Mision.Paso.MAESTRIA and "arco" in j.interfaz._meta.text, j.interfaz._meta.text)
 	await viaja()
 	await habla(j.vecino("Telmo"))
 	await viaja()
 	await viaja(2)
 	for n in ["Maruxa", "Ivo"]: await habla(j.vecino(n))
 	await viaja()
+	j.partida.capitulo = Mision.ULTIMO_CAPITULO
 	j.partida.oficio.rondas = 9
 	await habla(j.maestro)
 	ver("la ronda lleva a Claraluz", j.mision.paso == Mision.Paso.RONDA and j._meta() == j.cronica.puertas[3][1], j.interfaz._meta.text)

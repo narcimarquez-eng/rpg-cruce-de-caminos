@@ -49,6 +49,11 @@ func montar(_p: int) -> void: pass
 func llegada(_p: int) -> Array: return []
 func charla(_v: Node3D) -> Array: return []
 func mirar(_n: Punto) -> Array: return []
+## Lo que cambia en otro mapa mientras dura el capítulo.
+func fuera(_v: Node3D) -> Array: return []
+## Lo que dice un héroe que espera, si no se une como siempre.
+func heroe(_a: Aliado) -> Array: return []
+func tiempo(_d: float) -> void: pass
 func meta_aqui(_p: int) -> Node3D: return null
 
 ## Lo que dicen sus vecinos cuando no hay nada más urgente.
@@ -87,12 +92,12 @@ func responde() -> void:
 		c.jefe._alzarse()
 
 ## Llama a los suyos cuando le queda media vida.
-func refuerza(grito: String) -> void:
+func refuerza(grito: String, quienes: Array = datos.get("REFUERZO", [])) -> void:
 	c.jefe.vida.cambia.connect(func(actual: float, tope: float):
 		if actual > tope * 0.5 or actual <= 0.0 or j.cuadrilla.size() > 1:
 			return
 		j.interfaz.aviso(grito, 1.4)
-		for r in datos["REFUERZO"]:
+		for r in quienes:
 			c.acude(r, Vector2(c.jefe.global_position.x, c.jefe.global_position.z)))
 
 ## Pone letreros que hay que leer: [sitio, giro, texto].

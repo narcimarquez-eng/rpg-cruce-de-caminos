@@ -4,6 +4,7 @@ extends Node
 ## Lo propio de cada pueblo está en nucleo/capitulos.
 
 const PUERTA := 3.0
+const ROMANOS := ["", "I", "II", "III", "IV", "V", "VI"]
 const AVISOS_DE_PASO := {
 	Mision.Paso.PRO_MADRE: "Tu madre te espera en la plaza",
 	Mision.Paso.PRO_AVISOS: "Antes, mira lo que han clavado",
@@ -21,8 +22,9 @@ const AVISOS_DE_PASO := {
 ## Dónde esperan, en el cruce, los héroes que se conocen y no van contigo.
 const ESPERAN := [[Vector2(36.6, -33.2), -0.6], [Vector2(26.8, -33.6), 1.0], [Vector2(35.8, -38.4), -0.8]]
 
-var caps: Array[Capitulo] = [CapCalallave.new(), CapAltaguarda.new(), CapCantalba.new(), CapClaraluz.new()]
+var caps: Array[Capitulo] = [CapCalallave.new(), CapAltaguarda.new(), CapCantalba.new(), CapClaraluz.new(), CapValle.new()]
 var aliado: Aliado             ## el que va con el jugador
+var compania: Array[Aliado] = []        ## en el Valle Quieto, todos los que van con él
 var esperan: Array[Aliado] = []
 var puertas: Array = []        ## [ficha de Mapas, Node3D]
 var puntos: Array[Punto] = []
@@ -77,9 +79,16 @@ func abierta(f: Dictionary) -> bool:
 # --- Al empezar y al cambiar de paso ---
 
 func empezar() -> void:
-	if _j.partida.aliado != "":
+	var valle: CapValle = caps[4]
+	if _j.mapa == "cruce" and _j.partida.capitulo >= valle.numero:
+		(_j.mundo.get_node("Arco") as Arco).encender()
+	if valle.reparte():
+		if _j.mapa == valle.mapa:
+			for quien in _j.partida.juntos:
+				_acompanar(quien)
+	elif _j.partida.aliado != "":
 		_acompanar(_j.partida.aliado)
-	if _j.mapa == "cruce":
+	if _j.mapa == "cruce" and not valle.reparte():
 		var n := 0
 		for quien in _j.partida.conocidos:
 			if quien != _j.partida.aliado and quien != (caps[3] as CapClaraluz).adelantado():
@@ -148,11 +157,40 @@ func _nuevo_aliado(quien: String) -> Aliado:
 	return a
 
 func _acompanar(quien: String) -> void:
-	aliado = _nuevo_aliado(quien)
-	aliado.unido = true
+	var a := _nuevo_aliado(quien)
+	a.unido = true
 	var m := _j.jugador.mirada()
-	aliado.position = _j.jugador.position - m * 1.6 + m.rotated(Vector3.UP, PI / 2)
-	_j.add_child(aliado)
+	a.position = _j.jugador.position - m * 1.6 + m.rotated(Vector3.UP, PI / 2) * (1.0 - 2.0 * (compania.size() % 2))
+	_j.add_child(a)
+	aliado = a
+	compania.append(a)
+	_repartir()
+
+## Cuantos más van, menos daño hace cada uno, y cada cual sigue al jugador por su lado.
+func _repartir() -> void:
+	for i in compania.size():
+		compania[i].parte = [0.42, 0.42, 0.30, 0.24][compania.size()]
+		compania[i].lado = [0.0, 1.5, -1.5][i]
+
+## Uno más, sin que se vaya nadie. Solo en el Valle Quieto.
+func sumar(a: Aliado) -> void:
+	esperan.erase(a)
+	a.unido = true
+	aliado = a
+	compania.append(a)
+	_repartir()
+	var quien: String = a.get_meta("quien")
+	for l: Array in [_j.partida.juntos, _j.partida.conocidos]:
+		if not quien in l:
+			l.append(quien)
+	_j.interfaz.aviso("%s se une a ti" % a.nombre, 2.6)
+	_j.sonido.aviso("logro")
+
+## Manda a cada compañero a su losa; el que no esté en la lista vuelve con el jugador.
+func formar(quienes: Array) -> void:
+	for a in compania:
+		var i := quienes.find(a.get_meta("quien"))
+		a.plantado = _j._suelo(PlanoValle.LOSAS[i][0]) if i >= 0 else Vector3.INF
 
 ## Se une a quien habla; el que iba antes se queda, y desde entonces espera en el cruce.
 func _relevar(nuevo: Aliado) -> void:
@@ -164,6 +202,8 @@ func _relevar(nuevo: Aliado) -> void:
 	esperan.erase(nuevo)
 	nuevo.unido = true
 	aliado = nuevo
+	compania = [nuevo]
+	_repartir()
 	_j.partida.aliado = quien
 	if not quien in _j.partida.conocidos:
 		_j.partida.conocidos.append(quien)
@@ -194,12 +234,17 @@ func charla(v: Node3D) -> Array:
 	if v is Punto:
 		return _de_aqui().mirar(v)
 	if v is Aliado:
-		return _con_heroe(v)
+		var l := _ahora().heroe(v) if _ahora() else []
+		return l if l else _con_heroe(v)
 	if v == _j.maestro:
 		var l := _con_maestro()
 		if l:
 			return l
 	var aqui := _de_aqui()
+	if _ahora() and _ahora() != aqui:
+		var l := _ahora().fuera(v)
+		if l:
+			return l
 	if aqui:
 		var l := aqui.charla(v)
 		if l:
@@ -217,7 +262,7 @@ func _con_maestro() -> Array:
 		if _paso() == Mision.Paso.MAESTRIA and _j.partida.capitulo == k.numero - 1:
 			return [k.datos["CARTA"] + k.hero()["carta"], func():
 				_j.partida.capitulo = k.numero
-				_j.interfaz.aviso("Capítulo %s: %s" % [["", "I", "II", "III", "IV", "V"][k.numero], k.titulo], 3.0)
+				_j.interfaz.aviso("Capítulo %s: %s" % [ROMANOS[k.numero], k.titulo], 3.0)
 				_j.sonido.aviso("logro")
 				_j.mision.poner(k.viaje)]
 		if _paso() == k.vuelta:
@@ -225,7 +270,7 @@ func _con_maestro() -> Array:
 				_j.partida.oficio.puntos += 1
 				_j.partida.oficio.ganar(60 * k.numero)
 				_j._celebrar()
-				_j.interfaz.aviso("Capítulo %s completado" % ["", "I", "II", "III", "IV", "V"][k.numero], 3.0)
+				_j.interfaz.aviso("Capítulo %s completado" % ROMANOS[k.numero], 3.0)
 				_j.mision.poner(Mision.Paso.MAESTRIA)]
 	return []
 
@@ -310,7 +355,7 @@ func meta_aqui() -> Node3D:
 	var k := _ahora()
 	if _paso() == Mision.Paso.MAESTRIA or (k and _paso() == k.vuelta):
 		return _j.maestro
-	return k.meta_aqui(_paso()) if k and k == _de_aqui() else null
+	return k.meta_aqui(_paso()) if k and (k == _de_aqui() or k.destino(_paso()) == _j.mapa) else null
 
 # --- Viajar ---
 
@@ -318,6 +363,8 @@ func _process(d: float) -> void:
 	_aviso -= d
 	if _j == null or not _j.jugando or _viajando or _j.interfaz.hablando() or not _j._rivales.is_empty() or not _j.jugador.vida.viva():
 		return
+	if _ahora() and _ahora() == _de_aqui():
+		_ahora().tiempo(d)
 	for p in puertas:
 		var a: Vector3 = p[1].position - _j.jugador.position
 		if Vector2(a.x, a.z).length() > PUERTA:
@@ -326,7 +373,7 @@ func _process(d: float) -> void:
 			_viajar(p[0])
 		elif _aviso <= 0.0:
 			_aviso = 6.0
-			_j.interfaz.aviso(AVISOS_DE_PASO.get(_paso(), "Este camino aún no te lleva a ninguna parte" if _paso() == Mision.Paso.MAESTRIA or _ahora() else "Aún te queda algo que hacer en el valle"), 2.4)
+			_j.interfaz.aviso(p[0]["cerrada"] if "cerrada" in p[0] else AVISOS_DE_PASO.get(_paso(), "Este camino aún no te lleva a ninguna parte" if _paso() == Mision.Paso.MAESTRIA or _ahora() else "Aún te queda algo que hacer en el valle"), 2.4)
 
 func _viajar(f: Dictionary) -> void:
 	_viajando = true

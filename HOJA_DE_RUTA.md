@@ -12,7 +12,7 @@ La idea: un cruce tiene cuatro caminos y la historia, cuatro héroes. Cada uno l
 | 10a | Altaguarda, la montaña: prólogo de Darian, capítulo III para los cuatro con Malrec, guardias con escudo, tercer héroe y cambio de compañía, primera reliquia y recados entre tres pueblos | Hecho |
 | 10b | Cantalba, el bosque del Árbol Madre: prólogo de Aelis, capítulo IV para los cuatro con Silvan, la melodía de las campanas, cuarto héroe, reliquia del mirlo y recados entre cuatro pueblos | Hecho |
 | 10c | Claraluz, el lago de las vidrieras: prólogo de Lyra, capítulo V para los cuatro con Nerthul, colores que se apagan y vuelven, la luz de los seis espejos, reliquia del prisma y recados entre cinco pueblos. Los cuatro héroes empiezan ya en su pueblo | Hecho |
-| 11 | Los tres Sellos y sus jefes. En cada uno se une otro héroe. Armaduras de grado B | Pendiente |
+| 11 | El Valle Quieto, donde se paró el tiempo: capítulo VI para los cuatro, tres Sellos con sus Guardianes (Ondar, Fresno y Valdemar), un héroe más en cada uno hasta ir los cuatro juntos, armaduras de grado B y recados entre seis mapas. Pradera nueva con caminos de dos rodadas | Hecho |
 | 12 | Mazmorra, grado A y los cuatro juntos | Pendiente |
 | 13 | Quinto ascenso, a Guardián; grado SR y el Guardián Colosal | Pendiente |
 
@@ -26,18 +26,19 @@ Los Doce Guardianes empezaron de aprendices en los gremios, y el héroe sigue su
 - Cada pueblo es el origen de un héroe y un capítulo para los otros tres: el mismo mapa, contado desde fuera o desde dentro.
 - Varn guarda una prenda de cada héroe. Al recuperarla se abre la pista del pueblo siguiente.
 - Los recados empiezan en un pueblo y acaban en otro; los trabajos del gremio también llevan a los dos.
-- Quien se une a ti te acompaña en todos los mapas. Los demás que ya conoces esperan en el cruce, y hablando con ellos se cambia.
+- Quien se une a ti te acompaña en todos los mapas. Los demás que ya conoces esperan en el cruce, y hablando con ellos se cambia. En el Valle Quieto, durante su capítulo, van todos.
 - La trama de cada pueblo es propia: parte de *Crónicas del Umbral Roto*, pero no la copia.
 
 ## Dónde se toca cada cosa
 - Mapas, puertas y vecinos: `nucleo/mapas.gd`. Qué casas y piezas lleva cada uno: `mundo/plano_*.gd`.
-- Capítulos y prólogos: textos y peleas en `nucleo/calallave.gd`, `nucleo/altaguarda.gd`, `nucleo/cantalba.gd` y `nucleo/claraluz.gd`; lo que pasa, en `nucleo/capitulos/`. Un pueblo nuevo es otro archivo de cada, y se suma a `caps` en `nucleo/cronica.gd`.
+- Capítulos y prólogos: textos y peleas en `nucleo/calallave.gd`, `nucleo/altaguarda.gd`, `nucleo/cantalba.gd`, `nucleo/claraluz.gd` y `nucleo/valle.gd`; lo que pasa, en `nucleo/capitulos/`. Un pueblo nuevo es otro archivo de cada, y se suma a `caps` en `nucleo/cronica.gd`.
 - Lo que enlaza los mapas (puertas, compañía, recados): `nucleo/cronica.gd`, `nucleo/recados.gd`. Reliquias: `nucleo/reliquias.gd`.
 - Los pasos de `Mision.Paso` se guardan por su número: los nuevos van siempre al final.
-- Terreno de la costa: `herramientas/generar_calallave.py`; el de la montaña: `herramientas/generar_altaguarda.py`; el del bosque: `herramientas/generar_cantalba.py`, y su árbol: `herramientas/construir_arbol_madre.py`; el del lago: `herramientas/generar_claraluz.py`, y su vidriera: `herramientas/pintar_vidriera.py`.
+- Terreno de la costa: `herramientas/generar_calallave.py`; el de la montaña: `herramientas/generar_altaguarda.py`; el del bosque: `herramientas/generar_cantalba.py`, y su árbol: `herramientas/construir_arbol_madre.py`; el del lago: `herramientas/generar_claraluz.py`, y su vidriera: `herramientas/pintar_vidriera.py`; el del Valle Quieto: `herramientas/generar_valle.py`.
 - La pradera (matas, flecos y suelo) se modela en `herramientas/blender/pradera.py` y se une con `herramientas/empaquetar_pradera.py`. Por dónde van la hierba y las dos rodadas de los caminos: `materiales/suelo.gdshaderinc`, común al suelo y al pasto; `rodadas = false` en el terreno de un mapa las quita.
 - Los objetos nuevos se modelan con Blender: `herramientas/blender/` (`taller.py` es lo común; `suelto.py` saca un GLB con sus texturas para otros proyectos). `python3.11 -m venv` y `pip install bpy==4.5.18 numpy scipy shapely`.
 - Agua, pasarela, ermita y espejos de Claraluz: `mundo/lago.gd`. Apagar o devolver un color en todo el mundo: `render/colores.gd`.
+- Cascada, compuertas, fuego, Sellos y torre del Valle Quieto: `mundo/valle_quieto.gd`; sus piezas: `herramientas/blender/valle.py`. Los que van contigo allí se guardan en `Partida.juntos`.
 - Héroes, armas, habilidades, textos de llegada y armaduras: `nucleo/heroes.gd`.
 - Niveles, dotes, rangos y sus topes: `nucleo/oficio.gd`. Maestros y trabajos: `nucleo/gremios.gd`.
 - Enemigos: `entidades/bestiario.gd`.

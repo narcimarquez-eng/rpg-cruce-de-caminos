@@ -17,6 +17,10 @@ func _initialize() -> void:
 	if m.has_node("Costa") and "faro" in a: m.get_node("Costa").encender(true)
 	if m.has_node("Lago") and "luz" in a:
 		for v in ["ambar", "verde", "azul", "rosa"]: m.get_node("Lago").encender(v)
+	if m.has_node("Quieto") and "luz" in a:
+		m.get_node("Quieto").soltar_agua()
+		m.get_node("Quieto").dar_hora()
+		for i in 3: m.get_node("Quieto").abrir(i)
 	for i in range(2, a.size()):
 		if a[i] in ["faro", "luz"]: continue
 		if a[i].begins_with("giro="):

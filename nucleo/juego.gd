@@ -270,7 +270,7 @@ func _menu() -> void:
 	interfaz.pausar.connect(_pausar)
 
 func _suelo(p: Vector2) -> Vector3:
-	return Vector3(p.x, terreno.altura(p.x, p.y) + 0.05, p.y)
+	return Vector3(p.x, terreno.piso(p.x, p.y) + 0.05, p.y)
 
 func _poblar() -> void:
 	for v in Mapas.TODOS[mapa]["vecinos"]:
@@ -548,10 +548,14 @@ func _process(_d: float) -> void:
 	for l: Vector2 in [Vector2(7, 0), Vector2(-7, 0), Vector2(0, 7), Vector2(0, -7)]:
 		arboles = maxf(arboles, terreno.zona(p.x + l.x, p.z + l.y).b)
 	particulas.hojas(p, arboles if jugando and mapa == "cruce" else 0.0)
-	sonido.olas(0.5 * (1.0 - smoothstep(0.3, 2.6, p.y)) if mapa == "claraluz" else 1.0 - clampf((18.0 - p.z) / 55.0, 0.0, 1.0) if Terreno.mar > -INF else 0.0)
+	if mapa == "valle":                 # aquí lo que suena es la cascada, y solo cuando cae
+		var q: ValleQuieto = mundo.get_node("Quieto")
+		sonido.olas(1.0 - smoothstep(6.0, 55.0, Vector2(p.x, p.z).distance_to(PlanoValle.SALTO)) if q.corre else 0.0)
+	else:
+		sonido.olas(0.5 * (1.0 - smoothstep(0.3, 2.6, p.y)) if mapa == "claraluz" else 1.0 - clampf((18.0 - p.z) / 55.0, 0.0, 1.0) if Terreno.mar > -INF else 0.0)
 	var cerca := _cercano()
 	tactil.hay_quien = cerca != null and jugador.vida.viva()
-	tactil.toca = cerca is Punto and cerca.nombre in ["Campana", "Espejo"]
+	tactil.toca = cerca is Punto and cerca.nombre in ["Campana", "Espejo", "Piedra", "Compuerta", "Losa"]
 
 ## En vertical o pantalla dividida, botones y letra conservan el tamaño del dedo.
 func _escalar() -> void:

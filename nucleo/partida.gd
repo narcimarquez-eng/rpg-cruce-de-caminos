@@ -11,6 +11,7 @@ var mapa := "cruce"
 var capitulo := 1              ## el que se está viviendo; el II es Calallave
 var aliado := ""               ## qué otro héroe le acompaña
 var conocidos: Array = []      ## los que se han unido alguna vez
+var juntos: Array = []         ## los que van con él en el Valle Quieto, donde caben todos
 var reliquias: Array = []      ## ver Reliquias
 var recados := {}              ## cuántos pasos lleva de cada uno
 var guarda := true             ## las pruebas no escriben en el disco
@@ -40,7 +41,7 @@ static func leer() -> Partida:
 		return null
 	var p := nueva(quien, n)
 	var g := str(c.get_value("partida", "grado", ""))
-	p.grado = g if g in ["D", "C"] else ""
+	p.grado = g if g in ["D", "C", "B"] else ""
 	var m := str(c.get_value("partida", "mapa", "cruce"))
 	p.mapa = m if m in Mapas.TODOS else "cruce"
 	var k: Variant = c.get_value("partida", "capitulo", 1)
@@ -50,6 +51,9 @@ static func leer() -> Partida:
 	for h in _lista(c, "conocidos") + [p.aliado]:
 		if h in Heroes.DATOS and h != quien and not h in p.conocidos:
 			p.conocidos.append(h)
+	for h in _lista(c, "juntos"):
+		if h in Heroes.DATOS and h != quien and not h in p.juntos:
+			p.juntos.append(h)
 	for h in _lista(c, "reliquias"):
 		if h in Reliquias.TODAS:
 			p.reliquias.append(h)
@@ -75,6 +79,7 @@ func escribir() -> void:
 	c.set_value("partida", "capitulo", capitulo)
 	c.set_value("partida", "aliado", aliado)
 	c.set_value("partida", "conocidos", conocidos)
+	c.set_value("partida", "juntos", juntos)
 	c.set_value("partida", "reliquias", reliquias)
 	for r in recados:
 		c.set_value("recados", r, recados[r])

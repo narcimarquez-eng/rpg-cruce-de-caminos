@@ -3,7 +3,7 @@ extends Node3D
 ## Coloca las casas, las piezas y las cercas de un mapa. Casas: Creador de Pueblos (herramientas/exportar_pueblo.mjs).
 
 const RUTA := "res://assets/modelos/aldea/"
-const PROPIOS := ["taberna", "poste", "faro", "muelle", "barca", "aviso", "arca", "secadero", "porton", "estela", "brasero", "cadena", "libro", "campana", "jaula", "pajarera", "flauta", "raiz", "ermita", "espejo", "lente", "horno", "telas", "botellas", "cristal", "juncos", "nenufar"]      ## sus UV van en metros
+const PROPIOS := ["taberna", "poste", "faro", "muelle", "barca", "aviso", "arca", "secadero", "porton", "estela", "brasero", "cadena", "libro", "campana", "jaula", "pajarera", "flauta", "raiz", "ermita", "espejo", "lente", "horno", "telas", "botellas", "cristal", "juncos", "nenufar", "arco", "sello", "compuerta", "compuerta_hoja", "quemado_1", "quemado_2", "quemado_3", "torre", "aguja", "losa_ola", "losa_hoja", "losa_muralla", "losa_vidriera", "salto", "olla"]      ## sus UV van en metros
 const CAPA_MUNDO := 1         ## frena a todos, también a la cámara
 const CAPA_ESTORBO := 4       ## frena a los personajes, pero no acerca la cámara
 
@@ -30,7 +30,7 @@ func _ready() -> void:
 			n.scale = Vector3.ONE * 0.85
 			_tenir(n, {"muro": Color(0.42, 0.41, 0.40)})
 			_luz(n)
-		elif p[0] in ["brasero", "horno"]:
+		elif p[0] in ["brasero", "horno", "olla"]:
 			_luz(n)
 		elif p[0] == "poste":
 			_rotular(n)
