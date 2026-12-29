@@ -69,6 +69,9 @@ func _heroe(que: String) -> void:
 			for k in 8:
 				_j.particulas.polvo(p + Vector3(3.0, 0, 0).rotated(Vector3.UP, k * PI / 4), 1.3, Color(1.0, 0.85, 0.55))
 			_j.camara.sacudir(0.12)
+		"mirlo":
+			s.en("trino", p + Vector3.UP * 2.5, -4.0)
+			_j.particulas.fulgor(p + Vector3.UP * 1.6, Color(0.55, 1.0, 0.6), false)
 		"sombra":
 			_j.particulas.polvo(p, 1.5, Color(0.35, 0.22, 0.5))
 			_j.particulas.fulgor(p + Vector3.UP, _j.jugador.heroe["color"], true)
@@ -121,6 +124,14 @@ func _enemigo(o: Enemigo, que: String) -> void:
 		"muere":
 			s.en("orco_muere", p, 2.0, tono)
 			await get_tree().create_timer(0.9).timeout
+			if "libera" in o.f:            # se deshace el hechizo: lo de dentro echa a volar
+				_j.particulas.fulgor(p + Vector3.UP, Color(0.7, 1.0, 0.75), true)
+				_j.particulas.polvo(p, 1.4, Color(0.12, 0.10, 0.14))
+				s.en("trino", p + Vector3.UP * 2.0, 2.0)
+				Bandada.escapa(_j, p + Vector3.UP * 0.8)
+				if is_instance_valid(o):
+					o.deshacer()
+				return
 			_j.particulas.polvo(p, 1.6 * peso)
 			_j.camara.sacudir(0.08 * peso)
 

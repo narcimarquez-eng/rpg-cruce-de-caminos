@@ -14,6 +14,11 @@ var hay_quien := false:             ## hay alguien con quien hablar
 		if v != hay_quien:
 			hay_quien = v
 			queue_redraw()
+var toca := false:                  ## y lo que hay se toca en vez de hablarle
+	set(v):
+		if v != toca:
+			toca = v
+			queue_redraw()
 var jugador: Jugador                ## para enseñar sus habilidades y lo que les falta
 var _palanca := -1                  ## índice del dedo
 var _origen := Vector2.ZERO
@@ -132,7 +137,7 @@ func _draw() -> void:
 		var on: bool = n in _pulsados.values()
 		draw_circle(b[n], BOTON[n], Color(TINTA, 0.8) if on else Color(FONDO, 0.42))
 		draw_arc(b[n], BOTON[n], 0, TAU, 48, Color(TINTA, 0.65), 2.5, true)
-		var s: String = n.capitalize()
+		var s: String = ("Tocar" if n == "hablar" and toca else n.capitalize())
 		var letra := 19 if n in ["habilidad2", "habilidad3"] else 21
 		var i := HABILIDADES.keys().find(n)
 		if i >= 0:

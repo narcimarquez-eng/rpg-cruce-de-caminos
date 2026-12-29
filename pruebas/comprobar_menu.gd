@@ -43,7 +43,7 @@ func _initialize() -> void:
 		j.eleccion._fichas[h].pressed.emit()
 		await pasos(3)
 		ver("posa " + h, j.jugador.heroe == Heroes.DATOS[h] and Heroes.DATOS[h]["nombre"] == j.eleccion._nombre.text, "")
-	j.eleccion.elegido.emit("aelis")
+	j.eleccion.elegido.emit("lyra")
 	j.partida.guarda = false
 	await pasos(60)
 	while j.interfaz.hablando():

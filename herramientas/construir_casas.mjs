@@ -194,3 +194,31 @@ medias('piedra', [0, .12, 0], [.75, .24, .55], undefined, .05); for (const s of 
 M = {}; semilla = 71;      // atril con el libro de guardia
 medias('piedra', [0, .08, 0], [.42, .10, .36], undefined, .03); medias('madera', [0, .55, 0], [.09, .42, .09], undefined, .015);
 { const y = uni([0, .86, .5]), z = uni([0, -.5, .86]); medias('madera', [0, 1.05, 0], [.40, .025, .30], [[1, 0, 0], y, z], .01); for (const s of [1, -1]) medias('papel', [s * .175, 1.09, .02], [.165, .022, .235], [uni([1, -s * .10, 0]), y, z], .012); medias('casco', [0, 1.072, .012], [.36, .01, .255], [[1, 0, 0], y, z], .006); } await guardar('libro');
+// --- Cantalba: campana de respuesta, jaula colgada, pajarera y el tocón de la flauta ---
+M = {}; semilla = 81;      // campana: 3,2 m, colgada de una horca de troncos
+for (const s of [-1, 1]) { viga([s * 1.15, -.5, .0], [s * .95, 2.95, 0], .2, .2, [0, 0, 1], 'madera', .05); viga([s * 1.12, -.3, .75], [s * 1.0, 1.7, .05], .12, .12, [1, 0, 0], 'madera', .03); }
+viga([-1.5, 2.95, 0], [1.5, 2.95, 0], .24, .24, Y, 'madera', .06); viga([-1.4, 3.16, 0], [1.4, 3.16, 0], .5, .07, Y, 'madera', .02);
+torno('hierro', [[.05, 2.9], [.07, 2.7], [.05, 2.55]], 8);
+torno('bronce', [[0, 2.6], [.12, 2.58], [.24, 2.5], [.30, 2.34], [.33, 2.05], [.39, 1.75], [.50, 1.52], [.56, 1.44], [.555, 1.40], [.50, 1.41], [.42, 1.55], [.30, 1.9], [.2, 2.3], [0, 2.4]], 28); torno('bronce', [[.345, 1.98], [.375, 1.96], [.375, 1.92], [.36, 1.90]], 28); torno('bronce', [[.0, 1.30], [.075, 1.33], [.09, 1.40], [.06, 1.47], [.02, 1.6], [.02, 2.2]], 10);
+for (let i = 0; i < 9; i++) pieza('piedra', [(i % 2 ? 1 : -1) * 1.15 + az(-.3, .3), .02, az(-.4, .4)], [az(.2, .4), az(.14, .26), az(.2, .36)], undefined, .06);
+await guardar('campana');
+M = {}; semilla = 83;      // jaula vacía, con la puerta abierta, colgada de un poste torcido
+viga([0, -.5, 0], [.06, 2.55, 0], .14, .14, [0, 0, 1], 'madera', .035); viga([.02, 2.42, 0], [.95, 2.62, 0], .1, .1, Y, 'madera', .025); viga([.05, 1.9, 0], [.5, 2.5, 0], .07, .07, Y, 'madera', .02);
+{ const X = .8, y0 = 1.35, h = .52, r = .25, Q = (a, y, k = 1) => [X + Math.cos(a) * r * k, y, Math.sin(a) * r * k], hilo = (a, b, n) => viga(a, b, .016, .016, n, 'hierro', .004); hilo([X, y0 + h + .24, 0], [X, 2.6, 0], [1, 0, 0]);
+  for (const y of [0, h]) for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, b = a + 6.283 / 12; viga(Q(a, y0 + y), Q(b, y0 + y), .05, .04, [Math.cos(a), 0, Math.sin(a)], 'madera', .01); } medias('madera', [X, y0, 0], [.2, .012, .2], undefined, .005);
+  for (let i = 0; i < 15; i++) { const a = i / 15 * 6.283, n = [Math.cos(a), 0, Math.sin(a)]; if (i < 2 || i > 13) continue; hilo(Q(a, y0), Q(a, y0 + h), n); if (i % 2) hilo(Q(a, y0 + h), Q(a, y0 + h + .24, .08), n); }
+  for (let i = 0; i < 4; i++) hilo([X + .26 + i * .05, y0 + .05, .17 + i * .055], [X + .26 + i * .05, y0 + .42, .17 + i * .055], [1, 0, 0]); for (const y of [.06, .41]) hilo([X + .25, y0 + y, .16], [X + .42, y0 + y, .35], Y); viga([X - r, y0 + .2, 0], [X + r, y0 + .2, 0], .025, .025, Y, 'madera', .006); }
+await guardar('jaula');
+M = {}; semilla = 87;      // la pajarera: ocho lados, celosía y techo de paja
+{ const N = 8, R = 2.5, H = 3.1, E = (i, r = R) => [Math.cos((i + .5) / N * 6.283) * r, 0, Math.sin((i + .5) / N * 6.283) * r];
+  for (let i = 0; i < N; i++) { const a = E(i), b = E(i + 1), m = mix(a, b, .5), n = uni(m), t = uni(sub(b, a)), puerta = i == 1; viga(add(a, Y, -.4), add(a, Y, H), .2, .2, n, 'madera', .04); viga(add(a, Y, H), add(b, Y, H), .2, .2, n, 'madera', .03);
+    if (puerta) { viga(add(a, t, .42), add(add(a, t, .42), Y, 2.2), .1, .1, n); viga(add(b, t, -.42), add(add(b, t, -.42), Y, 2.2), .1, .1, n); viga(add(add(a, t, .3), Y, 2.2), add(add(b, t, -.3), Y, 2.2), .12, .1, n); }
+    else { pieza('piedra', add(add(m, n, -.04), Y, .36), [Math.hypot(...sub(b, a)), .74, .30], [t, Y, n], .03, .8); for (let f = 0; f < 3; f++) for (let q = 0; q < 4; q++) { const w = (Math.hypot(...sub(b, a))) / 4; pieza('piedra', add(add(a, t, (q + .5 + (f % 2 ? .18 : -.08)) * w * .97), Y, .08 + f * .25), [w * .98, .25, .42 + az(-.04, .04)], [t, Y, n], .05); } viga(add(a, Y, .82), add(b, Y, .82), .14, .1, n); }
+    const y0 = puerta ? 2.3 : .85; for (let q = 1; q < 9; q++) { const p = mix(a, b, q / 9); viga(add(p, Y, y0), add(p, Y, H), .035, .035, n, 'madera', .008); } if (!puerta) for (const y of [1.55, 2.3]) viga(add(a, Y, y), add(b, Y, y), .05, .05, n, 'madera', .01); }
+  torno('paja', [[3.45, 2.85], [3.4, 3.1], [2.3, 4.15], [1.2, 5.05], [.35, 5.7], [0, 5.8]], 24); torno('paja', [[3.45, 2.85], [2.2, 3.15], [0, 3.6]].reverse().map(v => v), 24, .5); torno('madera', [[.1, 5.6], [.08, 6.3], [0, 6.4]], 8);
+  for (const y of [1.5, 2.4]) viga([-2.2, y, az(-.8, .8)], [2.2, y + .15, az(-.8, .8)], .07, .07, Y); medias('madera', [0, 1.0, 0], [.09, 1.1, .09], undefined, .02); }
+await guardar('pajarera');
+M = {}; semilla = 91;      // el tocón donde Silvan deja la flauta
+torno('madera', [[.62, -.3], [.52, .1], [.44, .45], [.43, .62], [0, .64]], 14); for (let i = 0; i < 6; i++) { const a = i * 1.05 + az(0, .3); viga([Math.cos(a) * .35, .28, Math.sin(a) * .35], [Math.cos(a) * 1.0, -.2, Math.sin(a) * 1.0], .2, .16, Y, 'madera', .05); }
+for (let i = 0; i < 7; i++) { const L = .46 - i * .042, x = -.17 + i * .055; viga([x, .69, -.2], [x, .71, -.2 + L], .048, .048, Y, 'bronce', .018); } for (const z of [-.12, .02]) viga([-.21, .735, z], [.19, .735, z], .04, .02, Y, 'madera', .006);
+await guardar('flauta');

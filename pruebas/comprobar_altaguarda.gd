@@ -61,7 +61,10 @@ func _initialize() -> void:
 	ver("la torre queda libre", j.mision.paso == Mision.Paso.CAPITAN, j.interfaz._meta.text)
 	gasta()
 	var m := j.cronica.jefe
-	await habla(j.cronica.puntos.back(), 2.2)
+	if j.cronica.puntos.back().activo:
+		await habla(j.cronica.puntos.back(), 2.2)
+	else:                            # quien le pega antes de hablar se queda sin charla
+		ver("un disparo perdido lo despertó", m.vida.actual < m.vida.tope, "vida %d de %d" % [m.vida.actual, m.vida.tope])
 	ver("Malrec pelea al contestarle", m.estado != Enemigo.Estado.GUARDIA and m in j._rivales, "")
 	await combate(Mision.Paso.LIBRO, "Malrec", false)
 	ver("llamó a su guardia", j.cuadrilla.size() == 3, "")
@@ -97,6 +100,7 @@ func _initialize() -> void:
 	await habla(j.vecino("Rocío"))
 	ver("el pan llega a la costa", j.mapa == "calallave" and j.partida.recados["horno"] == 2, "")
 	await viaja()
+	j.partida.capitulo = Mision.ULTIMO_CAPITULO
 	j.partida.oficio.rondas = 6
 	await habla(j.maestro)
 	ver("la ronda lleva a Altaguarda", j.mision.paso == Mision.Paso.RONDA and j._meta() == j.cronica.puertas[1][1], j.interfaz._meta.text)

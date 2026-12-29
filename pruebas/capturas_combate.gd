@@ -29,6 +29,15 @@ func _initialize() -> void:
 		Juego.partida.grado = "C"
 		Juego.partida.aliado = ("lyra" if quien == "darian" else "darian") if Juego.partida.paso > Mision.Paso.PORTON else ""
 		for i in 4: Juego.partida.oficio.ascender()
+	if a[1].begins_with("can_"):          # Cantalba: can_oriana, can_maruxa, can_breixo, can_ivo, can_jaula, can_bandada, can_aliado, can_campanas, can_brotan, can_silvan, can_flauta, can_cielo
+		Juego.partida.paso = {"can_oriana": Mision.Paso.ORIANA, "can_jaula": Mision.Paso.JAULAS, "can_bandada": Mision.Paso.BANDADA, "can_aliado": Mision.Paso.RAICES, "can_campanas": Mision.Paso.CAMPANAS,
+			"can_brotan": Mision.Paso.CAMPANAS, "can_silvan": Mision.Paso.SILVAN, "can_flauta": Mision.Paso.FLAUTA, "can_ivo": Mision.Paso.MIRLO, "can_cielo": Mision.Paso.MIRLO}.get(a[1], Mision.Paso.JAULAS)
+		Juego.partida.mapa = "cantalba"
+		Juego.partida.capitulo = 4
+		Juego.partida.grado = "C"
+		Juego.partida.aliado = "zuri" if Juego.partida.paso <= Mision.Paso.RAICES else "lyra" if quien == "aelis" else "aelis"
+		Juego.partida.conocidos = [Juego.partida.aliado]
+		for i in 4: Juego.partida.oficio.ascender()
 	Juego.directo = not menu
 	j = load("res://nucleo/juego.tscn").instantiate()
 	root.add_child(j)
@@ -124,6 +133,47 @@ func _initialize() -> void:
 			while e.estado != Enemigo.Estado.ATACA or e._t < e._a["impacto"] * 0.9 or (a[1] in ["cal_varn", "alt_malrec"]) != ("area" in e._a):
 				p.vida.curar(99)
 				await pasos(1)
+		"can_oriana", "can_maruxa", "can_breixo", "can_ivo", "can_aliado":
+			await calla()
+			junto(j.cronica.quien_espera() if a[1] == "can_aliado" else j.vecino(a[1].trim_prefix("can_").capitalize()), 1.9, -0.6)
+			await pasos(60)
+			j.mandos.hablar.emit()
+			await pasos(110)
+		"can_jaula", "can_flauta":
+			await calla()
+			junto(j._meta(), 2.4, -0.6)
+			j.camara.distancia = 4.2
+			await pasos(40)
+		"can_campanas":
+			await calla()
+			p.position = j._suelo(Vector2(2.2, 3.4))
+			j.camara.giro = 0.55
+			j.camara.distancia = 5.5
+			await pasos(20)
+			var arbol: ArbolMadre = j.mundo.get_node("ArbolMadre")
+			j.interfaz.aviso("Ahora tú: 3 campanas", 9.0)
+			arbol.destello(0)
+			await pasos(8)
+		"can_cielo":
+			await calla()
+			p.position = j._suelo(Vector2(4, 4))
+			j.camara.giro = 0.75
+			j.camara.inclinacion = -0.12
+			await pasos(60)
+		"can_bandada", "can_brotan", "can_silvan":
+			await calla()
+			if a[1] == "can_brotan":
+				for r in Cantalba.BROTAN: j.cronica.acude(r, PlanoCantalba.RAICES[0] + Vector2(3.0, 2.0))
+				await pasos(4)
+			var e := j.cuadrilla[1 if a[1] == "can_bandada" else 0]
+			junto(e, 5.0, 0.6)
+			j.camara.distancia = 4.6
+			e._alzarse()
+			var n := 0
+			while n < 1500 and (e.estado != Enemigo.Estado.ATACA or e._t < e._a["impacto"] * 0.9 or (a[1] == "can_silvan") != ("area" in e._a)):
+				p.vida.curar(99)
+				n += 1
+				await pasos(1)
 		"ajustes": j.menu._ajustes()
 		"creditos": j.menu._creditos()
 		"pausa": j._pausar()
@@ -168,3 +218,8 @@ func junto(quien: Node3D, dist: float, lado: float) -> void:
 
 func pasos(n: int) -> void:
 	for i in n: await physics_frame
+
+func calla() -> void:
+	while j.interfaz.hablando():
+		j.interfaz._siguiente()
+		await pasos(2)

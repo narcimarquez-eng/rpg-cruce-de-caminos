@@ -33,4 +33,17 @@ const TODOS := {
 		["Justa", ["Me han dicho que en la costa hay una panadera que se ríe. Quiero saber qué le pone a la masa.", "Llévale un pan de relevo. Aguanta el viaje, y dos inviernos si hace falta."], "Lleva el pan de relevo a Rocío, en Calallave"],
 		["Rocío", ["¡Pero si esto es una piedra! ¡Ja! Una piedra riquísima. Toma: sal de mar y un puñado de anís.", "Que lo amase cantando. Y si no sabe cantar, mejor. ¡Sube más!"], "Lleva la sal y el anís a Justa, en Altaguarda"],
 		["Justa", ["¿Cantando? En este pueblo no se canta desde… Bueno. Cierra la puerta, que me da vergüenza.", "Mira cómo sube. Mira cómo sube, por favor."], ""]]},
+	# Cantalba
+	"pico": {"nombre": "Una bisagra para una jaula", "capitulo": 4, "desde": 0, "exp": 130, "premio": "", "pasos": [
+		["Breixo", ["Las jaulas de Oriana chirrían, y el chirrido es lo único que suena en este pueblo. La gente sale a escucharlo. Da pena.", "Dicen que en la costa hay una cerrajera que calla las bisagras con un nudillo."], "Lleva la bisagra de la jaula a Marina, en Calallave"],
+		["Marina", ["Marina la escucha con los ojos cerrados. No la toca.", "Te la devuelve con un papel: «Esta no chirría. Está intentando cantar. No la arregléis»."], "Devuelve la bisagra a Breixo, en Cantalba"],
+		["Breixo", ["«Está intentando cantar»… Pues la dejo como está. Y me voy a sentar un rato a su lado."], ""]]},
+	"queso": {"nombre": "Pan que despierta", "capitulo": 4, "desde": 0, "exp": 140, "premio": "punto", "pasos": [
+		["Maruxa", ["Sin mirlo no me despierto, y sin despertarme quemo el pan. En Altaguarda hay una panadera que se levanta antes que el sol. Pregúntale cómo."], "Pregunta a Justa, en Altaguarda, cómo se despierta"],
+		["Justa", ["¿Que cómo me despierto? Con miedo, hija, veinte años. Ahora, con ganas. Se tarda más en levantarse, pero se llega mejor.", "Toma: masa que sube despacio. Que se duerma tranquila, que el pan la espera."], "Lleva la masa lenta a Maruxa, en Cantalba"],
+		["Maruxa", ["¿Masa que espera? ¡Toda la vida corriendo detrás del horno, y resulta que se podía llegar tarde!"], ""]]},
+	"correo": {"nombre": "Correo con plumas", "capitulo": 4, "desde": 1, "exp": 180, "premio": "punto", "pasos": [
+		["Oriana", ["Tengo una paloma que no sabe volver: solo sabe ir. Llévasela al farero de Calallave. Con esa luz, hasta ella encontrará el camino."], "Lleva la paloma a Telmo, en Calallave"],
+		["Telmo", ["Se ha posado en la lente y ha dicho que se queda. No lo ha dicho, pero se le nota.", "Dile a Oriana que cada noche giraré la luz hacia el bosque. Para que sepan que alguien mira."], "Cuéntaselo a Oriana, en Cantalba"],
+		["Oriana", ["Anoche la vi. Una luz larga, por encima de los árboles. Los mirlos creyeron que amanecía y cantaron a las tres.", "Cuatro pueblos, y por fin nos hablamos. Falta uno. ¿Sabes algo de Claraluz?"], ""]]},
 }

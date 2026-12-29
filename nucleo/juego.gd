@@ -313,6 +313,7 @@ func _enemigo(que: String, donde: Vector2, rumbo: float, dureza := 1.0) -> Enemi
 			interfaz.rival(e))
 	e.cae.connect(func():
 		partida.oficio.ganar(e.f["exp"])
+		jugador.mirlo()
 		_anotar())
 	e.provocado.connect(func(si: bool): _pelea(e, si))
 	return e
@@ -366,6 +367,9 @@ func _hablar() -> void:
 	var c := cronica.charla(_con)
 	if c.is_empty():
 		_contar(_con.nombre, mision.lineas(_con.nombre), _despedida)
+	elif c[0].is_empty():              # algo que se toca y ya: sin cuadro de texto
+		_con.hablando = false
+		c[1].call()
 	else:
 		_contar("" if _con is Punto and not _con.has_meta("jefe") else _con.nombre, c[0], func():
 			_con.hablando = false
@@ -542,7 +546,9 @@ func _process(_d: float) -> void:
 		arboles = maxf(arboles, terreno.zona(p.x + l.x, p.z + l.y).b)
 	particulas.hojas(p, arboles if jugando and mapa == "cruce" else 0.0)
 	sonido.olas(1.0 - clampf((18.0 - p.z) / 55.0, 0.0, 1.0) if Terreno.mar > -INF else 0.0)
-	tactil.hay_quien = _cercano() != null and jugador.vida.viva()
+	var cerca := _cercano()
+	tactil.hay_quien = cerca != null and jugador.vida.viva()
+	tactil.toca = cerca is Punto and cerca.nombre == "Campana"
 
 ## En vertical o pantalla dividida, botones y letra conservan el tamaño del dedo.
 func _escalar() -> void:

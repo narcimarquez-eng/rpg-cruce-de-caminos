@@ -3,7 +3,7 @@ extends Node3D
 ## Coloca las casas, las piezas y las cercas de un mapa. Casas: Creador de Pueblos (herramientas/exportar_pueblo.mjs).
 
 const RUTA := "res://assets/modelos/aldea/"
-const PROPIOS := ["taberna", "poste", "faro", "muelle", "barca", "aviso", "arca", "secadero", "porton", "estela", "brasero", "cadena", "libro"]      ## sus UV van en metros
+const PROPIOS := ["taberna", "poste", "faro", "muelle", "barca", "aviso", "arca", "secadero", "porton", "estela", "brasero", "cadena", "libro", "campana", "jaula", "pajarera", "flauta", "raiz"]      ## sus UV van en metros
 const CAPA_MUNDO := 1         ## frena a todos, también a la cámara
 const CAPA_ESTORBO := 4       ## frena a los personajes, pero no acerca la cámara
 

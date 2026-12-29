@@ -114,3 +114,31 @@ def cuerno():
     for d, g in ((.21, .34), (.37, .27), (.61, .21), (.94, .13)): n = int(d * SR); o[n:] += g * np.convolve(o[:-n], np.ones(24) / 24, 'same')
     return o * np.minimum((len(o) - np.arange(len(o))) / SR, 1)
 guardar('cuerno_1', nivel(cuerno(), .16), 3, 32000)
+
+def flauta(notas, dura, eco=True):
+    """Flauta de Pan sintetizada: soplo, un armónico y un vibrato que llega tarde."""
+    o = np.zeros(int(dura * SR)); r = np.random.default_rng(17)
+    for ini, larga, f0 in notas:
+        t = np.arange(int(larga * SR)) / SR; e = np.minimum(t / .07, 1) * np.minimum((larga - t) / .16, 1); f = f0 * (1 - .03 * np.exp(-t / .03)) * (1 + .006 * np.sin(2 * np.pi * 5.1 * t) * np.minimum(t / .5, 1)); fase = 2 * np.pi * np.cumsum(f) / SR
+        aire = np.convolve(r.normal(size=len(t)), np.ones(9) / 9, 'same'); s = np.sin(fase) + .16 * np.sin(2 * fase + 1) + .10 * np.sin(3 * fase) + .16 * aire * (.4 + np.exp(-t / .05)); i = int(ini * SR); o[i:i + len(t)] += s * e
+    if eco:
+        for d, g in ((.29, .30), (.53, .22), (.88, .14)): n = int(d * SR); o[n:] += g * np.convolve(o[:-n], np.ones(16) / 16, 'same')
+    return o * np.minimum((len(o) - np.arange(len(o))) / SR / .5, 1)
+guardar('flauta_1', nivel(flauta([(0, .55, 587.3), (.55, .3, 698.5), (.85, .75, 659.3), (1.7, .35, 523.3), (2.05, 1.1, 440)], 4.4), .13), 3, 32000)
+# Las tres campanas que responden: cada una con su nota
+def campana(f, dura=3.0):
+    t = np.arange(int(dura * SR)) / SR; return sum(g * np.sin(2 * np.pi * f * k * t + k) * np.exp(-t * c) for k, g, c in ((.5, .5, 1.1), (1, 1, 1.5), (1.19, .45, 2.2), (1.5, .3, 2.8), (2, .5, 3.2), (2.74, .22, 5), (3.76, .14, 8)))
+for n, f in (('campana_a', 220.0), ('campana_b', 329.6), ('campana_c', 493.9)): efecto(n + '_1', campana(f), .75, .5)
+# Un trino de mirlo, y el bosque sin pájaros: solo viento
+def trino():
+    o = np.zeros(int(1.3 * SR)); 
+    for ini, larga, a, b in ((0, .13, 2300, 2900), (.16, .10, 3100, 2500), (.29, .20, 2100, 2700), (.52, .07, 3400, 3800), (.61, .07, 3800, 3300), (.70, .30, 2600, 1900)):
+        t = np.arange(int(larga * SR)) / SR; f = a + (b - a) * t / larga + 90 * np.sin(2 * np.pi * 28 * t); s = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / larga) ** .7; i = int(ini * SR); o[i:i + len(t)] += s
+    n = int(.16 * SR); o[n:] += .25 * o[:-n]; return o
+efecto('trino_1', trino(), .45, .2)
+def viento(n=30):
+    N = n * SR; r = np.random.default_rng(23); q = np.fft.rfftfreq(N, 1 / SR); t = np.arange(N) / N * 2 * np.pi; o = np.zeros(N)
+    for lo, hi, g, k in ((70, 420, 1, 2), (260, 1300, .5, 3), (900, 3600, .16, 5)):
+        X = np.fft.rfft(r.normal(size=N)); X[(q < lo) | (q > hi)] = 0; b = np.fft.irfft(X, N); o += g * b / b.std() * (.65 + .35 * np.sin(k * t + k))
+    return o
+guardar('viento', nivel(viento(), .05), 2, 32000)

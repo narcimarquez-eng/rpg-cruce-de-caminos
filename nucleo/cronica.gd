@@ -11,11 +11,14 @@ const AVISOS_DE_PASO := {
 	Mision.Paso.DA_PADRE: "Tu padre te espera en casa",
 	Mision.Paso.DA_ESTELAS: "Antes, sube a leer las estelas",
 	Mision.Paso.DA_PELEA: "No puedes dejar el pueblo así",
+	Mision.Paso.AE_ORIANA: "Oriana tiene que saber algo de Ivo",
+	Mision.Paso.AE_JAULAS: "La flauta suena en la senda vieja, no aquí",
+	Mision.Paso.AE_PELEA: "No puedes dejarlos así",
 }
 ## Dónde esperan, en el cruce, los héroes que se conocen y no van contigo.
 const ESPERAN := [[Vector2(36.6, -33.2), -0.6], [Vector2(26.8, -33.6), 1.0], [Vector2(35.8, -38.4), -0.8]]
 
-var caps: Array[Capitulo] = [CapCalallave.new(), CapAltaguarda.new()]
+var caps: Array[Capitulo] = [CapCalallave.new(), CapAltaguarda.new(), CapCantalba.new()]
 var aliado: Aliado             ## el que va con el jugador
 var esperan: Array[Aliado] = []
 var puertas: Array = []        ## [ficha de Mapas, Node3D]

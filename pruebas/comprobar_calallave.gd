@@ -71,7 +71,7 @@ func _initialize() -> void:
 	ver("vuelve al cruce acompañado", j.mapa == "cruce" and j.cronica.aliado != null and j.cronica.aliado.unido and j.partida.grado == "C", "")
 	await habla(j.maestro)
 	ver("capítulo II cerrado", j.mision.paso == Mision.Paso.MAESTRIA, j.interfaz._meta.text)
-	j.partida.capitulo = 3          # con el siguiente ya abierto hay trabajos que se repiten
+	j.partida.capitulo = Mision.ULTIMO_CAPITULO          # con el siguiente ya abierto hay trabajos que se repiten
 	for v in [j.maestro, j.vecino("Tabernero"), j.vecino("Tabernero"), j.vecino("Herrero")]: await habla(v)
 	ver("recados cumplidos", j.partida.recados == {"sal": 3, "bisagra": 3, "lente": 2, "pan": 2}, "")
 	j.partida.oficio.rondas = 3
@@ -83,7 +83,7 @@ func _initialize() -> void:
 	j.partida.escribir()
 	j.partida.guarda = false
 	var q := Partida.leer()
-	ver("se guarda todo", q.mapa == "cruce" and q.capitulo == 3 and q.conocidos == j.partida.conocidos and q.aliado == j.partida.aliado and q.grado == "C" and q.recados == j.partida.recados and q.paso == j.mision.paso, "")
+	ver("se guarda todo", q.mapa == "cruce" and q.capitulo == Mision.ULTIMO_CAPITULO and q.conocidos == j.partida.conocidos and q.aliado == j.partida.aliado and q.grado == "C" and q.recados == j.partida.recados and q.paso == j.mision.paso, "")
 	if previa.is_empty(): DirAccess.remove_absolute(Partida.ARCHIVO)
 	else: FileAccess.open(Partida.ARCHIVO, FileAccess.WRITE).store_buffer(previa)
 	await viaja()

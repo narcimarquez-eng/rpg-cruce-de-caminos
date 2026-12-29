@@ -10,7 +10,7 @@ La idea: un cruce tiene cuatro caminos y la historia, cuatro héroes. Cada uno l
 | 8 | El oficio: gremio, experiencia, niveles, dotes, cuatro ascensos y las tres habilidades de cada héroe. Saqueadores, chamán y Aldric | Hecho |
 | 9 | Calallave, la costa: viaje entre mapas, prólogo de Zuri, capítulo II para los cuatro con Varn el Fiador, un aliado que pelea contigo, armaduras de grado C y recados entre los dos pueblos | Hecho |
 | 10a | Altaguarda, la montaña: prólogo de Darian, capítulo III para los cuatro con Malrec, guardias con escudo, tercer héroe y cambio de compañía, primera reliquia y recados entre tres pueblos | Hecho |
-| 10b | Cantalba: prólogo de Aelis, su jefe y el capítulo IV | Pendiente |
+| 10b | Cantalba, el bosque del Árbol Madre: prólogo de Aelis, capítulo IV para los cuatro con Silvan, la melodía de las campanas, cuarto héroe, reliquia del mirlo y recados entre cuatro pueblos | Hecho |
 | 10c | Claraluz: prólogo de Lyra, su jefe y el capítulo V | Pendiente |
 | 11 | Los tres Sellos y sus jefes. En cada uno se une otro héroe. Armaduras de grado B | Pendiente |
 | 12 | Mazmorra, grado A y los cuatro juntos | Pendiente |
@@ -31,10 +31,10 @@ Los Doce Guardianes empezaron de aprendices en los gremios, y el héroe sigue su
 
 ## Dónde se toca cada cosa
 - Mapas, puertas y vecinos: `nucleo/mapas.gd`. Qué casas y piezas lleva cada uno: `mundo/plano_*.gd`.
-- Capítulos y prólogos: textos y peleas en `nucleo/calallave.gd` y `nucleo/altaguarda.gd`; lo que pasa, en `nucleo/capitulos/`. Un pueblo nuevo es otro archivo de cada, y se suma a `caps` en `nucleo/cronica.gd`.
+- Capítulos y prólogos: textos y peleas en `nucleo/calallave.gd`, `nucleo/altaguarda.gd` y `nucleo/cantalba.gd`; lo que pasa, en `nucleo/capitulos/`. Un pueblo nuevo es otro archivo de cada, y se suma a `caps` en `nucleo/cronica.gd`.
 - Lo que enlaza los mapas (puertas, compañía, recados): `nucleo/cronica.gd`, `nucleo/recados.gd`. Reliquias: `nucleo/reliquias.gd`.
 - Los pasos de `Mision.Paso` se guardan por su número: los nuevos van siempre al final.
-- Terreno de la costa: `herramientas/generar_calallave.py`; el de la montaña: `herramientas/generar_altaguarda.py`.
+- Terreno de la costa: `herramientas/generar_calallave.py`; el de la montaña: `herramientas/generar_altaguarda.py`; el del bosque: `herramientas/generar_cantalba.py`, y su árbol: `herramientas/construir_arbol_madre.py`.
 - Héroes, armas, habilidades, textos de llegada y armaduras: `nucleo/heroes.gd`.
 - Niveles, dotes, rangos y sus topes: `nucleo/oficio.gd`. Maestros y trabajos: `nucleo/gremios.gd`.
 - Enemigos: `entidades/bestiario.gd`.

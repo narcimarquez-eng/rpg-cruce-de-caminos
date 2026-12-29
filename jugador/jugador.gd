@@ -386,6 +386,16 @@ func recibir(dano: float, desde: Vector3) -> void:
 		animador.accion("Death", 0.0, 1.0, 0.1)
 		caido.emit()
 
+## El mirlo canta al vencer.
+func mirlo() -> void:
+	if not "mirlo" in reliquias or not vida.viva():
+		return
+	var r: Dictionary = Reliquias.TODAS["mirlo"]
+	vida.curar(vida.tope * r["cura"])
+	for i in recargas.size():
+		recargas[i] = maxf(recargas[i] - r["adelanta"], 0.0)
+	hace.emit("mirlo")
+
 func _cuerno() -> void:
 	var r: Dictionary = Reliquias.TODAS["cuerno"]
 	if not "cuerno" in reliquias or _calla > 0.0 or not vida.viva() or vida.actual > vida.tope * r["umbral"]:

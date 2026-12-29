@@ -30,6 +30,7 @@ var _cuantos := 0
 var _fuego := 0.0              ## segundos que le quedan ardiendo
 var _quema := 0.0
 var _aviso: MeshInstance3D     ## círculo que avisa de un golpe en área
+var _fuerza := 1.0             ## los de los prólogos pegan menos: quien empieza no lleva armadura
 var _enfado := 0.0             ## si le disparan de lejos, va a por quien sea
 
 func _init(que := "orco", dureza := 1.0) -> void:
@@ -40,6 +41,8 @@ func _init(que := "orco", dureza := 1.0) -> void:
 	floor_snap_length = 0.45
 	add_to_group("enemigos")
 	vida.tope = f["vida"] * dureza
+	if dureza < 0.3:
+		_fuerza = 0.6
 	add_child(vida)
 	var c := CollisionShape3D.new()
 	c.shape = CapsuleShape3D.new()
@@ -182,7 +185,7 @@ func _physics_process(d: float) -> void:
 				if "tiro" in _a:
 					_lanzar()
 				elif presa and (lejos < _a["area"] if "area" in _a else lejos < f["alcance"] + 0.45 and _de_frente(a, 0.5)):
-					objetivo.recibir(_a["dano"], global_position)
+					objetivo.recibir(_a["dano"] * _fuerza, global_position)
 			if _t > _a["fin"]:
 				_espera = f["descanso"] * randf_range(0.7, 1.4)
 				_pasar(Estado.PERSIGUE)
@@ -272,6 +275,12 @@ func _morir() -> void:
 	remove_from_group("enemigos")
 	provocado.emit(false)
 	cae.emit()
+
+## El cuerpo encantado se encoge y desaparece.
+func deshacer() -> void:
+	var t := create_tween()
+	t.tween_property(modelo, "scale", Vector3.ONE * 0.02, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	t.tween_callback(queue_free)
 
 func _pasar(n: Estado) -> void:
 	if _aviso:

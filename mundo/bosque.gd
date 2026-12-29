@@ -9,14 +9,15 @@ const ESPECIES := {
 	"liquidambar": {"tamano": Vector2(11.77, 17.34), "tinte": Color(0.86, 0.80, 0.50), "fuste": 0.36},
 	"pino": {"tamano": Vector2(17.86, 13.8), "tinte": Color(0.90, 1.0, 0.70), "fuste": 0.36},
 }
-const REPARTO := {"cruce": ["liquidambar", "abeto"], "costa": ["pino", "pino"], "sierra": ["abeto", "abeto"]}      ## [en los bordes, dentro]
+const REPARTO := {"cruce": ["liquidambar", "abeto"], "costa": ["pino", "pino"], "sierra": ["abeto", "abeto"], "umbria": ["abeto", "liquidambar"]}      ## [en los bordes, dentro]
+const TINTES := {"umbria": {"liquidambar": Color(0.40, 0.84, 0.40)}}      ## donde aún no es otoño
 const CERCA := Vector2(9, 13)        ## metros en que se funde el primer nivel con el segundo
 const LEJOS := Vector2(42, 50)
 const SOMBRA := 60.0
 const MARGEN := 1.5
 
 @export var terreno: Terreno
-@export_enum("cruce", "costa", "sierra") var reparto := "cruce"
+@export_enum("cruce", "costa", "sierra", "umbria") var reparto := "cruce"
 var _grupos := []
 var _ultima := Vector3.INF
 
@@ -63,6 +64,7 @@ func _sembrar(r: RandomNumberGenerator, sitios: Dictionary, paso: float, desde: 
 
 func _especie(nombre: String, lista: Array) -> void:
 	var d: Dictionary = ESPECIES[nombre]
+	var tinte: Color = TINTES.get(reparto, {}).get(nombre, d["tinte"])
 	var esc: Node = load(RUTA + nombre + ".glb").instantiate()
 	var g := {"pos": PackedVector3Array(), "dato": [], "mm": {}}
 	for s in lista:
@@ -82,7 +84,7 @@ func _especie(nombre: String, lista: Array) -> void:
 			m.set_shader_parameter("hojas" if hoja else "corteza", orig.albedo_texture)
 			m.set_shader_parameter("tramo", tramos[nivel])
 			if hoja:
-				m.set_shader_parameter("tinte", d["tinte"])
+				m.set_shader_parameter("tinte", tinte)
 			malla.surface_set_material(i, m)
 		g["mm"][nivel] = _grupo(malla, lista.size(), nivel == "sombra")
 	var q := QuadMesh.new()
@@ -90,7 +92,7 @@ func _especie(nombre: String, lista: Array) -> void:
 	m.shader = load("res://materiales/arbol_lejano.gdshader")
 	m.set_shader_parameter("silueta", load(RUTA + nombre + "_lejano.png"))
 	m.set_shader_parameter("tamano", d["tamano"])
-	m.set_shader_parameter("tinte", d["tinte"])
+	m.set_shader_parameter("tinte", tinte)
 	m.set_shader_parameter("tramo", Vector4(LEJOS.x, LEJOS.y, 9000, 9001))
 	q.material = m
 	g["mm"]["silueta"] = _grupo(q, lista.size(), false)

@@ -7,6 +7,12 @@
 | Varn, cobradora, rata de la Caja y deudor ahogado | *Crónicas del Umbral Roto* (`Mundos-2.0`), hechos en `Enemigos-juveniles-` | Repositorio propio, sin licencia declarada |
 | Malrec, guardia firme, can y gárgola de la Guarda | *Crónicas del Umbral Roto*, hechos en `Enemigos-juveniles-` | Repositorio propio, sin licencia declarada |
 | Rodrigo, Justa y Sancho (`mercader`, `hortelana`, `guardia`) | `Mundos-2.0` | Repositorio propio, sin licencia declarada |
+| Silvan, Dionea carnívora y ciempiés de las raíces (`silvan`, `dionae`, `sthenos`) | `Enemigos-juveniles-` | Repositorio propio, sin licencia declarada |
+| Cuervo y urogallo sin canto (`demonio_cuervo`, `demonio_urogallo`) | `enemigos-demonios` | Repositorio propio, sin licencia declarada |
+| Oriana, Ivo, Maruxa y Breixo (`tejedora`, `mozo`, `panadera`, `herrero`), con la ropa reteñida | `Mundos-2.0` | Repositorio propio, sin licencia declarada |
+| Árbol Madre, puerta de raíces, campanas, jaulas, pajarera y flauta | Hechos por código para este juego | — |
+| Flauta, campanas, trinos y viento del bosque mudo | Sintetizados por `herramientas/preparar_sonidos.py` | Del proyecto |
+| Corteza del Árbol Madre: `jolcham_oak_bark_01` | Poly Haven | CC0 1.0 |
 | Cuerno de la Guardia (sonido), portón, estelas, brasero, tornos y atril | Hechos por código para este juego | — |
 | Marina, Rocío, Ginés y Telmo; pino y palmera | `Mundos-2.0` | Repositorio propio, sin licencia declarada |
 | Cáusticas y espuma del mar (`agua_t01`, `agua_t07`) | Láminas de agua del autor del proyecto, en `Mundos-2.0` | Imagen propia generada con IA |

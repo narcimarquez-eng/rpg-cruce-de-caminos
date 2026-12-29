@@ -7,7 +7,7 @@ func _initialize() -> void:
 	Juego.partida = Partida.nueva(quien, Mision.Paso.HECHA, false)
 	Juego.partida.grado = "D"
 	Juego.partida.oficio.ganar(90)
-	Juego.partida.capitulo = 3
+	Juego.partida.capitulo = Mision.ULTIMO_CAPITULO
 	Juego.directo = true
 	j = load("res://nucleo/juego.tscn").instantiate()
 	root.add_child(j)

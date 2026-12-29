@@ -11,9 +11,12 @@ enum Paso { LLEGADA, ESQUIRLA, INICIO, CAZA, VUELVE, HECHA,
 	PRO_MADRE, PRO_AVISOS, PRO_PELEA, PRO_SALIDA,
 	# Capítulo III (Altaguarda) y prólogo de Darian
 	SUBIDA, PADRE, ESTELAS, GARGOLAS, PORTON, TORNOS, CAPITAN, LIBRO, CUERNO, VUELTA,
-	DA_PADRE, DA_ESTELAS, DA_PELEA, DA_SALIDA }
+	DA_PADRE, DA_ESTELAS, DA_PELEA, DA_SALIDA,
+	# Capítulo IV (Cantalba) y prólogo de Aelis
+	UMBRIA, ORIANA, JAULAS, BANDADA, RAICES, CAMPANAS, SILVAN, FLAUTA, MIRLO, RETORNO,
+	AE_ORIANA, AE_JAULAS, AE_PELEA, AE_SALIDA }
 
-const ULTIMO_CAPITULO := 3
+const ULTIMO_CAPITULO := 4
 
 const HERRERO := {
 	Paso.LLEGADA: ["¿Has oído eso? Lobos, y a pleno día. Desde que se abrió la grieta no hay camino seguro."],
@@ -50,7 +53,7 @@ var _cayo_antes := false
 
 ## Si el héroe todavía no tiene su esquirla.
 static func sin_esquirla(p: int) -> bool:
-	return p <= Paso.ESQUIRLA or (p >= Paso.PRO_MADRE and p <= Paso.PRO_SALIDA) or p >= Paso.DA_PADRE
+	return p <= Paso.ESQUIRLA or (p >= Paso.PRO_MADRE and p <= Paso.PRO_SALIDA) or (p >= Paso.DA_PADRE and p <= Paso.DA_SALIDA) or p >= Paso.AE_ORIANA
 
 ## Con quién hay que hablar para seguir la historia del cruce, si es con alguien.
 func espera_a() -> String:
@@ -104,7 +107,7 @@ func conversado() -> bool:
 
 func poner(p: Paso) -> void:
 	paso = p
-	var t: String = METAS.get(p, Calallave.METAS.get(p, Altaguarda.METAS.get(p, "Vuelve con tu gremio, junto al pozo")))
+	var t: String = METAS.get(p, Calallave.METAS.get(p, Altaguarda.METAS.get(p, Cantalba.METAS.get(p, "Vuelve con tu gremio, junto al pozo"))))
 	if p == Paso.RONDA:
 		t = ronda
 	elif en_trabajo():

@@ -9,6 +9,7 @@ const BANCO := {
 	"orco": 3, "orco_ve": 1, "orco_duele": 2, "orco_muere": 1, "aren_duele": 3, "aren_muere": 1,
 	"arco": 3, "magia": 3, "poder": 1, "esquirla": 1,
 	"toque": 1, "hablar": 1, "logro": 1, "caida": 1, "cuerno": 1,
+	"flauta": 1, "campana_a": 1, "campana_b": 1, "campana_c": 1, "trino": 1,
 }
 const VOCES := 12
 const CALLADA := -50.0
@@ -23,6 +24,7 @@ var _lucha := AudioStreamPlayer.new()
 var _ambiente := AudioStreamPlayer.new()
 var _olas := AudioStreamPlayer.new()
 var _mezcla: Tween
+var mudo := false              ## un bosque sin pájaros: del ambiente solo queda el viento
 
 func _init() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -58,9 +60,22 @@ func volumen(musica: float, efectos: float) -> void:
 func empezar() -> void:
 	if not _calma.playing:
 		_calma.play()
+		if mudo:
+			_ambiente.stream = load(RUTA % "viento")
+			_ambiente.stream.loop = true
 		_ambiente.play()
 	combate(false)
 	create_tween().tween_property(_ambiente, "volume_db", -9.0, 2.0)
+
+## Vuelven los pájaros.
+func despertar() -> void:
+	mudo = false
+	var t := create_tween()
+	t.tween_property(_ambiente, "volume_db", CALLADA, 1.2)
+	t.tween_callback(func():
+		_ambiente.stream = load(RUTA % "ambiente")
+		_ambiente.play())
+	t.tween_property(_ambiente, "volume_db", -3.0, 3.0)
 
 ## El mar, de 0 (no se oye) a 1 (en la orilla).
 func olas(cerca: float) -> void:

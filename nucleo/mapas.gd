@@ -7,7 +7,8 @@ const TODOS := {
 	"cruce": {"nombre": "El cruce", "escena": "res://mundo/cruce.tscn", "salida": Vector2(3, 10), "muestra": "lobo",
 		"paradas": [[Vector2(3, 10), 0], [Vector2(3, 10), 180], [Vector2(33, -33), 0], [Vector2(33, -33), 180], [Vector2(-18, -34), 20], [Vector2(-18, -34), 200]],
 		"vecinos": [["herrero", "Herrero", Vector2(29.6, -38.2), 0.5], ["tabernero", "Tabernero", Vector2(34.7, -41.7), -0.2]],
-		"puertas": [{"a": "calallave", "en": Vector2(19.0, 60.0), "llega": Vector2(18.2, 53.5)}, {"a": "altaguarda", "desde": 3, "en": Vector2(60.0, -20.4), "llega": Vector2(53.0, -17.2)}]},
+		"puertas": [{"a": "calallave", "en": Vector2(19.0, 60.0), "llega": Vector2(18.2, 53.5)}, {"a": "altaguarda", "desde": 3, "en": Vector2(60.0, -20.4), "llega": Vector2(53.0, -17.2)},
+			{"a": "cantalba", "desde": 4, "en": Vector2(-24.3, -60.0), "llega": Vector2(-22.6, -52.6)}]},
 	"calallave": {"nombre": "Calallave", "escena": "res://mundo/calallave.tscn", "lee": ["rata", "ahogado", "varn", "cobradora"], "salida": Vector2(2.4, -16), "muestra": "rata",
 		"paradas": [[Vector2(3, -40), 180], [Vector2(2, -12), 180], [Vector2(2, -12), 0], [Vector2(8, 17), 190], [Vector2(34, 10), 230], [Vector2(-34, 9), 170]],
 		"vecinos": [["marina", "Marina", Vector2(-7.4, -13.6), 1.4], ["rocio", "Rocío", Vector2(9.6, -15.6), -1.5],
@@ -17,4 +18,8 @@ const TODOS := {
 		"paradas": [[Vector2(2, 53), 0], [Vector2(0, 42), 90], [Vector2(0, 42), 0], [Vector2(-33, 37), 90], [Vector2(0, 11), 0], [Vector2(0, -8), 0], [Vector2(0, -28), 180]],
 		"vecinos": [["rodrigo", "Rodrigo", Vector2(-36.4, 36.0), 1.2], ["justa", "Justa", Vector2(-8.4, 48.6), 1.6], ["sancho", "Sancho", Vector2(7.6, 34.2), 0.3]],
 		"puertas": [{"a": "cruce", "en": Vector2(1.2, 60.5), "llega": Vector2(2.6, 53.0)}]},
+	"cantalba": {"nombre": "Cantalba", "escena": "res://mundo/cantalba.tscn", "lee": ["cuervo", "urogallo", "dionea", "ciempies", "silvan", "ivo"], "salida": Vector2(43, 12.8), "muestra": "cuervo",
+		"paradas": [[Vector2(50, 12), 90], [Vector2(30, 12), 90], [Vector2(30, 12), 0], [Vector2(12, 28), 90], [Vector2(-30, 20), 0], [Vector2(3, 3), 45], [Vector2(-10, -14), 30], [Vector2(-22, -28), 230]],
+		"vecinos": [["oriana", "Oriana", Vector2(23.2, 7.4), 0.5], ["maruxa", "Maruxa", Vector2(38.0, 15.6), -1.9], ["breixo", "Breixo", Vector2(47.4, 15.4), 1.7]],
+		"puertas": [{"a": "cruce", "en": Vector2(60.5, 10.0), "llega": Vector2(53.0, 11.4)}]},
 }

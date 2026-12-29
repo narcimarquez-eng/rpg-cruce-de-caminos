@@ -10,7 +10,7 @@ signal reiniciar
 signal toque
 
 const CREDITOS := """[b]Historia, héroes, armaduras, casas y castillo[/b]
-De Crónicas del Umbral Roto. Creados por el autor del juego en sus estudios Armaduras-glb, Enemigos-juveniles y Mundos-2.0, igual que las texturas del mar
+De Crónicas del Umbral Roto. Creados por el autor del juego en sus estudios Armaduras-glb, Enemigos-juveniles, enemigos-demonios y Mundos-2.0, igual que las texturas del mar
 
 [b]Cabezas y piel[/b]  MakeHuman (CC0)
 [b]Animaciones base[/b]  Quaternius, Universal Animation Library (CC0)

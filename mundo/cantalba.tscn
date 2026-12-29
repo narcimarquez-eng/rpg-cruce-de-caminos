@@ -1,0 +1,36 @@
+[gd_scene load_steps=8 format=3]
+[ext_resource type="Script" path="res://mundo/terreno.gd" id="1"]
+[ext_resource type="Script" path="res://render/entorno.gd" id="2"]
+[ext_resource type="Script" path="res://mundo/aldea.gd" id="3"]
+[ext_resource type="Script" path="res://mundo/bosque.gd" id="4"]
+[ext_resource type="Script" path="res://mundo/pasto.gd" id="5"]
+[ext_resource type="Script" path="res://mundo/plano_cantalba.gd" id="6"]
+[ext_resource type="Script" path="res://mundo/arbol_madre.gd" id="7"]
+[node name="Cantalba" type="Node3D"]
+[node name="Terreno" type="Node3D" parent="."]
+script = ExtResource("1")
+carpeta = "res://assets/terreno/cantalba"
+[node name="Entorno" type="Node3D" parent="."]
+script = ExtResource("2")
+giro = 75.0
+sombra = 5.5
+sol_elevacion = 46.0
+sol_energia = 1.45
+sol_color = Color(1, 0.88, 0.66, 1)
+cielo = 0.6
+niebla = Color(0.5, 0.62, 0.56, 1)
+niebla_densidad = 0.0115
+[node name="Aldea" type="Node3D" parent="." node_paths=PackedStringArray("terreno")]
+script = ExtResource("3")
+plano = ExtResource("6")
+terreno = NodePath("../Terreno")
+[node name="Bosque" type="Node3D" parent="." node_paths=PackedStringArray("terreno")]
+script = ExtResource("4")
+reparto = "umbria"
+terreno = NodePath("../Terreno")
+[node name="Pasto" type="Node3D" parent="." node_paths=PackedStringArray("terreno")]
+script = ExtResource("5")
+terreno = NodePath("../Terreno")
+[node name="ArbolMadre" type="Node3D" parent="." node_paths=PackedStringArray("terreno")]
+script = ExtResource("7")
+terreno = NodePath("../Terreno")

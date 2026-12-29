@@ -33,6 +33,7 @@ const _SUPERFICIES := {
 	"mTeja": ["pizarra", 0.75, Color(0.50, 0.46, 0.46)], "mMadera": ["madera", 1.0, Color(0.70, 0.55, 0.42)],
 	"cal": ["revoco", 1.0, Color(0.93, 0.90, 0.84)], "teja": ["teja", 0.6, Color(0.95, 0.80, 0.70)],
 	"casco": ["madera", 2.0, Color(1.7, 1.55, 1.35)], "pintura": ["madera", 2.0, Color(0.45, 0.85, 1.1)],
+	"paja": ["paja", 0.9, Color(0.86, 0.74, 0.56)], "corteza": ["corteza", 2.0, Color(0.74, 0.64, 0.50)],
 	"cTeja2": ["paja", 0.9, Color(1.0, 0.92, 0.78)],
 }
 const _MAPAS := "res://assets/materiales/"
@@ -107,6 +108,10 @@ static func _crear(nombre: String, metros: bool) -> Material:
 			m.emission_enabled = true
 			m.emission = Color(1.0, 0.86, 0.55)
 			m.emission_energy_multiplier = 0.0
+		"bronce":
+			m.albedo_color = Color(0.42, 0.29, 0.14)
+			m.roughness = 0.38
+			m.metallic = 0.75
 		"hierro", "mHierro":
 			m.albedo_color = Color(0.05, 0.05, 0.055)
 			m.roughness = 0.5

@@ -58,4 +58,6 @@ const RONDAS := [
 	{"mapa": "calallave", "meta": "Los ahogados han vuelto a la cala de Calallave", "donde": Vector2(-44, 20), "exp": 110, "quien": [["ahogado", 0.0, 0.0], ["ahogado", 3.2, 0.4], ["ahogado", -3.2, 0.6]]},
 	{"mapa": "altaguarda", "desde": 3, "meta": "Han vuelto las gárgolas a la plaza de Altaguarda", "donde": Vector2(0, 40), "exp": 140, "quien": [["gargola", 0.0, 0.0], ["gargola", 4.0, 1.0]]},
 	{"mapa": "altaguarda", "desde": 3, "meta": "Unos rezagados siguen de guardia en el patio de Altaguarda", "donde": Vector2(0, -20), "exp": 160, "quien": [["guardia", 0.0, 0.0], ["can", 3.6, 1.0], ["can", -3.6, 1.0]]},
+	{"mapa": "cantalba", "desde": 4, "meta": "Quedan pájaros sin canto en la senda vieja de Cantalba", "donde": Vector2(-24, 5.2), "exp": 180, "quien": [["urogallo", 0.0, 0.0], ["cuervo", 3.4, 1.4], ["cuervo", -3.4, 1.4]]},
+	{"mapa": "cantalba", "desde": 4, "meta": "La maleza ha echado dientes en la hondonada de Cantalba", "donde": Vector2(-17, -24), "exp": 200, "quien": [["dionea", 0.0, 0.0], ["dionea", 4.4, 1.0], ["ciempies", -4.0, 1.0]]},
 ]
