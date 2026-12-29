@@ -72,6 +72,8 @@ func _heroe(que: String) -> void:
 		"mirlo":
 			s.en("trino", p + Vector3.UP * 2.5, -4.0)
 			_j.particulas.fulgor(p + Vector3.UP * 1.6, Color(0.55, 1.0, 0.6), false)
+		"prisma":
+			_j.particulas.fulgor(p + Vector3.UP * 1.2 + _j.jugador.mirada() * 0.9, Color.from_hsv(randf(), 0.55, 1.0), false)
 		"sombra":
 			_j.particulas.polvo(p, 1.5, Color(0.35, 0.22, 0.5))
 			_j.particulas.fulgor(p + Vector3.UP, _j.jugador.heroe["color"], true)

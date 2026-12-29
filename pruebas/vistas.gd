@@ -15,8 +15,10 @@ func _initialize() -> void:
 	root.add_child(c)
 	c.make_current()
 	if m.has_node("Costa") and "faro" in a: m.get_node("Costa").encender(true)
+	if m.has_node("Lago") and "luz" in a:
+		for v in ["ambar", "verde", "azul", "rosa"]: m.get_node("Lago").encender(v)
 	for i in range(2, a.size()):
-		if a[i] == "faro": continue
+		if a[i] in ["faro", "luz"]: continue
 		if a[i].begins_with("giro="):
 			continue
 		var v := Array(a[i].split(",")).map(func(s): return float(s))

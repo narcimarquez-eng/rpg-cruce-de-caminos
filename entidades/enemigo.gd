@@ -57,7 +57,7 @@ func _init(que := "orco", dureza := 1.0) -> void:
 		_empunar(f["empuna"])
 	if "otro" in f:
 		_aviso = MeshInstance3D.new()
-		_aviso.material_override = Arte.circulo(Color(1.0, 0.25, 0.10))
+		_aviso.material_override = Arte.circulo(f.get("aviso", Color(1.0, 0.25, 0.10)))
 		_aviso.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_aviso.visible = false
 		add_child(_aviso)

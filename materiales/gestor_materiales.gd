@@ -29,13 +29,15 @@ const _SUPERFICIES := {
 	"cMadera": ["madera", 2.0, Color(2.3, 2.2, 2.1)], "madera": ["madera", 2.0, Color(0.62, 0.46, 0.34)],
 	"cTeja0": ["pizarra", 0.75, Color(0.80, 0.70, 0.66)], "cTeja1": ["pizarra", 0.75, Color(0.66, 0.70, 0.78)],
 	"pizarra": ["pizarra", 0.75, Color(0.66, 0.70, 0.78)], "tejado": ["pizarra", 0.75, Color(0.8, 0.75, 0.72)],
-	"mMuro": ["piedra", 1.0, Color(0.47, 0.46, 0.46)], "mTrim": ["piedra", 1.0, Color(0.60, 0.57, 0.53)],
+	"mMuro": ["piedra", 1.0, Color(0.47, 0.46, 0.46)], "ruina": ["piedra", 1.0, Color(0.60, 0.59, 0.55)], "ruina_talla": ["piedra", 1.0, Color(0.74, 0.70, 0.62)], "mTrim": ["piedra", 1.0, Color(0.60, 0.57, 0.53)],
 	"mTeja": ["pizarra", 0.75, Color(0.50, 0.46, 0.46)], "mMadera": ["madera", 1.0, Color(0.70, 0.55, 0.42)],
 	"cal": ["revoco", 1.0, Color(0.93, 0.90, 0.84)], "teja": ["teja", 0.6, Color(0.95, 0.80, 0.70)],
 	"casco": ["madera", 2.0, Color(1.7, 1.55, 1.35)], "pintura": ["madera", 2.0, Color(0.45, 0.85, 1.1)],
 	"paja": ["paja", 0.9, Color(0.86, 0.74, 0.56)], "corteza": ["corteza", 2.0, Color(0.74, 0.64, 0.50)],
 	"cTeja2": ["paja", 0.9, Color(1.0, 0.92, 0.78)],
 }
+const VIDRIOS := {"vid_ambar": Color(1.0, 0.62, 0.16), "vid_verde": Color(0.25, 0.85, 0.36), "vid_azul": Color(0.20, 0.48, 1.0)}
+const TINTES := {"roja": Color(0.60, 0.07, 0.06), "rojo": Color(0.70, 0.06, 0.05), "ambar": Color(0.85, 0.46, 0.07), "verde": Color(0.10, 0.42, 0.16), "azul": Color(0.06, 0.18, 0.62), "violeta": Color(0.34, 0.12, 0.55)}
 const _MAPAS := "res://assets/materiales/"
 static var _hechos := {}
 
@@ -59,8 +61,18 @@ static func _crear(nombre: String, metros: bool) -> Material:
 		o.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		return o
 	var m := StandardMaterial3D.new()
+	if nombre.begins_with("tela_"):
+		m.albedo_color = TINTES[nombre.trim_prefix("tela_")]
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.backlight_enabled = true
+		m.backlight = m.albedo_color * 0.5
+	elif nombre.begins_with("vaso_"):
+		m.albedo_color = TINTES[nombre.trim_prefix("vaso_")]
+		m.emission_enabled = true
+		m.emission = m.albedo_color
+		m.emission_energy_multiplier = 0.25
 	m.vertex_color_use_as_albedo = true
-	m.roughness = 0.85
+	m.roughness = 0.12 if nombre.begins_with("vaso_") else 0.85
 	match nombre:
 		"cCristal", "ventana":
 			m.vertex_color_use_as_albedo = false
@@ -112,6 +124,44 @@ static func _crear(nombre: String, metros: bool) -> Material:
 			m.albedo_color = Color(0.42, 0.29, 0.14)
 			m.roughness = 0.38
 			m.metallic = 0.75
+		"espejo":
+			m.vertex_color_use_as_albedo = false
+			m.albedo_color = Color(0.86, 0.90, 0.95)
+			m.roughness = 0.06
+			m.metallic = 1.0
+		"lente":
+			m.vertex_color_use_as_albedo = false
+			m.albedo_color = Color(0.9, 0.8, 0.55)
+			m.roughness = 0.08
+			m.emission_enabled = true
+			m.emission = Color(1.0, 0.84, 0.5)
+			m.emission_energy_multiplier = 1.6
+		"vid_rosa", "vid_ambar", "vid_verde", "vid_azul":       # vidrios emplomados: los enciende Lago
+			m.vertex_color_use_as_albedo = false
+			m.albedo_texture = load(_MAPAS + "vidriera.png")
+			m.albedo_color = VIDRIOS.get(nombre, Color.WHITE) * 0.30
+			m.emission_enabled = true
+			m.emission_texture = m.albedo_texture
+			m.emission = VIDRIOS.get(nombre, Color.WHITE)
+			m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+			m.emission_energy_multiplier = 0.06
+			m.roughness = 0.12
+		"cristal":
+			m.vertex_color_use_as_albedo = false
+			m.roughness = 0.05
+			m.emission_enabled = true
+			m.emission_energy_multiplier = 0.7
+		"junco", "espadana":
+			var j := ShaderMaterial.new()
+			j.shader = load("res://materiales/junco.gdshader")
+			j.set_shader_parameter("tono", Color(0.40, 0.46, 0.17) if nombre == "junco" else Color(0.24, 0.13, 0.06))
+			return j
+		"nenufar":
+			m.albedo_color = Color(0.13, 0.27, 0.08)
+			m.roughness = 0.35
+		"petalo":
+			m.albedo_color = Color(0.85, 0.55, 0.68)
+			m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		"hierro", "mHierro":
 			m.albedo_color = Color(0.05, 0.05, 0.055)
 			m.roughness = 0.5

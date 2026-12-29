@@ -37,6 +37,7 @@ var arma: Dictionary
 var oficio := Oficio.new()     ## su profesión: mejora vida, daño y habilidades
 var habilidades: Array = []    ## vacía hasta que la esquirla despierta la primera
 var reliquias: Array = []      ## las que lleva; ver Reliquias
+var _prisma := 0               ## golpes que aún llevan la luz del prisma
 var _calla := 0.0              ## segundos hasta que el cuerno pueda volver a sonar
 var recargas := [0.0, 0.0, 0.0]        ## segundos que faltan para repetir cada una
 
@@ -214,6 +215,8 @@ func _usar(deseo: Vector3) -> void:
 	_quiere_habilidad = 0.0
 	_golpe = -1
 	_empezar(habilidad, deseo, habilidad["busca"])
+	if "prisma" in reliquias:
+		_prisma = Reliquias.TODAS["prisma"]["golpes"]
 	hace.emit("habilidad")
 	if "sombra" in habilidad and _presa:
 		_aparecer_detras()
@@ -350,6 +353,11 @@ func _herir(e: Enemigo, g: Dictionary, donde: Vector3) -> void:
 	if "espalda" in arma and e.de_espaldas(global_position):
 		dano *= arma["espalda"]
 		fuerte = true
+	if _prisma > 0 and not "recarga" in g:
+		_prisma -= 1
+		dano *= 1.0 + Reliquias.TODAS["prisma"]["suma"]
+		fuerte = true
+		hace.emit("prisma")
 	e.recibir(dano, global_position)
 	if "quema" in g:
 		e.arder(g["quema"], dano * 0.12)

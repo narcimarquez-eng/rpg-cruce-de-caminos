@@ -109,7 +109,7 @@ const DATOS := {
 		"armadura": {"modelo": "herbolario", "nombre": "Herbolario"},
 		"armadura_c": {"modelo": "escriba", "nombre": "Escriba Rúnico"},
 		"llega": ["El camino del oeste baja de la vega. Aquí el sol cae al suelo hecho pedazos, y nadie los recoge.",
-			"«Así que era esto. El color no se lo bebía el lago: se lo está bebiendo el cielo.»"],
+			"«Así que no es solo el lago. Al color también se lo está bebiendo el cielo.»"],
 		"esquirla": ["Una esquirla violeta, tibia como una lámpara recién apagada.",
 			"«Este es el color que faltaba. Y no está entero: es la cuarta parte de algo.»"]},
 }

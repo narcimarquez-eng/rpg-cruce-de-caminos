@@ -23,10 +23,10 @@ static func nueva(quien: String, desde := 0, en_disco := true) -> Partida:
 	p.guarda = en_disco
 	return p
 
-## Una aventura desde el principio: quien ya tiene su pueblo hecho empieza en él.
+## Una aventura desde el principio: cada héroe empieza en su pueblo.
 static func comienzo(quien: String, en_disco := true) -> Partida:
-	var p := nueva(quien, {"zuri": Mision.Paso.PRO_MADRE, "darian": Mision.Paso.DA_PADRE, "aelis": Mision.Paso.AE_ORIANA}.get(quien, Mision.Paso.LLEGADA), en_disco)
-	p.mapa = {"zuri": "calallave", "darian": "altaguarda", "aelis": "cantalba"}.get(quien, "cruce")
+	var p := nueva(quien, {"zuri": Mision.Paso.PRO_MADRE, "darian": Mision.Paso.DA_PADRE, "aelis": Mision.Paso.AE_ORIANA, "lyra": Mision.Paso.LY_VIOLANTE}.get(quien, Mision.Paso.LLEGADA), en_disco)
+	p.mapa = {"zuri": "calallave", "darian": "altaguarda", "aelis": "cantalba", "lyra": "claraluz"}.get(quien, "cruce")
 	return p
 
 ## La partida guardada, o null si no hay ninguna que valga.

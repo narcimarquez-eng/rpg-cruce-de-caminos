@@ -38,6 +38,15 @@ func _initialize() -> void:
 		Juego.partida.aliado = "zuri" if Juego.partida.paso <= Mision.Paso.RAICES else "lyra" if quien == "aelis" else "aelis"
 		Juego.partida.conocidos = [Juego.partida.aliado]
 		for i in 4: Juego.partida.oficio.ascender()
+	if a[1].begins_with("cla_"):          # Claraluz: cla_violante, cla_agueda, cla_casto, cla_mencia, cla_vidrio, cla_orilla, cla_aliado, cla_espejos, cla_polillas, cla_nerthul, cla_roseton, cla_luz, cla_pueblo
+		Juego.partida.paso = {"cla_violante": Mision.Paso.VIOLANTE, "cla_vidrio": Mision.Paso.CRISTALES, "cla_orilla": Mision.Paso.ORILLA, "cla_aliado": Mision.Paso.PASARELA, "cla_espejos": Mision.Paso.ESPEJOS,
+			"cla_polillas": Mision.Paso.ESPEJOS, "cla_nerthul": Mision.Paso.NERTHUL, "cla_roseton": Mision.Paso.ROSETON, "cla_palido": Mision.Paso.VIOLANTE}.get(a[1], Mision.Paso.PRISMA)
+		Juego.partida.mapa = "claraluz"
+		Juego.partida.capitulo = 5
+		Juego.partida.grado = "C"
+		Juego.partida.conocidos = Heroes.ORDEN.filter(func(h): return h != quien)
+		Juego.partida.aliado = Juego.partida.conocidos[0 if Juego.partida.paso <= Mision.Paso.PASARELA else 2]
+		for i in 4: Juego.partida.oficio.ascender()
 	Juego.directo = not menu
 	j = load("res://nucleo/juego.tscn").instantiate()
 	root.add_child(j)
@@ -171,6 +180,47 @@ func _initialize() -> void:
 			e._alzarse()
 			var n := 0
 			while n < 1500 and (e.estado != Enemigo.Estado.ATACA or e._t < e._a["impacto"] * 0.9 or (a[1] == "can_silvan") != ("area" in e._a)):
+				p.vida.curar(99)
+				n += 1
+				await pasos(1)
+		"cla_violante", "cla_agueda", "cla_casto", "cla_mencia", "cla_aliado":
+			await calla()
+			var v: Node3D = j.cronica.quien_espera() if a[1] == "cla_aliado" else j.vecino({"agueda": "Águeda", "mencia": "Mencía"}.get(a[1].trim_prefix("cla_"), a[1].trim_prefix("cla_").capitalize()))
+			junto(v, 1.9, -0.6)
+			await pasos(60)
+			j.mandos.hablar.emit()
+			await pasos(110)
+		"cla_vidrio":
+			await calla()
+			junto(j._meta(), 2.4, -0.6)
+			j.camara.distancia = 4.2
+			await pasos(40)
+		"cla_espejos", "cla_roseton", "cla_luz":
+			await calla()
+			p.position = j.mundo.get_node("Lago").casilla(3, 0) + Vector3(-0.9, 0.2, 1.6)
+			j.camara.giro = 0.18
+			j.camara.inclinacion = -0.02
+			if a[1] == "cla_espejos":
+				for i in [1, 3, 5]: j.cronica.caps[3].girar(i)
+				await pasos(100)
+			await pasos(30)
+		"cla_pueblo", "cla_palido":
+			await calla()
+			p.position = j._suelo(Vector2(21, 14.5))
+			j.camara.giro = 1.15
+			j.camara.inclinacion = 0.02
+			await pasos(60)
+		"cla_orilla", "cla_polillas", "cla_nerthul":
+			await calla()
+			if a[1] == "cla_polillas":
+				for r in Claraluz.ACUDEN[0]["quien"]: j.cronica.acude(r, PlanoClaraluz.NAVE + Vector2(0, 5.0))
+				await pasos(4)
+			var e := j.cuadrilla[0]
+			junto(e, 5.0, 0.6)
+			j.camara.distancia = 4.8
+			e._alzarse()
+			var n := 0
+			while n < 1500 and (e.estado != Enemigo.Estado.ATACA or e._t < e._a["impacto"] * 0.9 or (a[1] == "cla_nerthul") != ("area" in e._a)):
 				p.vida.curar(99)
 				n += 1
 				await pasos(1)

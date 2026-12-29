@@ -100,7 +100,7 @@ func _initialize() -> void:
 	await viaja()
 	ver("vuelve al cruce y dos esperan", j.mapa == "cruce" and j.cronica.esperan.size() == 2, "")
 	await habla(j.maestro)
-	ver("capítulo IV cerrado", j.mision.paso == Mision.Paso.MAESTRIA and "recados" in j.interfaz._meta.text, j.interfaz._meta.text)
+	ver("capítulo IV cerrado", j.mision.paso == Mision.Paso.MAESTRIA and "carta" in j.interfaz._meta.text, j.interfaz._meta.text)
 	await viaja()
 	await habla(j.vecino("Marina"))
 	await habla(j.vecino("Telmo"))

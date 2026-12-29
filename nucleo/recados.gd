@@ -46,4 +46,17 @@ const TODOS := {
 		["Oriana", ["Tengo una paloma que no sabe volver: solo sabe ir. Llévasela al farero de Calallave. Con esa luz, hasta ella encontrará el camino."], "Lleva la paloma a Telmo, en Calallave"],
 		["Telmo", ["Se ha posado en la lente y ha dicho que se queda. No lo ha dicho, pero se le nota.", "Dile a Oriana que cada noche giraré la luz hacia el bosque. Para que sepan que alguien mira."], "Cuéntaselo a Oriana, en Cantalba"],
 		["Oriana", ["Anoche la vi. Una luz larga, por encima de los árboles. Los mirlos creyeron que amanecía y cantaron a las tres.", "Cuatro pueblos, y por fin nos hablamos. Falta uno. ¿Sabes algo de Claraluz?"], ""]]},
+	# Claraluz
+	"tinte": {"nombre": "Teñir de oído", "capitulo": 5, "desde": 0, "exp": 180, "premio": "", "pasos": [
+		["Águeda", ["Sin colores tiño por el olor, y todo huele a vinagre. En Cantalba hay una mujer que guarda raíces de mil clases. Necesito una que huela a rojo.", "No me mires así. Tú pregúntaselo. Ella lo entenderá."], "Pide a Maruxa, en Cantalba, una raíz que huela a rojo"],
+		["Maruxa", ["¿Que huela a rojo? Granza. Está clarísimo. Huele a rojo desde aquí.", "Llévale también esta. Huele a domingo. No sé de qué color sale."], "Lleva las raíces a Águeda, en Claraluz"],
+		["Águeda", ["¡Rojo! ¡Es rojo! Y esta otra… Pues es verdad. Huele a domingo.", "Voy a teñir algo con las dos. Lo que salga, se lo mandas a esa mujer."], ""]]},
+	"popa": {"nombre": "Un farol para el fondo", "capitulo": 5, "desde": 0, "exp": 190, "premio": "punto", "pasos": [
+		["Casto", ["Quiero un farol que alumbre hacia abajo. Los hacen todos hacia arriba, y arriba ya está el sol.", "En la costa hay un farero. Si alguien sabe torcer una luz, es él."], "Pregunta a Telmo, en Calallave, por un farol que alumbre hacia abajo"],
+		["Telmo", ["¿Hacia abajo? Cuarenta años alumbrando barcos, y nunca se me ocurrió alumbrar lo que hay debajo.", "Toma, un trozo de la lente vieja. Que lo ponga del revés. Y que me cuente quién contesta."], "Lleva la lente a Casto, en Claraluz"],
+		["Casto", ["Del revés. Tan sencillo como eso. Esta noche salgo.", "Si algo contesta, le diré que es de parte de un farero."], ""]]},
+	"canicas": {"nombre": "Una canica torcida", "capitulo": 5, "desde": 1, "exp": 240, "premio": "punto", "pasos": [
+		["Mencía", ["He oído que en Cantalba hay un niño que estuvo mucho tiempo sin voz. Yo estuve cuatro lunas sin ver el verde. Le he hecho una canica.", "Está torcida: si la tiras, vuelve. Dile que es a propósito."], "Lleva la canica a Ivo, en Cantalba"],
+		["Ivo", ["¡Vuelve! ¡La tiras y vuelve! ¿Cómo lo ha hecho?", "Dale esto. Es un silbato. Solo tiene una nota, pero es muy verde."], "Lleva el silbato a Mencía, en Claraluz"],
+		["Mencía", ["¿Verde? A ver… … ¡Es verdad! ¡Suena verde!", "Cuando sea mayor voy a ir andando hasta allí. Y tú ya sabes el camino, así que me lo enseñas."], ""]]},
 }

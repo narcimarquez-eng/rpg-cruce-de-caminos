@@ -60,4 +60,6 @@ const RONDAS := [
 	{"mapa": "altaguarda", "desde": 3, "meta": "Unos rezagados siguen de guardia en el patio de Altaguarda", "donde": Vector2(0, -20), "exp": 160, "quien": [["guardia", 0.0, 0.0], ["can", 3.6, 1.0], ["can", -3.6, 1.0]]},
 	{"mapa": "cantalba", "desde": 4, "meta": "Quedan pájaros sin canto en la senda vieja de Cantalba", "donde": Vector2(-24, 5.2), "exp": 180, "quien": [["urogallo", 0.0, 0.0], ["cuervo", 3.4, 1.4], ["cuervo", -3.4, 1.4]]},
 	{"mapa": "cantalba", "desde": 4, "meta": "La maleza ha echado dientes en la hondonada de Cantalba", "donde": Vector2(-17, -24), "exp": 200, "quien": [["dionea", 0.0, 0.0], ["dionea", 4.4, 1.0], ["ciempies", -4.0, 1.0]]},
+	{"mapa": "claraluz", "desde": 5, "meta": "Las ranas del lago han subido a la senda de Claraluz", "donde": Vector2(-33, 24.5), "exp": 220, "quien": [["ranita", 0.0, 0.0], ["ranita", 3.2, 1.2], ["ranita", -3.2, 1.2]]},
+	{"mapa": "claraluz", "desde": 5, "meta": "Las polillas rondan la luz de la ermita de Claraluz", "donde": Vector2(-38, -13), "exp": 240, "quien": [["polilla", 0.0, 0.0], ["polilla", 4.0, 1.4], ["nutria", -4.0, 1.4]]},
 ]

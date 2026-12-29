@@ -1,6 +1,7 @@
 class_name Bestiario
 ## Números de cada enemigo. `paso` son los m/s a los que sus pies no patinan al ritmo normal.
 
+const VIOLETA := Color(0.68, 0.20, 1.0)       ## avisa del golpe en área donde no hay más colores
 const FICHAS := {
 	"orco": {"nombre": "Drogath, orco de guerra", "modelo": "orco", "escala": 1.0, "vida": 180.0, "radio": 0.5, "alto": 2.3,
 		"ver": 11.0, "correa": 21.0, "alcance": 2.2, "vel": 2.7, "vuelve": 1.55, "dano": 18.0,
@@ -87,4 +88,24 @@ const FICHAS := {
 		"quieto": "Idle", "anda": "Walk", "paso": 1.65, "ataca": "Attack", "desde": 0.4, "impacto": 0.90, "fin": 1.70, "empuje": 3.4,
 		"otro": {"ataca": "SpecialSkill", "desde": 0.2, "ritmo": 0.9, "impacto": 1.20, "fin": 2.15, "area": 5.6, "dano": 48.0, "empuje": 0.0},
 		"descanso": 1.0, "entereza": 3.4, "pasos": 2.0, "tono": 0.7, "peso": 1.2, "exp": 440},
+	# Claraluz: lo que sale del agua y lo que acude a la luz
+	"ranita": {"nombre": "Rana del fondo", "modelo": "ranita", "escala": 0.85, "vida": 620.0, "radio": 0.48, "alto": 1.4,
+		"ver": 12.0, "correa": 24.0, "alcance": 2.3, "vel": 3.9, "vuelve": 1.4, "dano": 33.0,
+		"quieto": "Idle", "anda": "Walk", "paso": 2.4, "ataca": "Attack", "desde": 0.0, "impacto": 0.46, "fin": 1.05, "empuje": 4.4,
+		"aviso": VIOLETA, "otro": {"ataca": "SpecialSkill", "desde": 0.0, "impacto": 1.10, "fin": 2.0, "area": 4.2, "dano": 42.0, "empuje": 0.0},
+		"descanso": 1.3, "entereza": 1.4, "pasos": 1.0, "tono": 1.3, "peso": 0.5, "exp": 85},
+	"nutria": {"nombre": "Nutria sin sombra", "modelo": "nutria", "escala": 1.12, "vida": 1150.0, "radio": 0.55, "alto": 2.0,
+		"ver": 12.0, "correa": 24.0, "alcance": 2.5, "vel": 4.2, "vuelve": 1.5, "dano": 41.0,
+		"quieto": "Idle", "anda": "Walk", "paso": 1.7, "corre": "Run", "paso_corre": 4.4, "ataca": "Attack", "desde": 0.0, "ritmo": 0.9, "impacto": 0.50, "fin": 1.10, "empuje": 4.6,
+		"descanso": 1.0, "entereza": 2.0, "pasos": 2.0, "tono": 1.05, "peso": 0.7, "exp": 110},
+	"polilla": {"nombre": "Polilla de la ermita", "modelo": "polilla", "escala": 1.02, "vida": 880.0, "radio": 0.5, "alto": 2.2,
+		"ver": 13.0, "correa": 26.0, "alcance": 2.5, "vel": 3.6, "vuelve": 1.6, "dano": 38.0,
+		"quieto": "Idle", "anda": "Walk", "paso": 1.35, "ataca": "Attack", "desde": 0.4, "impacto": 0.85, "fin": 1.65, "empuje": 3.2,
+		"aviso": VIOLETA, "otro": {"ataca": "Whirlwind", "desde": 0.0, "ritmo": 0.8, "impacto": 1.05, "fin": 1.95, "area": 4.4, "dano": 45.0, "empuje": 0.0},
+		"descanso": 1.1, "entereza": 1.8, "pasos": 2.0, "tono": 1.7, "peso": 0.4, "exp": 100},
+	"nerthul": {"nombre": "Nerthul, el que subió a mirar", "modelo": "nerthul", "escala": 1.36, "vida": 4800.0, "radio": 0.65, "alto": 2.9,
+		"ver": 13.0, "correa": 26.0, "alcance": 3.4, "vel": 3.5, "vuelve": 1.5, "dano": 44.0,
+		"quieto": "Idle", "anda": "Walk", "paso": 1.65, "ataca": "Attack", "desde": 0.4, "impacto": 0.90, "fin": 1.70, "empuje": 3.4,
+		"aviso": VIOLETA, "otro": {"ataca": "SpecialSkill", "desde": 0.2, "ritmo": 0.9, "impacto": 1.20, "fin": 2.15, "area": 5.8, "dano": 54.0, "empuje": 0.0},
+		"descanso": 1.0, "entereza": 3.6, "pasos": 2.0, "tono": 0.5, "peso": 1.3, "exp": 560},
 }

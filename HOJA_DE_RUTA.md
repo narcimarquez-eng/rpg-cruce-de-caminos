@@ -11,14 +11,14 @@ La idea: un cruce tiene cuatro caminos y la historia, cuatro héroes. Cada uno l
 | 9 | Calallave, la costa: viaje entre mapas, prólogo de Zuri, capítulo II para los cuatro con Varn el Fiador, un aliado que pelea contigo, armaduras de grado C y recados entre los dos pueblos | Hecho |
 | 10a | Altaguarda, la montaña: prólogo de Darian, capítulo III para los cuatro con Malrec, guardias con escudo, tercer héroe y cambio de compañía, primera reliquia y recados entre tres pueblos | Hecho |
 | 10b | Cantalba, el bosque del Árbol Madre: prólogo de Aelis, capítulo IV para los cuatro con Silvan, la melodía de las campanas, cuarto héroe, reliquia del mirlo y recados entre cuatro pueblos | Hecho |
-| 10c | Claraluz: prólogo de Lyra, su jefe y el capítulo V | Pendiente |
+| 10c | Claraluz, el lago de las vidrieras: prólogo de Lyra, capítulo V para los cuatro con Nerthul, colores que se apagan y vuelven, la luz de los seis espejos, reliquia del prisma y recados entre cinco pueblos. Los cuatro héroes empiezan ya en su pueblo | Hecho |
 | 11 | Los tres Sellos y sus jefes. En cada uno se une otro héroe. Armaduras de grado B | Pendiente |
 | 12 | Mazmorra, grado A y los cuatro juntos | Pendiente |
 | 13 | Quinto ascenso, a Guardián; grado SR y el Guardián Colosal | Pendiente |
 
 ## El oficio
 Los Doce Guardianes empezaron de aprendices en los gremios, y el héroe sigue sus pasos.
-- Cada enemigo y cada trabajo dan experiencia; cada nivel y cada ascenso, un punto para Fuerza, Vigor, Temple o Ingenio (5 como mucho en cada una).
+- Cada enemigo y cada trabajo dan experiencia; cada nivel y cada ascenso, un punto para Fuerza, Vigor, Temple o Ingenio (10 como mucho en cada una).
 - Cada rango tiene un nivel máximo: para seguir creciendo hay que ascender con un trabajo del gremio.
 - La segunda habilidad llega con el segundo rango; la tercera, al ser maestro. Después hay trabajos que se repiten.
 
@@ -31,10 +31,11 @@ Los Doce Guardianes empezaron de aprendices en los gremios, y el héroe sigue su
 
 ## Dónde se toca cada cosa
 - Mapas, puertas y vecinos: `nucleo/mapas.gd`. Qué casas y piezas lleva cada uno: `mundo/plano_*.gd`.
-- Capítulos y prólogos: textos y peleas en `nucleo/calallave.gd`, `nucleo/altaguarda.gd` y `nucleo/cantalba.gd`; lo que pasa, en `nucleo/capitulos/`. Un pueblo nuevo es otro archivo de cada, y se suma a `caps` en `nucleo/cronica.gd`.
+- Capítulos y prólogos: textos y peleas en `nucleo/calallave.gd`, `nucleo/altaguarda.gd`, `nucleo/cantalba.gd` y `nucleo/claraluz.gd`; lo que pasa, en `nucleo/capitulos/`. Un pueblo nuevo es otro archivo de cada, y se suma a `caps` en `nucleo/cronica.gd`.
 - Lo que enlaza los mapas (puertas, compañía, recados): `nucleo/cronica.gd`, `nucleo/recados.gd`. Reliquias: `nucleo/reliquias.gd`.
 - Los pasos de `Mision.Paso` se guardan por su número: los nuevos van siempre al final.
-- Terreno de la costa: `herramientas/generar_calallave.py`; el de la montaña: `herramientas/generar_altaguarda.py`; el del bosque: `herramientas/generar_cantalba.py`, y su árbol: `herramientas/construir_arbol_madre.py`.
+- Terreno de la costa: `herramientas/generar_calallave.py`; el de la montaña: `herramientas/generar_altaguarda.py`; el del bosque: `herramientas/generar_cantalba.py`, y su árbol: `herramientas/construir_arbol_madre.py`; el del lago: `herramientas/generar_claraluz.py`, y su vidriera: `herramientas/pintar_vidriera.py`.
+- Agua, pasarela, ermita y espejos de Claraluz: `mundo/lago.gd`. Apagar o devolver un color en todo el mundo: `render/colores.gd`.
 - Héroes, armas, habilidades, textos de llegada y armaduras: `nucleo/heroes.gd`.
 - Niveles, dotes, rangos y sus topes: `nucleo/oficio.gd`. Maestros y trabajos: `nucleo/gremios.gd`.
 - Enemigos: `entidades/bestiario.gd`.

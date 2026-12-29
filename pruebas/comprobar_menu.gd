@@ -44,12 +44,13 @@ func _initialize() -> void:
 		await pasos(3)
 		ver("posa " + h, j.jugador.heroe == Heroes.DATOS[h] and Heroes.DATOS[h]["nombre"] == j.eleccion._nombre.text, "")
 	j.eleccion.elegido.emit("lyra")
+	await pasos(200)
+	j = current_scene               # su pueblo es otro mapa: la escena es nueva
 	j.partida.guarda = false
-	await pasos(60)
+	ver("cada héroe empieza en su pueblo", j.mapa == "claraluz" and j.mision.paso == Mision.Paso.LY_VIOLANTE, "")
 	while j.interfaz.hablando():
 		j.interfaz._siguiente()
 	await pasos(20)
-	for l in j.lobos: l.queue_free()
 	ver("Jugar arranca la partida", j.jugando and j.interfaz.visible and not j.menu.visible and root.get_camera_3d() == j.camara, "")
 	var cuenta := {}
 	j.jugador.hace.connect(func(q): cuenta[q] = cuenta.get(q, 0) + 1)
@@ -80,7 +81,7 @@ func _initialize() -> void:
 	pulsa("Volver a empezar")
 	await pasos(160)
 	var n: Juego = current_scene
-	ver("Volver a empezar entra directo", n != j and n.jugando and not paused and n.mision.paso == Mision.Paso.LLEGADA, "")
+	ver("Volver a empezar entra directo", n != j and n.jugando and not paused and n.mapa == "claraluz" and n.mision.paso == Mision.Paso.LY_VIOLANTE, "")
 	print("TODO BIEN" if mal == 0 else "%d FALLOS" % mal)
 	quit(mal)
 

@@ -9,7 +9,7 @@ const BANCO := {
 	"orco": 3, "orco_ve": 1, "orco_duele": 2, "orco_muere": 1, "aren_duele": 3, "aren_muere": 1,
 	"arco": 3, "magia": 3, "poder": 1, "esquirla": 1,
 	"toque": 1, "hablar": 1, "logro": 1, "caida": 1, "cuerno": 1,
-	"flauta": 1, "campana_a": 1, "campana_b": 1, "campana_c": 1, "trino": 1,
+	"flauta": 1, "campana_a": 1, "campana_b": 1, "campana_c": 1, "trino": 1, "vidrio": 1, "luz": 1,
 }
 const VOCES := 12
 const CALLADA := -50.0

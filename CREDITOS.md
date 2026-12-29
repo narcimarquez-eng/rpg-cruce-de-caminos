@@ -10,6 +10,11 @@
 | Silvan, Dionea carnívora y ciempiés de las raíces (`silvan`, `dionae`, `sthenos`) | `Enemigos-juveniles-` | Repositorio propio, sin licencia declarada |
 | Cuervo y urogallo sin canto (`demonio_cuervo`, `demonio_urogallo`) | `enemigos-demonios` | Repositorio propio, sin licencia declarada |
 | Oriana, Ivo, Maruxa y Breixo (`tejedora`, `mozo`, `panadera`, `herrero`), con la ropa reteñida | `Mundos-2.0` | Repositorio propio, sin licencia declarada |
+| Nerthul y polilla de la ermita (`nerthul`, `selenyx`) | `Enemigos-juveniles-` | Repositorio propio, sin licencia declarada |
+| Nutria sin sombra y rana del fondo (`demonio_nutria`, `demonio_ranita`) | `enemigos-demonios` | Repositorio propio, sin licencia declarada |
+| Violante, Águeda, Casto y Mencía | `Mundos-2.0` | Repositorio propio, sin licencia declarada |
+| Ermita, vidrieras, espejos, lente, horno, telas, frascos, juncos y nenúfares | Hechos por código para este juego | — |
+| Vidrio y luz que vuelve | Sintetizados por `herramientas/preparar_sonidos.py` | Del proyecto |
 | Árbol Madre, puerta de raíces, campanas, jaulas, pajarera y flauta | Hechos por código para este juego | — |
 | Flauta, campanas, trinos y viento del bosque mudo | Sintetizados por `herramientas/preparar_sonidos.py` | Del proyecto |
 | Corteza del Árbol Madre: `jolcham_oak_bark_01` | Poly Haven | CC0 1.0 |

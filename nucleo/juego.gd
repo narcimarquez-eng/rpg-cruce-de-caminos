@@ -290,10 +290,13 @@ func _vecino(v: Aldeano, donde: Vector2, rumbo: float) -> void:
 	vecinos.append(v)
 
 func _cercano() -> Node3D:
+	var mejor: Node3D = null
+	var l := INF
 	for v in vecinos + cronica.otros():
-		if v.al_alcance():
-			return v
-	return null
+		if v.al_alcance() and v.global_position.distance_to(jugador.global_position) < l:
+			l = v.global_position.distance_to(jugador.global_position)
+			mejor = v
+	return mejor
 
 func _orco() -> void:
 	orco = _enemigo("orco", PUESTO_ORCO, 0.35)
@@ -545,10 +548,10 @@ func _process(_d: float) -> void:
 	for l: Vector2 in [Vector2(7, 0), Vector2(-7, 0), Vector2(0, 7), Vector2(0, -7)]:
 		arboles = maxf(arboles, terreno.zona(p.x + l.x, p.z + l.y).b)
 	particulas.hojas(p, arboles if jugando and mapa == "cruce" else 0.0)
-	sonido.olas(1.0 - clampf((18.0 - p.z) / 55.0, 0.0, 1.0) if Terreno.mar > -INF else 0.0)
+	sonido.olas(0.5 * (1.0 - smoothstep(0.3, 2.6, p.y)) if mapa == "claraluz" else 1.0 - clampf((18.0 - p.z) / 55.0, 0.0, 1.0) if Terreno.mar > -INF else 0.0)
 	var cerca := _cercano()
 	tactil.hay_quien = cerca != null and jugador.vida.viva()
-	tactil.toca = cerca is Punto and cerca.nombre == "Campana"
+	tactil.toca = cerca is Punto and cerca.nombre in ["Campana", "Espejo"]
 
 ## En vertical o pantalla dividida, botones y letra conservan el tamaño del dedo.
 func _escalar() -> void:

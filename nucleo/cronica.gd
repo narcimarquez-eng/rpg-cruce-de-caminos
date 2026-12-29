@@ -14,11 +14,14 @@ const AVISOS_DE_PASO := {
 	Mision.Paso.AE_ORIANA: "Oriana tiene que saber algo de Ivo",
 	Mision.Paso.AE_JAULAS: "La flauta suena en la senda vieja, no aquí",
 	Mision.Paso.AE_PELEA: "No puedes dejarlos así",
+	Mision.Paso.LY_VIOLANTE: "Tu maestra te llama desde el horno",
+	Mision.Paso.LY_CRISTALES: "Antes, mira los vidrios. Alguien tiene que acordarse",
+	Mision.Paso.LY_PELEA: "Lo que ha salido del agua no te deja ir",
 }
 ## Dónde esperan, en el cruce, los héroes que se conocen y no van contigo.
 const ESPERAN := [[Vector2(36.6, -33.2), -0.6], [Vector2(26.8, -33.6), 1.0], [Vector2(35.8, -38.4), -0.8]]
 
-var caps: Array[Capitulo] = [CapCalallave.new(), CapAltaguarda.new(), CapCantalba.new()]
+var caps: Array[Capitulo] = [CapCalallave.new(), CapAltaguarda.new(), CapCantalba.new(), CapClaraluz.new()]
 var aliado: Aliado             ## el que va con el jugador
 var esperan: Array[Aliado] = []
 var puertas: Array = []        ## [ficha de Mapas, Node3D]
@@ -79,7 +82,7 @@ func empezar() -> void:
 	if _j.mapa == "cruce":
 		var n := 0
 		for quien in _j.partida.conocidos:
-			if quien != _j.partida.aliado:
+			if quien != _j.partida.aliado and quien != (caps[3] as CapClaraluz).adelantado():
 				esperar(quien, ESPERAN[n][0], ESPERAN[n][1])
 				n += 1
 	if _de_aqui():
@@ -169,7 +172,7 @@ func _relevar(nuevo: Aliado) -> void:
 
 func _con_heroe(a: Aliado) -> Array:
 	var quien: String = a.get_meta("quien")
-	if quien in _j.partida.conocidos:
+	if quien in _j.partida.conocidos and not a.has_meta("adelantado"):
 		return [[Heroes.DATOS[quien]["espera"]], func():
 			_relevar(a)
 			_j.partida.escribir()]

@@ -142,3 +142,14 @@ def viento(n=30):
         X = np.fft.rfft(r.normal(size=N)); X[(q < lo) | (q > hi)] = 0; b = np.fft.irfft(X, N); o += g * b / b.std() * (.65 + .35 * np.sin(k * t + k))
     return o
 guardar('viento', nivel(viento(), .05), 2, 32000)
+# Vidrio que se toca y la luz que vuelve: parciales de cristal sin fundamental fuerte
+def vidrio(f=1480.0, dura=1.6):
+    t = np.arange(int(dura * SR)) / SR; return sum(g * np.sin(2 * np.pi * f * k * t) * np.exp(-t * c) for k, g, c in ((1, 1, 4.5), (2.32, .55, 7), (4.25, .3, 11), (6.6, .16, 18))) * np.minimum(t / .002, 1)
+efecto('vidrio_1', vidrio(), .5, .3)
+def luz():
+    o = np.zeros(int(4.2 * SR)); r = np.random.default_rng(31)
+    for i, f in enumerate((293.7, 440.0, 587.3, 740.0, 880.0, 1174.7)):
+        t = np.arange(int(3.2 * SR)) / SR; ini = int(i * .13 * SR); o[ini:ini + len(t)] += np.sin(2 * np.pi * f * t + r.random() * 6) * np.minimum(t / .25, 1) * np.exp(-t * 1.1) * (1 + .15 * np.sin(2 * np.pi * 4.3 * t)) / (1 + .25 * i)
+        if i > 1: v = vidrio(f * 2, 1.4); o[ini:ini + len(v)] += .12 * v
+    n = int(.31 * SR); o[n:] += .3 * o[:-n]; return o
+efecto('luz_1', luz(), .7, .8)
