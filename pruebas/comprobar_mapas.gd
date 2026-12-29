@@ -1,5 +1,5 @@
 extends SceneTree
-## godot --headless --fixed-fps 60 -s pruebas/comprobar_mapas.gd : «Probar mapas» lleva a cada sitio, con los fps a la vista, y no toca la partida guardada.
+## godot --headless --fixed-fps 60 -s pruebas/comprobar_mapas.gd : cada sitio de Muestra carga bien, con los fps a la vista, y no toca la partida guardada.
 var mal := 0
 
 func _initialize() -> void:
@@ -9,16 +9,7 @@ func _initialize() -> void:
 	var visto := {}
 	for n in Muestra.SITIOS:
 		Muestra.quien = Heroes.ORDEN[visto.size() % 4]
-		if visto.is_empty():
-			pulsa("Probar mapas")
-			await pasos(3)
-			pulsa(Muestra.SITIOS[n]["nombre"])
-		else:
-			current_scene.mandos.pausar.emit()
-			await pasos(3)
-			pulsa("Probar otro mapa")
-			await pasos(3)
-			pulsa(Muestra.SITIOS[n]["nombre"])
+		current_scene._probar(n)
 		await pasos(150)
 		var j: Juego = current_scene
 		while j.interfaz.hablando():

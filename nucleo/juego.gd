@@ -239,6 +239,19 @@ func _pausar() -> void:
 		ajustes.guardar()
 		menu.cerrar()
 
+## En el móvil: el botón Atrás, y pausar si se sale de la app.
+func _notification(que: int) -> void:
+	if que == NOTIFICATION_APPLICATION_PAUSED:
+		if not get_tree().paused:
+			_pausar()
+	elif que == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if eleccion and eleccion.visible:
+			eleccion.vuelve.emit()
+		elif not menu.visible:
+			_pausar()
+		elif not menu.atras():
+			get_tree().quit()
+
 func _reiniciar() -> void:
 	await menu.fundido(func():
 		get_tree().paused = false
@@ -246,7 +259,7 @@ func _reiniciar() -> void:
 		directo = true
 		get_tree().reload_current_scene())
 
-## Un mapa cualquiera, sin pasar por la historia ni tocar lo guardado.
+## Un mapa cualquiera, sin pasar por la historia ni tocar lo guardado. Solo lo usan las pruebas.
 func _probar(cual: String) -> void:
 	await menu.fundido(func():
 		get_tree().paused = false
@@ -274,6 +287,8 @@ func _salir() -> void:
 		get_tree().reload_current_scene())
 
 func _ajustar() -> void:
+	if OS.has_feature("android"):
+		Engine.max_fps = 60                      # más solo calienta el móvil y gasta batería
 	sonido.volumen(ajustes.leer("musica"), ajustes.leer("efectos"))
 	camara.sensibilidad = ajustes.leer("camara")
 	calidad.modo = ajustes.leer("calidad")
@@ -296,7 +311,6 @@ func _menu() -> void:
 	menu.salir.connect(_salir)
 	menu.continuar.connect(_pausar)
 	menu.reiniciar.connect(_reiniciar)
-	menu.probar.connect(_probar)
 	menu.toque.connect(func(): sonido.aviso("toque"))
 	mandos.pausar.connect(_pausar)
 	interfaz.pausar.connect(_pausar)

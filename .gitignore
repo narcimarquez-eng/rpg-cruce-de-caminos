@@ -3,3 +3,5 @@ web/
 pagina/
 herramientas/node_modules/
 __pycache__/
+apk/
+*.keystore

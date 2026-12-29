@@ -8,7 +8,6 @@ signal salir
 signal continuar
 signal reiniciar
 signal toque
-signal probar(cual: String)      ## ir derecho a un mapa, sin tocar la partida guardada
 
 const CREDITOS := """[b]Historia, héroes, armaduras, casas y castillo[/b]
 De Crónicas del Umbral Roto. Creados por el autor del juego en sus estudios Armaduras-glb, Enemigos-juveniles, enemigos-demonios y Mundos-2.0, igual que las texturas del mar
@@ -26,6 +25,8 @@ const CALIDADES := ["Automática", "Alta", "Media", "Baja"]
 var ajustes: Ajustes
 var en_partida := false
 var guardada: Partida
+var _honda := false            ## se está en una hoja de la que se vuelve
+var _pausada := false
 var _velo := ColorRect.new()
 var _centro := CenterContainer.new()
 var _hoja: Control
@@ -48,6 +49,8 @@ func _ready() -> void:
 	add_child(_velo)
 
 func portada() -> void:
+	_honda = false
+	_pausada = false
 	visible = true
 	_fondo.color = Color(0.05, 0.04, 0.05, 0.18)
 	var v := _nueva(false)
@@ -63,7 +66,7 @@ func portada() -> void:
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_theme_constant_override("separation", 10)
 	v.add_child(h)
-	for b in [["Ajustes", _ajustes], ["Probar mapas", _pruebas], ["Créditos", _creditos]]:
+	for b in [["Ajustes", _ajustes], ["Créditos", _creditos]]:
 		_boton(h, b[0], b[1], 220)
 	if OS.has_feature("web"):
 		_boton(v, "Pantalla completa", _completa)
@@ -73,6 +76,8 @@ func _completa() -> void:
 	JavaScriptBridge.eval("window.pantallaCompleta && window.pantallaCompleta()", true)
 
 func pausa() -> void:
+	_honda = false
+	_pausada = true
 	visible = true
 	en_partida = true
 	_fondo.color = Color(0.05, 0.04, 0.05, 0.55)
@@ -89,12 +94,12 @@ func pausa() -> void:
 	_boton(h, "Ajustes", _ajustes, 165)
 	_boton(h, "Créditos", _creditos, 165)
 	_boton(v, "Volver a empezar", func(): reiniciar.emit())
-	if Muestra.activa:
-		_boton(v, "Probar otro mapa", _pruebas)
 	_boton(v, "Ir a la portada", func(): salir.emit())
 
 ## El final de la historia de un héroe.
 func final(cuenta: Array, p: Partida) -> void:
+	_honda = false
+	_pausada = false
 	visible = true
 	en_partida = true
 	_fondo.color = Color(0.05, 0.04, 0.05, 0.78)
@@ -129,6 +134,17 @@ func fundido(cambio: Callable) -> void:
 	t.tween_property(_velo, "color:a", 0.0, 0.5)
 	await t.finished
 
+## El botón Atrás del móvil. Devuelve false si ya no queda a dónde volver.
+func atras() -> bool:
+	if _honda:
+		ajustes.guardar()
+		_volver()
+	elif en_partida and _pausada:
+		continuar.emit()
+	else:
+		return en_partida
+	return true
+
 func _volver() -> void:
 	if en_partida:
 		pausa()
@@ -136,6 +152,7 @@ func _volver() -> void:
 		portada()
 
 func _ajustes() -> void:
+	_honda = true
 	var v := _nueva(true)
 	v.add_child(Tema.titular("Ajustes", 40))
 	_regla(v, "Música", "musica", 0.0, 1.0)
@@ -163,34 +180,8 @@ func _ajustes() -> void:
 		ajustes.guardar()
 		_volver())
 
-## Todos los mapas y sus rincones más pesados, para medir los fps.
-func _pruebas() -> void:
-	var v := _nueva(true)
-	v.add_child(Tema.titular("Probar mapas", 40))
-	var o := Button.new()
-	var pon := func(): o.text = "Con " + Heroes.DATOS[Muestra.quien]["nombre"]
-	pon.call()
-	o.pressed.connect(func():
-		toque.emit()
-		Muestra.quien = Heroes.ORDEN[(Heroes.ORDEN.find(Muestra.quien) + 1) % 4]
-		pon.call())
-	o.custom_minimum_size = Vector2(320, 54)
-	o.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	v.add_child(o)
-	var g := GridContainer.new()
-	g.columns = 2 if _centro.size.x > 760 else 1
-	g.add_theme_constant_override("h_separation", 10)
-	g.add_theme_constant_override("v_separation", 8)
-	g.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	v.add_child(g)
-	for n in Muestra.SITIOS:
-		_boton(g, Muestra.SITIOS[n]["nombre"], func(): probar.emit(n), 350, 54)
-	var t := Interfaz.rotulo("Se ven los fps arriba a la derecha. Tu partida guardada no cambia.", 19)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(t)
-	_boton(v, "Volver", _volver)
-
 func _creditos() -> void:
+	_honda = true
 	var v := _nueva(true)
 	v.add_child(Tema.titular("Créditos", 40))
 	var r := RichTextLabel.new()

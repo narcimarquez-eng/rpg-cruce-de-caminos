@@ -2,12 +2,17 @@ config_version=5
 
 [application]
 config/name="RPG del Cruce"
+config/icon="res://assets/icono/icono.png"
+config/quit_on_go_back=false
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.14, 0.12, 0.11, 1)
 run/main_scene="res://nucleo/juego.tscn"
 config/features=PackedStringArray("4.5", "GL Compatibility")
 
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=800
+window/handheld/orientation=4
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
