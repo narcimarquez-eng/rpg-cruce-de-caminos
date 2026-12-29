@@ -15,6 +15,7 @@ static func terreno(suelo: Terreno, alturas: Texture2D, celda: float, hueco: flo
 	m.set_shader_parameter("ruido", load(RUTA + "ruido.png"))
 	m.set_shader_parameter("alturas", alturas)
 	m.set_shader_parameter("arena", 1.0 if suelo.arena else 0.0)
+	m.set_shader_parameter("rodadas", 1.0 if suelo.rodadas else 0.0)
 	m.set_shader_parameter("celda", celda)
 	m.set_shader_parameter("hueco", hueco)
 	return m

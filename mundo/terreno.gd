@@ -12,6 +12,7 @@ static var mar := -INF          ## nivel del agua; sin mar, ninguno
 
 @export_dir var carpeta := "res://assets/terreno"
 @export var arena := false      ## el canal alfa de la máscara es playa, y hay mar en y = 0
+@export var rodadas := true     ## fuera de los pueblos, los caminos son dos rodadas entre la hierba
 var alturas: ImageTexture
 var alturas_lejos: ImageTexture
 var datos: PackedFloat32Array
@@ -72,7 +73,7 @@ func zona(x: float, z: float) -> Color:
 ## Cómo suenan los pasos ahí.
 func suena(x: float, z: float) -> String:
 	var c := zona(x, z)
-	return "piedra" if c.r * 6.0 < 1.3 or (c.a > 0.5 and not arena) else "hierba"
+	return "piedra" if (c.r * 6.0 < 1.3 and not rodadas) or (c.a > 0.5 and not arena) else "hierba"
 
 func _leer(nombre: String) -> PackedFloat32Array:
 	return FileAccess.get_file_as_bytes(carpeta + "/" + nombre).to_float32_array()

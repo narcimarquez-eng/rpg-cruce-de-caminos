@@ -35,6 +35,7 @@ Los Doce Guardianes empezaron de aprendices en los gremios, y el héroe sigue su
 - Lo que enlaza los mapas (puertas, compañía, recados): `nucleo/cronica.gd`, `nucleo/recados.gd`. Reliquias: `nucleo/reliquias.gd`.
 - Los pasos de `Mision.Paso` se guardan por su número: los nuevos van siempre al final.
 - Terreno de la costa: `herramientas/generar_calallave.py`; el de la montaña: `herramientas/generar_altaguarda.py`; el del bosque: `herramientas/generar_cantalba.py`, y su árbol: `herramientas/construir_arbol_madre.py`; el del lago: `herramientas/generar_claraluz.py`, y su vidriera: `herramientas/pintar_vidriera.py`.
+- La pradera (matas, flecos y suelo) se modela en `herramientas/blender/pradera.py` y se une con `herramientas/empaquetar_pradera.py`. Por dónde van la hierba y las dos rodadas de los caminos: `materiales/suelo.gdshaderinc`, común al suelo y al pasto; `rodadas = false` en el terreno de un mapa las quita.
 - Los objetos nuevos se modelan con Blender: `herramientas/blender/` (`taller.py` es lo común; `suelto.py` saca un GLB con sus texturas para otros proyectos). `python3.11 -m venv` y `pip install bpy==4.5.18 numpy scipy shapely`.
 - Agua, pasarela, ermita y espejos de Claraluz: `mundo/lago.gd`. Apagar o devolver un color en todo el mundo: `render/colores.gd`.
 - Héroes, armas, habilidades, textos de llegada y armaduras: `nucleo/heroes.gd`.

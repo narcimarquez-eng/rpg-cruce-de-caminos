@@ -1,9 +1,10 @@
 class_name Pasto
 extends Node3D
-## Detalle pequeño del suelo: hierba, flores y guijarros en tres órdenes de dibujo.
+## Detalle pequeño del suelo en cuatro órdenes de dibujo: matas con volumen junto a la cámara, matas pintadas
+## más allá, flores y guijarros. Las matas salen de herramientas/blender/pradera.py.
 
 # casillas por lado, metros por casilla
-const CAPAS := {"hierba": [0, 90, 0.36], "flores": [1, 30, 0.8], "guijarros": [2, 40, 0.5]}
+const CAPAS := {"mata": [0, 58, 0.22], "matas": [3, 100, 0.36], "flores": [1, 30, 0.8], "guijarros": [2, 40, 0.5]}
 
 @export var terreno: Terreno
 var pisa: Node3D                     ## quien aplasta la hierba al pasar
@@ -11,16 +12,18 @@ var _capas := []
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	var mallas := {"hierba": _mata(), "flores": _flores(), "guijarros": _guijarro()}
+	var mallas := {"mata": _mata(), "matas": _cruz(), "flores": _flores(), "guijarros": _guijarro()}
 	for n in CAPAS:
 		var d: Array = CAPAS[n]
 		var m := ShaderMaterial.new()
-		m.shader = load("res://materiales/pasto.gdshader")
+		m.shader = load("res://materiales/pasto_pintado.gdshader" if d[0] == 3 else "res://materiales/pasto.gdshader")
 		m.set_shader_parameter("tipo", d[0])
 		m.set_shader_parameter("casillas", d[1])
 		m.set_shader_parameter("paso", d[2])
 		m.set_shader_parameter("alturas", terreno.alturas)
 		m.set_shader_parameter("arena", 1.0 if terreno.arena else 0.0)
+		m.set_shader_parameter("rodadas", 1.0 if terreno.rodadas else 0.0)
+		if d[0] == 3: m.set_shader_parameter("matas", load(GestorMateriales.RUTA + "prado_matas.png"))
 		m.set_shader_parameter("control", load(terreno.carpeta + "/control.png"))
 		for t in ["ruido", "color_altura"]:
 			m.set_shader_parameter(t, load(GestorMateriales.RUTA + t + ".png"))
@@ -71,15 +74,24 @@ func _brizna(s: SurfaceTool, r: RandomNumberGenerator, base: Vector3, alto: floa
 		s.add_vertex(p[i])
 	return fin
 
-func _mata() -> ArrayMesh:
-	var r := RandomNumberGenerator.new()
-	r.seed = 5
+func _mata() -> Mesh:
+	return (load("res://assets/modelos/prado_mata.glb").instantiate().find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+
+## Dos láminas en cruz, algo abiertas, de 1,05 × 0,46 m.
+func _cruz() -> ArrayMesh:
 	var s := SurfaceTool.new()
 	s.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 6:
-		var a := r.randf() * TAU
-		var b := Vector3(cos(a), 0, sin(a)) * 0.24 * sqrt(r.randf())
-		_brizna(s, r, b, r.randf_range(0.12, 0.30), r.randf_range(0.015, 0.025), r.randf_range(0.04, 0.16))
+	for i in 2:
+		var u := Vector3(1, 0, 0).rotated(Vector3.UP, i * PI / 2 + 0.2)
+		var n := Vector3(-u.z, 0, u.x)
+		for k in 4:
+			var x := (k % 2) - 0.5
+			var y := float(k / 2)
+			s.set_uv(Vector2(x + 0.5, 1 - y))
+			s.set_color(Color(y, 0.5, 0))
+			s.add_vertex(u * x * 1.05 + Vector3.UP * y * 0.46 + n * y * 0.10 * (1 if i == 0 else -1))
+		for q in [0, 1, 2, 2, 1, 3]:
+			s.add_index(i * 4 + q)
 	return s.commit()
 
 func _flores() -> ArrayMesh:
@@ -90,8 +102,8 @@ func _flores() -> ArrayMesh:
 	for i in 4:
 		var a := i * TAU / 4 + r.randf()
 		var b := Vector3(cos(a), 0, sin(a)) * r.randf_range(0.05, 0.28)
-		var fin := _brizna(s, r, b, r.randf_range(0.26, 0.40), 0.014, r.randf_range(0.02, 0.07))
-		var tam := r.randf_range(0.030, 0.045)
+		var fin := _brizna(s, r, b, r.randf_range(0.34, 0.50), 0.010, r.randf_range(0.03, 0.10))
+		var tam := r.randf_range(0.022, 0.034)
 		var eje := Vector3(r.randf_range(-0.5, 0.5), 1, r.randf_range(-0.5, 0.5)).normalized()
 		var x := eje.cross(Vector3.FORWARD).normalized()
 		var z := x.cross(eje)

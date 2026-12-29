@@ -33,8 +33,8 @@ func _ready() -> void:
 	aren.position = Vector3(1.2, terreno.altura(1.2, 1.4), 1.4)
 	aren.rotation.y = 0.5
 	var ap: AnimationPlayer = aren.find_children("*", "AnimationPlayer", true, false)[0]
-	ap.get_animation("idle").loop_mode = Animation.LOOP_LINEAR
-	ap.play("idle")
+	ap.get_animation(ap.get_animation_list()[0]).loop_mode = Animation.LOOP_LINEAR
+	ap.play(ap.get_animation_list()[0])
 	_interfaz()
 	ver("Cruce")
 

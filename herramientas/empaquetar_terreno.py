@@ -1,6 +1,7 @@
 """Une los mapas de cada capa en dos tiras de cinco (Texture2DArray en Godot): hierba, tierra, roca, empedrado y arena.
   color_altura: RGB = albedo (sRGB) · A = altura
   nra:          RG = normal OpenGL (Y+) · B = rugosidad · A = oclusión   (lineal; el suelo no es metálico)
+La hierba definitiva es propia: después hay que pasar empaquetar_pradera.py, que cambia la primera capa.
 Uso: python3 empaquetar_terreno.py <carpeta de Poly Haven>"""
 import sys, pathlib, numpy as np
 from PIL import Image

@@ -44,7 +44,8 @@
 | Cabeza, piel y manos | MakeHuman | CC0 1.0 |
 | Animaciones base | Universal Animation Library, Quaternius | CC0 1.0 |
 | Motor | Godot Engine | MIT |
-| Hierba, tierra y roca: `leafy_grass`, `brown_mud_leaves_01`, `mossy_rock` | Poly Haven | CC0 1.0 |
+| Tierra y roca: `brown_mud_leaves_01`, `mossy_rock` | Poly Haven | CC0 1.0 |
+| Pradera: suelo de hierba, matas y flecos | Modelados con Blender (`herramientas/blender/pradera.py`) para este juego, con la foto `evening_meadow` de Poly Haven (CC0) como referencia de color | — |
 | Cielo `kloppenheim_06_puresky` | Poly Haven | CC0 1.0 |
 | Empedrado `suelo_t06` | Lámina «Texturas de suelo con piedras» (T-06), generada con Gemini por el autor del proyecto; copia en `Mundos-2.0` | Imagen propia generada con IA |
 | Fortaleza, casas, pozo, carro, leña, abrevadero, cercas, tapia, dibujos de ventanas y enredadera | Creador de Pueblos propio (`Mundos-2.0`), exportado con `herramientas/exportar_pueblo.mjs` | Repositorio propio, sin licencia declarada |

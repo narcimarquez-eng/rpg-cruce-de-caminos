@@ -78,7 +78,7 @@ var _minima := 0.0
 func pelear(fin: Callable, esquiva: bool) -> float:
 	var n := 0
 	_minima = p.vida.actual
-	while not fin.call() and n < 60 * 60 and p.vida.viva():
+	while not fin.call() and n < 80 * 60 and p.vida.viva():
 		var cerca: Enemigo = null
 		for e: Enemigo in get_nodes_in_group("enemigos"):
 			if e in j._rivales and (cerca == null or e.global_position.distance_to(p.position) < cerca.global_position.distance_to(p.position)): cerca = e

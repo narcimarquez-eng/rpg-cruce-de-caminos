@@ -6,7 +6,7 @@ uniform sampler2DArray color_altura : source_color, filter_linear_mipmap_anisotr
 uniform sampler2DArray nra : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform highp sampler2D alturas : filter_nearest, repeat_disable;
 uniform sampler2D control : filter_linear, repeat_disable;      // R distancia al camino/6 m, G roca, B bosque, A aldea o playa
-uniform float arena = 0.0;        // 1: costa, con arena en vez de tierra
+#include "suelo.gdshaderinc"
 uniform sampler2D ruido : filter_linear_mipmap, repeat_enable;
 uniform float celda = 0.5;        // metros entre muestras del mapa de alturas
 uniform float hueco = 0.0;        // la malla lejana se hunde bajo la cercana
@@ -58,21 +58,14 @@ void capa(int i, vec2 xz, float zona, out vec4 a, out vec4 b) {
 void fragment() {
 	vec4 c = texture(control, pos.xz / 256.0 + 0.5);
 	// Fuera del mapa de control (más de 128 m) manda solo la pendiente
-	float borde = smoothstep(104.0, 122.0, max(abs(pos.x), abs(pos.z)));
-	c = mix(c, vec4(1.0, 0.9 * smoothstep(0.55, 0.95, length(normal_mundo.xz) / max(normal_mundo.y, 0.1)), 0.0, 0.0), borde);
+	float lejos = smoothstep(104.0, 122.0, max(abs(pos.x), abs(pos.z)));
+	c = mix(c, vec4(1.0, 0.9 * smoothstep(0.55, 0.95, length(normal_mundo.xz) / max(normal_mundo.y, 0.1)), 0.0, 0.0), lejos);
 	vec4 fino = texture(ruido, pos.xz / 9.0);
 	vec4 medio = texture(ruido, pos.xz / 41.0 + 0.37);
 	vec4 macro = texture(ruido, pos.zx / 163.0 + 0.11);
 
-	// Pesos. La distancia se deforma con ruido: ningún borde es una línea paralela al camino.
-	float d = c.r * 6.0 + (medio.g - 0.5) * 1.5 + (fino.a - 0.5) * 1.1;
-	vec4 w;
-	w.w = (1.0 - smoothstep(0.9, 2.0, d)) * mix(0.35, 1.0, smoothstep(0.12, 0.42, medio.r + 0.3 * (fino.g - 0.5) + 0.06));
-	w.y = max(1.0 - smoothstep(1.5, 2.9, d), 0.62 * smoothstep(0.80, 1.0, medio.b + 0.3 * (fino.a - 0.5)));
-	w.y = max(w.y, 0.55 * c.a * smoothstep(0.35, 0.7, fino.r));
-	w.y = mix(w.y, max(w.y, smoothstep(0.25, 0.75, c.a + (fino.r - 0.5) * 0.5)), arena);
-	w.z = smoothstep(0.25, 0.75, c.g + (fino.a - 0.5) * 0.5);
-	w.x = clamp(1.0 - max(w.y * 0.9, w.z), 0.0, 1.0);
+	float surco, borde_camino;
+	vec4 w = reparto(c, fino, medio, surco, borde_camino);
 	w.y *= 1.0 - 0.85 * w.w;
 	w.y *= 1.0 - w.z;
 	w.w *= 1.0 - w.z;
@@ -94,9 +87,9 @@ void fragment() {
 	p /= p.x + p.y + p.z + p.w;
 
 	// Tono por capa y zona de bosque
-	col[0].rgb *= mix(vec3(0.58, 0.70, 0.44), vec3(0.56, 0.52, 0.36), c.b * 0.8);
-	col[1].rgb = arena > 0.5 ? col[1].rgb * vec3(0.98, 0.93, 0.86)
-			: mix(vec3(dot(col[1].rgb, vec3(0.33))), col[1].rgb, 0.5) * vec3(0.92, 0.88, 0.78);
+	col[0].rgb *= tono_hierba(c.b, medio, macro) * mix(1.0, 0.72, surco);     // en la rodada, hierba baja y en sombra
+	col[1].rgb = arena > 0.5 ? col[1].rgb * vec3(0.98, 0.93, 0.86) * mix(vec3(1.0), vec3(0.40, 0.37, 0.30), surco)
+			: mix(vec3(dot(col[1].rgb, vec3(0.33))), col[1].rgb, 0.5) * mix(vec3(0.92, 0.88, 0.78), vec3(0.62, 0.64, 0.50), surco);
 	col[2].rgb = mix(vec3(dot(col[2].rgb, vec3(0.33))), col[2].rgb, 0.7) * 0.72;
 	col[3].rgb *= vec3(0.76, 0.735, 0.69);
 	vec3 alb = col[0].rgb * p.x + col[1].rgb * p.y + col[2].rgb * p.z + col[3].rgb * p.w;
@@ -104,8 +97,7 @@ void fragment() {
 	vec4 n = det[0] * p.x + det[1] * p.y + det[2] * p.z + det[3] * p.w;
 
 	// Variación grande: rompe la uniformidad vista de lejos
-	alb *= mix(0.74, 1.2, macro.r) * mix(0.88, 1.1, medio.r);
-	alb = mix(alb, alb * vec3(1.16, 1.0, 0.72), p.x * smoothstep(0.45, 0.95, macro.g));
+	alb *= mix(mix(0.74, 1.2, macro.r) * mix(0.88, 1.1, medio.r), 1.0, p.x);
 
 	// Lo que moja la ola queda oscuro y brilla
 	float mojado = arena * (1.0 - smoothstep(0.02, 0.24 + 0.16 * medio.g, pos.y));
