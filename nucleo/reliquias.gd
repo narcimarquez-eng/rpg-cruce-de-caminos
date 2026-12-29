@@ -1,0 +1,7 @@
+class_name Reliquias
+## Lo que se gana en cada pueblo y obra por sí solo. Solo datos.
+
+const TODAS := {
+	"cuerno": {"nombre": "Cuerno de la Guardia", "dice": "Con menos de un tercio de vida suena solo: te cura y deja lentos a los enemigos cercanos. Cada 90 s.",
+		"umbral": 0.33, "cura": 0.35, "hiela": 4.0, "alcance": 9.0, "recarga": 90.0},
+}

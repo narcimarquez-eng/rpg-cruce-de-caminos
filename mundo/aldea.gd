@@ -3,11 +3,11 @@ extends Node3D
 ## Coloca las casas, las piezas y las cercas de un mapa. Casas: Creador de Pueblos (herramientas/exportar_pueblo.mjs).
 
 const RUTA := "res://assets/modelos/aldea/"
-const PROPIOS := ["taberna", "poste", "faro", "muelle", "barca", "aviso", "arca", "secadero"]      ## sus UV van en metros
+const PROPIOS := ["taberna", "poste", "faro", "muelle", "barca", "aviso", "arca", "secadero", "porton", "estela", "brasero", "cadena", "libro"]      ## sus UV van en metros
 const CAPA_MUNDO := 1         ## frena a todos, también a la cámara
 const CAPA_ESTORBO := 4       ## frena a los personajes, pero no acerca la cámara
 
-@export var plano: GDScript           ## qué casas, piezas y cercas lleva (PlanoCruce, PlanoCalallave)
+@export var plano: GDScript           ## qué casas, piezas y cercas lleva (PlanoCruce, PlanoCalallave…)
 @export var terreno: Terreno
 var _cajas := {}
 var _p := {}
@@ -29,6 +29,8 @@ func _ready() -> void:
 		if p[0] == "farol":
 			n.scale = Vector3.ONE * 0.85
 			_tenir(n, {"muro": Color(0.42, 0.41, 0.40)})
+			_luz(n)
+		elif p[0] == "brasero":
 			_luz(n)
 		elif p[0] == "poste":
 			_rotular(n)

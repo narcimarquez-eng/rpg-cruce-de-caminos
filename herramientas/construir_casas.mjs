@@ -171,3 +171,26 @@ M = {}; semilla = 41;      // secadero de redes
 for (const x of [-1.5, 1.5]) { viga([x, -.4, -.35], [x, 1.9, .02], .09, .09, [1, 0, 0]); viga([x, -.4, .35], [x, 1.9, -.02], .09, .09, [1, 0, 0]); } viga([-1.75, 1.88, 0], [1.75, 1.88, 0], .09, .09, Y);
 for (const s of [-1, 1]) { const N = 8, H = i => 1.9, P = (i, v) => [-1.45 + i * 2.9 / N, 1.92 - v * (1.35 + .16 * Math.sin(i * 2.1 + s)), s * (.05 + v * .3 + .05 * Math.sin(i * 1.7 + v * 2))]; for (let i = 0; i < N; i++) { const q = [P(i, 1), P(i + 1, 1), P(i + 1, 0), P(i, 0)], t = [[i, 1], [i + 1, 1], [i + 1, 0], [i, 0]].map(([a, b]) => [a * .36, b * 1.4]); if (s < 0) { q.reverse(); t.reverse(); } cara('red', ...q, t, { ny: 3 }); } }
 for (let i = 0; i < 7; i++) pieza('casco', [-1.4 + i * .46, .5 + az(-.05, .05), .4], [.11, .11, .11], undefined, .04, 1.2); await guardar('secadero');
+// --- Altaguarda: portón, estela, brasero, cadena y libro de guardia ---
+const medias = (m, c, t, ...r) => pieza(m, c, mul(t, 2), ...r);      // aquí las medidas van en mitades
+M = {}; semilla = 31; alero = 0;      // una hoja del portón: 3,4 × 5,2 m, gozne en x = 0
+for (let i = 0; i < 9; i++) medias('madera', [.19 + i * .378, 2.6 - .012 * i % .03, 0], [.186, 2.58, .07], undefined, .014);
+for (const y of [.55, 2.6, 4.6]) { medias('hierro', [1.7, y, .09], [1.68, .09, .025], undefined, .01); medias('hierro', [1.7, y, -.09], [1.68, .09, .025], undefined, .01); for (let i = 0; i < 9; i++) torno2([.19 + i * .378, y, .11], .035); }
+for (const s of [1, -1]) viga([.2, .7, s * .1], [3.2, 4.45, s * .1], .11, .05, [0, 0, 1], 'madera');
+function torno2(c, r) { medias('hierro', c, [r, r, r * .8], undefined, r * .45); }
+await guardar('porton');
+M = {}; semilla = 41;      // estela de los Vharek
+medias('piedra', [0, .1, 0], [.62, .22, .34], undefined, .05); medias('piedra', [0, .98, 0], [.42, .72, .13], [uni([1, .02, 0]), uni([-.02, 1, .03]), [0, 0, 1]], .06);
+medias('mTrim', [0, 1.05, .135], [.30, .46, .012], undefined, .01); await guardar('estela');
+M = {}; semilla = 51;      // brasero de hierro
+for (let i = 0; i < 3; i++) { const a = i / 3 * 6.283; viga([Math.cos(a) * .42, 0, Math.sin(a) * .42], [Math.cos(a) * .20, .95, Math.sin(a) * .20], .035, .035, [Math.sin(a), 0, -Math.cos(a)], 'hierro', .008); }
+torno('hierro', [[.12, .82], [.36, .92], [.44, 1.12], [.46, 1.14], [.40, 1.12], [.0, 1.0]], 16); for (let i = 0; i < 7; i++) { const a = i * 2.4, r = .06 + .032 * i; medias('brasa', [Math.cos(a) * r, 1.12 + az(0, .06), Math.sin(a) * r], [.09, .06, .07], [uni([Math.cos(a), .3, Math.sin(a)]), uni([-.3 * Math.cos(a), 1, -.3 * Math.sin(a)]), [Math.sin(a), 0, -Math.cos(a)]], .02); }
+await guardar('brasero');
+M = {}; semilla = 61;      // torno con la cadena que sujeta la jaula
+medias('piedra', [0, .12, 0], [.75, .24, .55], undefined, .05); for (const s of [1, -1]) { viga([s * .5, .2, .38], [s * .5, 1.5, 0], .09, .07, [1, 0, 0]); viga([s * .5, .2, -.38], [s * .5, 1.5, 0], .09, .07, [1, 0, 0]); }
+{ const X = [0, 1, 0], n = 12; for (let i = 0; i < n; i++) { const a = (i + .5) / n * 6.283, c = [0, 1.22 + Math.cos(a) * .17, Math.sin(a) * .17]; medias('madera', c, [.46, .03, .048], [[1, 0, 0], [0, Math.cos(a), Math.sin(a)], [0, -Math.sin(a), Math.cos(a)]], .008); }
+  for (let v = 0; v < 9; v++) for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283, c = [-.32 + v * .08, 1.22 + Math.cos(a) * .23, Math.sin(a) * .23]; medias('hierro', c, [.022, .022, .066], [[1, 0, 0], [0, Math.cos(a), Math.sin(a)], [0, -Math.sin(a), Math.cos(a)]], .008); }
+  for (let i = 0; i < 4; i++) { const a = i * 1.571 + .4; viga([.62, 1.22, 0], [.62, 1.22 + Math.cos(a) * .5, Math.sin(a) * .5], .03, .03, [1, 0, 0], 'madera', .006); } } await guardar('cadena');
+M = {}; semilla = 71;      // atril con el libro de guardia
+medias('piedra', [0, .08, 0], [.42, .10, .36], undefined, .03); medias('madera', [0, .55, 0], [.09, .42, .09], undefined, .015);
+{ const y = uni([0, .86, .5]), z = uni([0, -.5, .86]); medias('madera', [0, 1.05, 0], [.40, .025, .30], [[1, 0, 0], y, z], .01); for (const s of [1, -1]) medias('papel', [s * .175, 1.09, .02], [.165, .022, .235], [uni([1, -s * .10, 0]), y, z], .012); medias('casco', [0, 1.072, .012], [.36, .01, .255], [[1, 0, 0], y, z], .006); } await guardar('libro');

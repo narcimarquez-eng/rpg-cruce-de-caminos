@@ -21,6 +21,14 @@ func _initialize() -> void:
 		Juego.partida.grado = "C" if a[1] == "cal_voz" else "D"
 		Juego.partida.aliado = ("aelis" if quien == "zuri" else "zuri") if Juego.partida.paso > Mision.Paso.ALIADO else ""
 		for i in 4: Juego.partida.oficio.ascender()
+	if a[1].begins_with("alt_"):          # Altaguarda: alt_padre, alt_justa, alt_sancho, alt_estela, alt_gargolas, alt_aliado, alt_torno, alt_guardias, alt_malrec, alt_libro, alt_relevado
+		Juego.partida.paso = {"alt_padre": Mision.Paso.PADRE, "alt_gargolas": Mision.Paso.GARGOLAS, "alt_aliado": Mision.Paso.PORTON, "alt_torno": Mision.Paso.TORNOS, "alt_guardias": Mision.Paso.TORNOS,
+			"alt_malrec": Mision.Paso.CAPITAN, "alt_libro": Mision.Paso.LIBRO, "alt_relevado": Mision.Paso.CUERNO}.get(a[1], Mision.Paso.ESTELAS)
+		Juego.partida.mapa = "altaguarda"
+		Juego.partida.capitulo = 3
+		Juego.partida.grado = "C"
+		Juego.partida.aliado = ("lyra" if quien == "darian" else "darian") if Juego.partida.paso > Mision.Paso.PORTON else ""
+		for i in 4: Juego.partida.oficio.ascender()
 	Juego.directo = not menu
 	j = load("res://nucleo/juego.tscn").instantiate()
 	root.add_child(j)
@@ -85,21 +93,35 @@ func _initialize() -> void:
 			j._con = j.herrero
 			j._despedida()
 			await pasos(50)
-		"cal_marina", "cal_aliado", "cal_voz", "cal_vecinos":
+		"cal_marina", "cal_aliado", "cal_voz", "cal_vecinos", "alt_padre", "alt_aliado", "alt_justa", "alt_sancho":
 			while j.interfaz.hablando():
 				j.interfaz._siguiente()
 				await pasos(2)
-			var v: Node3D = j.cronica.aliado if a[1] == "cal_aliado" else j.vecino({"cal_vecinos": "Rocío"}.get(a[1], "Marina"))
+			var v: Node3D = j.cronica.quien_espera() if a[1] in ["cal_aliado", "alt_aliado"] else j.vecino({"cal_vecinos": "Rocío", "alt_padre": "Rodrigo", "alt_justa": "Justa", "alt_sancho": "Sancho"}.get(a[1], "Marina"))
 			junto(v, 1.9, -0.6)
 			await pasos(60)
 			if a[1] != "cal_voz": j.mandos.hablar.emit()
 			await pasos(110)
-		"cal_cobradoras", "cal_ahogados", "cal_varn":
+		"alt_torno", "alt_estela", "alt_libro":
+			while j.interfaz.hablando():
+				j.interfaz._siguiente()
+				await pasos(2)
+			for n in j.cronica.puntos:
+				if n.nombre == {"alt_torno": "Torno", "alt_estela": "Estela"}.get(a[1], "El libro de guardia"):
+					junto(n, 2.4, -0.7)
+					j.camara.distancia = 4.2
+					break
+			await pasos(40)
+		"cal_cobradoras", "cal_ahogados", "cal_varn", "alt_gargolas", "alt_malrec", "alt_guardias":
+			if a[1] == "alt_guardias":
+				junto(j.cronica.puntos[4], 2.4, 0.0)
+				j.cronica.caps[1]._soltar(j.cronica.puntos[4])
+				await pasos(4)
 			var e := j.cuadrilla[0]
 			junto(e, 5.0, 0.6)
 			j.camara.distancia = 4.6
-			if a[1] == "cal_varn": e._alzarse()
-			while e.estado != Enemigo.Estado.ATACA or e._t < e._a["impacto"] * 0.9 or (a[1] == "cal_varn") != ("area" in e._a):
+			if a[1] in ["cal_varn", "alt_malrec"]: e._alzarse()
+			while e.estado != Enemigo.Estado.ATACA or e._t < e._a["impacto"] * 0.9 or (a[1] in ["cal_varn", "alt_malrec"]) != ("area" in e._a):
 				p.vida.curar(99)
 				await pasos(1)
 		"ajustes": j.menu._ajustes()

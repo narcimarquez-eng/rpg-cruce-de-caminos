@@ -11,8 +11,8 @@ const DOTES := {
 	"temple": {"nombre": "Temple", "dice": "−5 % del daño que recibes"},
 	"ingenio": {"nombre": "Ingenio", "dice": "Habilidades: +6 % de daño y −6 % de espera"},
 }
-const TOPE_DOTE := 5
-const TOPES := [2, 5, 8, 11, 15]              ## nivel máximo en cada rango: para seguir hay que ascender
+const TOPE_DOTE := 7
+const TOPES := [2, 5, 8, 11, 20]              ## nivel máximo en cada rango: para seguir hay que ascender
 const HABILIDADES := [1, 1, 2, 2, 3]          ## cuántas se conocen en cada rango
 const RANGOS := {
 	"darian": ["Sin oficio", "Escudero", "Caballero", "Paladín", "Maestro del Yunque"],

@@ -9,14 +9,14 @@ const ESPECIES := {
 	"liquidambar": {"tamano": Vector2(11.77, 17.34), "tinte": Color(0.86, 0.80, 0.50), "fuste": 0.36},
 	"pino": {"tamano": Vector2(17.86, 13.8), "tinte": Color(0.90, 1.0, 0.70), "fuste": 0.36},
 }
-const REPARTO := {"cruce": ["liquidambar", "abeto"], "costa": ["pino", "pino"]}      ## [en los bordes, dentro]
+const REPARTO := {"cruce": ["liquidambar", "abeto"], "costa": ["pino", "pino"], "sierra": ["abeto", "abeto"]}      ## [en los bordes, dentro]
 const CERCA := Vector2(9, 13)        ## metros en que se funde el primer nivel con el segundo
 const LEJOS := Vector2(42, 50)
 const SOMBRA := 60.0
 const MARGEN := 1.5
 
 @export var terreno: Terreno
-@export_enum("cruce", "costa") var reparto := "cruce"
+@export_enum("cruce", "costa", "sierra") var reparto := "cruce"
 var _grupos := []
 var _ultima := Vector3.INF
 

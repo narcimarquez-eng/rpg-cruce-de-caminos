@@ -62,6 +62,13 @@ func _heroe(que: String) -> void:
 			s.en("magia", p + Vector3.UP, -3.0)
 		"habilidad":
 			s.en("poder", p + Vector3.UP, -2.0)
+		"cuerno":
+			s.aviso("cuerno", 0.0)
+			_j.interfaz.aviso("¡El Cuerno de la Guardia!", 1.8)
+			_j.particulas.fulgor(p + Vector3.UP, Color(1.0, 0.8, 0.4), true)
+			for k in 8:
+				_j.particulas.polvo(p + Vector3(3.0, 0, 0).rotated(Vector3.UP, k * PI / 4), 1.3, Color(1.0, 0.85, 0.55))
+			_j.camara.sacudir(0.12)
 		"sombra":
 			_j.particulas.polvo(p, 1.5, Color(0.35, 0.22, 0.5))
 			_j.particulas.fulgor(p + Vector3.UP, _j.jugador.heroe["color"], true)
@@ -96,6 +103,9 @@ func _enemigo(o: Enemigo, que: String) -> void:
 			s.en("aire", p, linear_to_db(peso), 0.5 * tono)
 			s.en("golpe", p, -8.0 + linear_to_db(peso), 0.6 * tono)
 			_j.particulas.polvo(p + f * 1.5, peso)
+		"para":
+			s.en("choque", p + Vector3.UP, 0.0, 0.7)
+			_j.particulas.chispas(p + Vector3.UP * 1.2 + Vector3(sin(o.modelo.rotation.y), 0, cos(o.modelo.rotation.y)) * 0.5, Vector3.UP, false)
 		"lanza":
 			s.en("magia", p, 0.0, 0.7)
 		"arrasa":

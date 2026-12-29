@@ -8,7 +8,12 @@ enum Paso { LLEGADA, ESQUIRLA, INICIO, CAZA, VUELVE, HECHA,
 	TRABAJO_1, VUELTA_1, TRABAJO_2, VUELTA_2, TRABAJO_3, VUELTA_3, MAESTRIA, RONDA,
 	# Capítulo II (Calallave) y prólogo de Zuri. Se guardan por su número: los nuevos, siempre al final
 	VIAJE, MARINA, AVISOS, COBRADORAS, ALIADO, AHOGADOS, FIADOR, PRENDAS, VOZ, REGRESO,
-	PRO_MADRE, PRO_AVISOS, PRO_PELEA, PRO_SALIDA }
+	PRO_MADRE, PRO_AVISOS, PRO_PELEA, PRO_SALIDA,
+	# Capítulo III (Altaguarda) y prólogo de Darian
+	SUBIDA, PADRE, ESTELAS, GARGOLAS, PORTON, TORNOS, CAPITAN, LIBRO, CUERNO, VUELTA,
+	DA_PADRE, DA_ESTELAS, DA_PELEA, DA_SALIDA }
+
+const ULTIMO_CAPITULO := 3
 
 const HERRERO := {
 	Paso.LLEGADA: ["¿Has oído eso? Lobos, y a pleno día. Desde que se abrió la grieta no hay camino seguro."],
@@ -30,7 +35,7 @@ const METAS := {
 	Paso.CAZA: "Derrota al orco del camino del bosque",
 	Paso.VUELVE: "Vuelve con el herrero",
 	Paso.HECHA: "Habla con %s, junto al pozo",
-	Paso.MAESTRIA: "Pide trabajo en tu gremio, haz recados o viaja a Calallave",
+	Paso.MAESTRIA: "Pide trabajo en tu gremio, haz recados o viaja por el reino",
 }
 const TABERNERO := {
 	false: ["Pasa, pasa. La sopa está caliente, aunque sin leña no sé cuánto durará.", "Si buscas trabajo, el herrero anda preguntando por alguien que sepa pelear."],
@@ -45,7 +50,7 @@ var _cayo_antes := false
 
 ## Si el héroe todavía no tiene su esquirla.
 static func sin_esquirla(p: int) -> bool:
-	return p <= Paso.ESQUIRLA or p >= Paso.PRO_MADRE
+	return p <= Paso.ESQUIRLA or (p >= Paso.PRO_MADRE and p <= Paso.PRO_SALIDA) or p >= Paso.DA_PADRE
 
 ## Con quién hay que hablar para seguir la historia del cruce, si es con alguien.
 func espera_a() -> String:
@@ -99,12 +104,12 @@ func conversado() -> bool:
 
 func poner(p: Paso) -> void:
 	paso = p
-	var t: String = METAS.get(p, Calallave.METAS.get(p, "Vuelve con tu gremio, junto al pozo"))
+	var t: String = METAS.get(p, Calallave.METAS.get(p, Altaguarda.METAS.get(p, "Vuelve con tu gremio, junto al pozo")))
 	if p == Paso.RONDA:
 		t = ronda
 	elif en_trabajo():
 		t = Gremios.TRABAJOS[trabajo()]["meta"]
-	elif p == Paso.MAESTRIA and capitulo == 1:
+	elif p == Paso.MAESTRIA and capitulo < ULTIMO_CAPITULO:
 		t = "Ha llegado una carta: habla con tu gremio"
 	elif p == Paso.HECHA:
 		t = t % Gremios.MAESTROS[gremio]["nombre"].get_slice(",", 0)

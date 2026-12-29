@@ -1,26 +1,35 @@
 class_name Cronica
 extends Node
-## Lo que enlaza los mapas: las puertas entre ellos, el capítulo de Calallave, el aliado y los recados.
+## Lo que enlaza los mapas: las puertas entre ellos, los capítulos, los héroes que se conocen y los recados.
+## Lo propio de cada pueblo está en nucleo/capitulos.
 
 const PUERTA := 3.0
 const AVISOS_DE_PASO := {
 	Mision.Paso.PRO_MADRE: "Tu madre te espera en la plaza",
 	Mision.Paso.PRO_AVISOS: "Antes, mira lo que han clavado",
 	Mision.Paso.PRO_PELEA: "Las cobradoras te han visto",
+	Mision.Paso.DA_PADRE: "Tu padre te espera en casa",
+	Mision.Paso.DA_ESTELAS: "Antes, sube a leer las estelas",
+	Mision.Paso.DA_PELEA: "No puedes dejar el pueblo así",
 }
+## Dónde esperan, en el cruce, los héroes que se conocen y no van contigo.
+const ESPERAN := [[Vector2(36.6, -33.2), -0.6], [Vector2(26.8, -33.6), 1.0], [Vector2(35.8, -38.4), -0.8]]
 
-var aliado: Aliado
+var caps: Array[Capitulo] = [CapCalallave.new(), CapAltaguarda.new()]
+var aliado: Aliado             ## el que va con el jugador
+var esperan: Array[Aliado] = []
 var puertas: Array = []        ## [ficha de Mapas, Node3D]
 var puntos: Array[Punto] = []
-var varn: Enemigo
+var jefe: Enemigo
 var _j: Juego
-var _leidos := 0
 var _aviso := 0.0
 var _viajando := false
 var _senas := {}               ## vecino → «!» que flota sobre él
 
 func unir(j: Juego) -> void:
 	_j = j
+	for k in caps:
+		k.unir(self)
 	for f in Mapas.TODOS[j.mapa]["puertas"]:
 		var n := Node3D.new()
 		n.position = j._suelo(f["en"])
@@ -29,104 +38,100 @@ func unir(j: Juego) -> void:
 
 # --- Cómo va la historia ---
 
-func _en_calallave() -> bool:
-	return _j.mapa == "calallave"
-
 func _paso() -> int:
 	return _j.mision.paso
 
-## Con las prendas devueltas el pueblo cambia.
-func salvado() -> bool:
-	return _j.partida.capitulo == 2 and not (_paso() >= Mision.Paso.VIAJE and _paso() <= Mision.Paso.PRENDAS)
+## El capítulo o prólogo en el que se está ahora, o null.
+func _ahora() -> Capitulo:
+	for k in caps:
+		if k.abarca(_paso()):
+			return k
+	return null
+
+## El del pueblo en el que se está, o null en el cruce.
+func _de_aqui() -> Capitulo:
+	for k in caps:
+		if k.mapa == _j.mapa:
+			return k
+	return null
 
 ## En qué mapa sigue la historia.
 func destino() -> String:
-	var p := _paso()
-	if p == Mision.Paso.RONDA:
+	if _paso() == Mision.Paso.RONDA:
 		return _j.ronda().get("mapa", "cruce")
-	if p == Mision.Paso.PRO_SALIDA:
-		return "cruce"
-	return "calallave" if (p >= Mision.Paso.VIAJE and p <= Mision.Paso.VOZ) or p >= Mision.Paso.PRO_MADRE else "cruce"
+	var k := _ahora()
+	return k.destino(_paso()) if k else "cruce"
 
-func _abierta() -> bool:
-	return _paso() == Mision.Paso.PRO_SALIDA or (_j.partida.capitulo == 2 and _paso() < Mision.Paso.PRO_MADRE)
+func abierta(f: Dictionary) -> bool:
+	var k := _ahora()
+	if k and k.en_prologo(_paso()):
+		return _paso() == k.pro_sale
+	return _j.partida.capitulo >= f.get("desde", 2)
 
 # --- Al empezar y al cambiar de paso ---
 
 func empezar() -> void:
 	if _j.partida.aliado != "":
 		_acompanar(_j.partida.aliado)
-	if _en_calallave():
-		(_j.mundo.get_node("Costa") as Costa).encender(salvado())
-		for a in Calallave.AVISOS:
-			_aviso_clavado(a)
+	if _j.mapa == "cruce":
+		var n := 0
+		for quien in _j.partida.conocidos:
+			if quien != _j.partida.aliado:
+				esperar(quien, ESPERAN[n][0], ESPERAN[n][1])
+				n += 1
+	if _de_aqui():
+		_de_aqui().entrar()
 	montar()
 
 ## Pone en el mapa lo que pide el paso en el que se está.
 func montar() -> void:
 	senalar()
-	var p := _paso()
-	if p == Mision.Paso.VIAJE and _en_calallave():
-		_j.mision.poner(Mision.Paso.MARINA)
-		return
-	if not _en_calallave():
-		return
-	match p:
-		Mision.Paso.COBRADORAS, Mision.Paso.AHOGADOS, Mision.Paso.PRO_PELEA:
-			_pelea(p)
-		Mision.Paso.FIADOR:
-			_pelea(p)
-			_fiador()
-		Mision.Paso.ALIADO:
-			if aliado == null:
-				_esperar()
-		Mision.Paso.PRENDAS:
-			_arca()
+	if _ahora() and _ahora() == _de_aqui():
+		_ahora().montar(_paso())
 
-func _pelea(p: int) -> void:
-	var t: Dictionary = Calallave.PELEAS[p]
-	_j._reunir(t, 1.0, func(_t: Dictionary):
-		_j.interfaz.aviso(t["fin"], 2.0)
-		if t["exp"]:
-			_j.partida.oficio.ganar(t["exp"])
-		if p == Mision.Paso.PRO_PELEA:
-			await get_tree().create_timer(1.6).timeout
-			_j._contar("", Calallave.PRO_SALE, _seguir)
-		else:
-			_seguir())
+func llegada() -> Array:
+	return _ahora().llegada(_paso()) if _ahora() else []
 
-func _seguir() -> void:
+func seguir() -> void:
 	_j.mision.poner(_paso() + 1)
 
-# --- Lo que hay en Calallave ---
+# --- Lo que usan los capítulos ---
 
-func _punto(nombre: String, donde: Vector2) -> Punto:
+func punto(nombre: String, donde: Vector2, giro := 0.0, modelo := "") -> Punto:
 	var n := Punto.new(nombre, _j.jugador)
 	n.position = _j._suelo(donde)
+	n.rotation.y = giro
 	_j.add_child(n)
 	puntos.append(n)
+	if modelo:
+		var m: Node3D = load(Aldea.RUTA + modelo + ".glb").instantiate()
+		GestorMateriales.vestir(m, true)
+		n.add_child(m)
+		n.estorbar()
 	return n
 
-func _aviso_clavado(a: Array) -> void:
-	var n := _punto("Aviso", a[0])
-	n.rotation.y = a[1]
-	var m: Node3D = load(Aldea.RUTA + "aviso.glb").instantiate()
-	GestorMateriales.vestir(m, true)
-	n.add_child(m)
-	n.set_meta("texto", a[2])
+## Un enemigo que acude a la pelea en marcha: [quién, dx, dz, dureza].
+func acude(r: Array, desde: Vector2) -> void:
+	var e := _j._enemigo(r[0], desde + Vector2(r[1], r[2]), atan2(-r[1], -r[2]), r[3] if r.size() > 3 else 1.0)
+	_j.efectos.enemigo(e)
+	_j.particulas.polvo(e.position, 1.6)
+	_j.cuadrilla.append(e)
+	e.cae.connect(_j._cuenta_bajas)
+	e._alzarse.call_deferred()
 
-func _arca() -> void:
-	var n := _punto("El arca", Calallave.ARCA)
-	n.rotation.y = 2.2
-	var m: Node3D = load(Aldea.RUTA + "arca.glb").instantiate()
-	GestorMateriales.vestir(m, true)
-	n.add_child(m)
+# --- Los otros héroes ---
 
-func _esperar() -> void:
-	aliado = _nuevo_aliado("aelis" if _j.partida.heroe == "zuri" else "zuri")
-	aliado.position = _j._suelo(Calallave.PUESTO_ALIADO)
-	aliado.modelo.rotation.y = 1.2
-	_j.add_child(aliado)
+func esperar(quien: String, donde: Vector2, rumbo: float) -> void:
+	if esperan.any(func(a: Aliado): return a.get_meta("quien") == quien):
+		return
+	var a := _nuevo_aliado(quien)
+	a.position = _j._suelo(donde)
+	a.modelo.rotation.y = rumbo
+	_j.add_child(a)
+	esperan.append(a)
+
+func quien_espera() -> Aliado:
+	return esperan.back() if esperan else null
 
 func _nuevo_aliado(quien: String) -> Aliado:
 	var a := Aliado.new(quien)
@@ -143,131 +148,97 @@ func _acompanar(quien: String) -> void:
 	aliado.position = _j.jugador.position - m * 1.6 + m.rotated(Vector3.UP, PI / 2)
 	_j.add_child(aliado)
 
-## Varn no ataca hasta que se le contesta; si se le golpea antes, también vale como respuesta.
-func _fiador() -> void:
-	varn = _j.cuadrilla[0]
-	varn.set_physics_process(false)
-	var n := _punto("Varn, el Fiador", Calallave.PELEAS[Mision.Paso.FIADOR]["donde"])
-	varn.provocado.connect(func(si: bool):
-		if si and n.activo:
-			n.activo = false
-			varn.set_physics_process(true))
-	varn.vida.cambia.connect(_refuerzo)
+## Se une a quien habla; el que iba antes se queda, y desde entonces espera en el cruce.
+func _relevar(nuevo: Aliado) -> void:
+	var quien: String = nuevo.get_meta("quien")
+	if aliado:
+		_j.interfaz.aviso("%s os espera en el cruce" % aliado.nombre if _j.mapa != "cruce" else "%s se queda en el cruce" % aliado.nombre, 2.2)
+		aliado.unido = false
+		esperan.append(aliado)
+	esperan.erase(nuevo)
+	nuevo.unido = true
+	aliado = nuevo
+	_j.partida.aliado = quien
+	if not quien in _j.partida.conocidos:
+		_j.partida.conocidos.append(quien)
+	_j.interfaz.aviso("%s se une a ti" % nuevo.nombre, 2.6)
+	_j.sonido.aviso("logro")
 
-func _refuerzo(actual: float, tope: float) -> void:
-	if actual > tope * 0.5 or actual <= 0.0 or _j.cuadrilla.size() > 1:
-		return
-	_j.interfaz.aviso("«¡Cobrad!»", 1.4)
-	for r in Calallave.REFUERZO:
-		var e := _j._enemigo(r[0], Vector2(varn.global_position.x + r[1], varn.global_position.z + r[2]), 0.0, r[3])
-		_j.efectos.enemigo(e)
-		_j.particulas.polvo(e.position, 1.6)
-		_j.cuadrilla.append(e)
-		e.cae.connect(_j._cuenta_bajas)
-		e._alzarse.call_deferred()
+func _con_heroe(a: Aliado) -> Array:
+	var quien: String = a.get_meta("quien")
+	if quien in _j.partida.conocidos:
+		return [[Heroes.DATOS[quien]["espera"]], func():
+			_relevar(a)
+			_j.partida.escribir()]
+	return [_ahora().datos["ALIADO"][quien] + _ahora().datos.get("PORTON", []) + ([_ahora().datos["CONTESTA"]] if "CONTESTA" in _ahora().datos else []), func():
+		_relevar(a)
+		if _j.mapa == "altaguarda":
+			(_j.mundo.get_node("Guarda") as Guarda).abrir(true)
+			_j.camara.sacudir(0.1)
+		seguir()]
 
 # --- Hablar ---
 
 ## Con quién más se puede hablar aquí, aparte de los vecinos.
 func otros() -> Array:
-	return puntos + ([aliado] if aliado and not aliado.unido else [])
+	return puntos + esperan
 
 ## Lo que dice y lo que pasa después, o [] si de esto no se encarga la crónica.
 func charla(v: Node3D) -> Array:
 	if v is Punto:
-		return _mirar(v)
+		return _de_aqui().mirar(v)
 	if v is Aliado:
-		var quien: String = v.get_meta("quien")
-		return [Calallave.ALIADO[quien], func():
-			v.unido = true
-			_j.partida.aliado = quien
-			_j.interfaz.aviso("%s se une a ti" % v.nombre, 2.6)
-			_j.sonido.aviso("logro")
-			_seguir()]
-	var h: Dictionary = Calallave.HEROES[_j.partida.heroe]
-	var suyo := _j.partida.heroe == "zuri"
+		return _con_heroe(v)
 	if v == _j.maestro:
-		if _paso() == Mision.Paso.MAESTRIA and _j.partida.capitulo == 1:
-			return [Calallave.CARTA + h["carta"], func():
-				_j.partida.capitulo = 2
-				_j.interfaz.aviso("Capítulo II: La deuda", 3.0)
-				_j.sonido.aviso("logro")
-				_j.mision.poner(Mision.Paso.VIAJE)]
-		if _paso() == Mision.Paso.REGRESO:
-			return [h["cierra"], func():
-				_j.partida.oficio.puntos += 1
-				_j.partida.oficio.ganar(120)
-				_j._celebrar()
-				_j.interfaz.aviso("Capítulo II completado", 3.0)
-				_j.mision.poner(Mision.Paso.MAESTRIA)]
-	if v.nombre == "Marina":
-		match _paso():
-			Mision.Paso.PRO_MADRE:
-				return [Calallave.PRO_MADRE, _seguir]
-			Mision.Paso.MARINA:
-				return [Calallave.PIZARRA + h["marina"] + (Calallave.PIZARRA_ZURI if suyo else Calallave.PIZARRA_AJENA), _seguir]
-			Mision.Paso.VOZ:
-				return [Calallave.VOZ + (Calallave.VOZ_ZURI if suyo else Calallave.VOZ_AJENA) + Calallave.VOZ_PREMIO, func():
-					_j.armar("C")
-					_j.partida.oficio.ganar(100)
-					_seguir()]
-	if _historia(v):
+		var l := _con_maestro()
+		if l:
+			return l
+	var aqui := _de_aqui()
+	if aqui:
+		var l := aqui.charla(v)
+		if l:
+			return l
+	if _j.mision.espera_a() == v.nombre:       # la historia del cruce va primero
 		return []
 	var r := _recado_de(v)
 	if r != "":
 		return _recado(r)
-	if v.nombre == "Marina" and not salvado() and _paso() != Mision.Paso.PRO_AVISOS and _paso() != Mision.Paso.AVISOS:
-		return [Calallave.MUJER_ESPERA, Callable()]
-	if v.nombre in Calallave.CHARLA:
-		return [Calallave.CHARLA[v.nombre][int(salvado())], Callable()]
+	return aqui.parla(v) if aqui else []
+
+## Las cartas que abren cada capítulo y las palabras que lo cierran.
+func _con_maestro() -> Array:
+	for k in caps:
+		if _paso() == Mision.Paso.MAESTRIA and _j.partida.capitulo == k.numero - 1:
+			return [k.datos["CARTA"] + k.hero()["carta"], func():
+				_j.partida.capitulo = k.numero
+				_j.interfaz.aviso("Capítulo %s: %s" % [["", "I", "II", "III", "IV", "V"][k.numero], k.titulo], 3.0)
+				_j.sonido.aviso("logro")
+				_j.mision.poner(k.viaje)]
+		if _paso() == k.vuelta:
+			return [k.hero()["cierra"], func():
+				_j.partida.oficio.puntos += 1
+				_j.partida.oficio.ganar(60 * k.numero)
+				_j._celebrar()
+				_j.interfaz.aviso("Capítulo %s completado" % ["", "I", "II", "III", "IV", "V"][k.numero], 3.0)
+				_j.mision.poner(Mision.Paso.MAESTRIA)]
 	return []
-
-## Si la historia del cruce espera algo de este vecino, va primero.
-func _historia(v: Node3D) -> bool:
-	return _j.mision.espera_a() == v.nombre
-
-func _mirar(n: Punto) -> Array:
-	match n.nombre:
-		"Aviso":
-			return [[n.get_meta("texto")], func():
-				if n.has_meta("leido"):
-					return
-				if not _paso() in [Mision.Paso.AVISOS, Mision.Paso.PRO_AVISOS]:
-					return
-				n.set_meta("leido", true)
-				_leidos += 1
-				senalar()
-				if _leidos < Calallave.AVISOS.size():
-					_j.interfaz.aviso("Avisos: %d de %d" % [_leidos, Calallave.AVISOS.size()], 1.3)
-				elif _paso() == Mision.Paso.AVISOS:
-					_seguir()
-				else:
-					_j._contar.call_deferred("", [Calallave.PRO_VISTO], _seguir)]
-		"El arca":
-			return [Calallave.ARCA_ABRE + Calallave.HEROES[_j.partida.heroe]["prenda"], func():
-				n.activo = false
-				_j.particulas.fulgor(n.global_position + Vector3.UP * 0.8, Color(1.0, 0.85, 0.5), true)
-				_j.particulas.polvo(n.global_position + Vector3.UP * 0.5, 1.6, Color(1.0, 0.92, 0.7))
-				_j.sonido.aviso("esquirla", -4.0)
-				(_j.mundo.get_node("Costa") as Costa).encender(true)
-				_j.interfaz.aviso("El faro ha vuelto a encenderse", 2.8)
-				_seguir()]
-	return [Calallave.HEROES[_j.partida.heroe]["varn"], func():
-		if varn and varn.estado == Enemigo.Estado.GUARDIA:
-			varn._alzarse()]
 
 # --- Recados ---
 
 ## El recado que toca con este vecino, o "".
 func _recado_de(v: Node3D) -> String:
-	if _j.partida.capitulo < 2 or _paso() >= Mision.Paso.PRO_MADRE:
+	if _j.partida.capitulo < 2 or (_ahora() and _ahora().en_prologo(_paso())):
 		return ""
 	for r in Recados.TODOS:
 		var f: Dictionary = Recados.TODOS[r]
 		var n: int = _j.partida.recados.get(r, 0)
-		if n < f["pasos"].size() and (n > 0 or f["desde"] == 0 or salvado()) and _es(v, f["pasos"][n][0]):
+		if n < f["pasos"].size() and (n > 0 or _se_ofrece(f)) and _es(v, f["pasos"][n][0]):
 			return r
 	return ""
+
+func _se_ofrece(f: Dictionary) -> bool:
+	var k: Capitulo = caps[f.get("capitulo", 2) - 2]
+	return _j.partida.capitulo >= k.numero and (f["desde"] == 0 or k.salvado())
 
 func _es(v: Node3D, quien: String) -> bool:
 	return v == _j.maestro if quien == "Gremio" else v.nombre == quien
@@ -322,27 +293,18 @@ func senalar() -> void:
 # --- Adónde ir ---
 
 func meta() -> Node3D:
-	if destino() != _j.mapa:
-		for p in puertas:
-			if p[0]["a"] == destino():
-				return p[1]
-	return meta_aqui()
+	if destino() == _j.mapa:
+		return meta_aqui()
+	for p in puertas:
+		if p[0]["a"] == destino():
+			return p[1]
+	return puertas[0][1]          # de un pueblo a otro se pasa por el cruce
 
 func meta_aqui() -> Node3D:
-	match _paso():
-		Mision.Paso.REGRESO, Mision.Paso.MAESTRIA:
-			return _j.maestro
-		Mision.Paso.MARINA, Mision.Paso.VOZ, Mision.Paso.PRO_MADRE:
-			return _j.vecino("Marina")
-		Mision.Paso.AVISOS, Mision.Paso.PRO_AVISOS:
-			for n in puntos:
-				if n.nombre == "Aviso" and not n.has_meta("leido"):
-					return n
-		Mision.Paso.ALIADO:
-			return aliado
-		Mision.Paso.PRENDAS:
-			return puntos.back() if puntos else null
-	return null
+	var k := _ahora()
+	if _paso() == Mision.Paso.MAESTRIA or (k and _paso() == k.vuelta):
+		return _j.maestro
+	return k.meta_aqui(_paso()) if k and k == _de_aqui() else null
 
 # --- Viajar ---
 
@@ -354,17 +316,17 @@ func _process(d: float) -> void:
 		var a: Vector3 = p[1].position - _j.jugador.position
 		if Vector2(a.x, a.z).length() > PUERTA:
 			continue
-		if _abierta():
+		if abierta(p[0]):
 			_viajar(p[0])
 		elif _aviso <= 0.0:
 			_aviso = 6.0
-			_j.interfaz.aviso(AVISOS_DE_PASO.get(_paso(), "Aún te queda algo que hacer en el valle"), 2.4)
+			_j.interfaz.aviso(AVISOS_DE_PASO.get(_paso(), "Este camino aún no te lleva a ninguna parte" if _paso() == Mision.Paso.MAESTRIA or _ahora() else "Aún te queda algo que hacer en el valle"), 2.4)
 
 func _viajar(f: Dictionary) -> void:
 	_viajando = true
 	_j.mandos.bloqueado = true
 	_j.tactil.soltar()
-	if _paso() == Mision.Paso.PRO_SALIDA:
+	if _ahora() and _ahora().en_prologo(_paso()):
 		_j.partida.paso = Mision.Paso.LLEGADA
 	_j.partida.mapa = f["a"]
 	_j.partida.escribir()

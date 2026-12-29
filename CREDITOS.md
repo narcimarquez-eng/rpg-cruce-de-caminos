@@ -5,6 +5,9 @@
 | Historia, nombres y habilidades | *Crónicas del Umbral Roto*, del autor del proyecto | Del autor |
 | Saqueador, chamán, maestros de los gremios y animaciones de las habilidades | *Crónicas del Umbral Roto* (`Mundos-2.0`), hechos en `Armaduras-glb` | Repositorio propio, sin licencia declarada |
 | Varn, cobradora, rata de la Caja y deudor ahogado | *Crónicas del Umbral Roto* (`Mundos-2.0`), hechos en `Enemigos-juveniles-` | Repositorio propio, sin licencia declarada |
+| Malrec, guardia firme, can y gárgola de la Guarda | *Crónicas del Umbral Roto*, hechos en `Enemigos-juveniles-` | Repositorio propio, sin licencia declarada |
+| Rodrigo, Justa y Sancho (`mercader`, `hortelana`, `guardia`) | `Mundos-2.0` | Repositorio propio, sin licencia declarada |
+| Cuerno de la Guardia (sonido), portón, estelas, brasero, tornos y atril | Hechos por código para este juego | — |
 | Marina, Rocío, Ginés y Telmo; pino y palmera | `Mundos-2.0` | Repositorio propio, sin licencia declarada |
 | Cáusticas y espuma del mar (`agua_t01`, `agua_t07`) | Láminas de agua del autor del proyecto, en `Mundos-2.0` | Imagen propia generada con IA |
 | Ondas del agua (`waternormals.jpg`) | three.js | MIT |

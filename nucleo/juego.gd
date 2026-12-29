@@ -140,6 +140,7 @@ func _empezar() -> void:
 	portada.queue_free()
 	jugador.visible = true
 	jugador.oficio = partida.oficio
+	jugador.reliquias = partida.reliquias
 	jugador.vestir(partida.heroe, partida.grado)
 	partida.oficio.cambia.connect(_al_dia)
 	partida.oficio.sube.connect(_subir)
@@ -155,7 +156,7 @@ func _empezar() -> void:
 	mision.gremio = jugador.heroe["gremio"]
 	_al_dia()
 	if mapa != "cruce":
-		_leer(["rata", "ahogado", "varn", "cobradora"])
+		_leer(Mapas.TODOS[mapa]["lee"])
 	elif partida.paso >= Mision.Paso.VUELVE:
 		_venir()
 	mision.capitulo = partida.capitulo
@@ -176,10 +177,8 @@ func _empezar() -> void:
 		Mision.Paso.ESQUIRLA:
 			_soltar_esquirla(_suelo(jugador.heroe["lobos"]))
 			mandos.bloqueado = false
-		Mision.Paso.PRO_MADRE:
-			_contar("", Calallave.PRO_LLEGA, interfaz.ayuda)
-		Mision.Paso.MARINA:
-			_contar("", Calallave.HEROES[partida.heroe]["llega"], func(): pass)
+		_ when cronica.llegada():
+			_contar("", cronica.llegada(), interfaz.ayuda if Mision.sin_esquirla(partida.paso) else func(): pass)
 		_:
 			if mision.en_trabajo():
 				_reunir(Gremios.TRABAJOS[mision.trabajo()])
@@ -201,7 +200,8 @@ func _entrada() -> Vector2:
 
 ## El trabajo que toca de los que se repiten.
 func ronda() -> Dictionary:
-	return Gremios.RONDAS[partida.oficio.rondas % Gremios.RONDAS.size()]
+	var hay := Gremios.RONDAS.filter(func(r): return partida.capitulo >= r.get("desde", 2))
+	return hay[partida.oficio.rondas % hay.size()] if hay else Gremios.RONDAS[0]
 
 func vecino(nombre: String) -> Aldeano:
 	for v in vecinos:
@@ -367,7 +367,7 @@ func _hablar() -> void:
 	if c.is_empty():
 		_contar(_con.nombre, mision.lineas(_con.nombre), _despedida)
 	else:
-		_contar("" if _con is Punto and _con.nombre in ["Aviso", "El arca"] else _con.nombre, c[0], func():
+		_contar("" if _con is Punto and not _con.has_meta("jefe") else _con.nombre, c[0], func():
 			_con.hablando = false
 			if c[1].is_valid():
 				c[1].call())
@@ -396,6 +396,12 @@ func armar(grado: String) -> void:
 	_anotar()
 	jugador.vestir(partida.heroe, grado)
 	interfaz.aviso("Armadura de grado %s: %s" % [grado, jugador.heroe[Heroes.CLAVES[grado]]["nombre"]], 3.6)
+	_celebrar()
+
+func dar_reliquia(cual: String) -> void:
+	if not cual in partida.reliquias:
+		partida.reliquias.append(cual)
+	interfaz.aviso("Reliquia: " + Reliquias.TODAS[cual]["nombre"], 3.6)
 	_celebrar()
 
 func _oficio() -> void:

@@ -103,3 +103,14 @@ def olas(n=24):
     return o + .22 * banda(60, 400)
 guardar('olas', nivel(olas(), .09), 2, 32000)
 
+def cuerno():
+    """Tres toques largos de cuerno, con el eco del valle."""
+    o = np.zeros(int(6.4 * SR)); r = np.random.default_rng(9)
+    for ini, dura, f0 in ((0, 1.15, 146.8), (1.45, 1.15, 146.8), (2.9, 1.9, 196.0)):
+        t = np.arange(int(dura * SR)) / SR; sube = np.minimum(t / .16, 1); e = sube ** 1.5 * np.minimum((dura - t) / .30, 1)
+        f = f0 * (1 - .055 * np.exp(-t / .07)) * (1 + .004 * np.sin(2 * np.pi * 4.6 * t) * sube); fase = 2 * np.pi * np.cumsum(f) / SR
+        s = sum(np.sin(k * fase + k) * k ** -.75 * np.exp(-((k - 3.2) / 4.2) ** 2) * np.minimum(e * 1.6, 1) ** (k * .55) for k in range(1, 15))
+        s += .10 * np.convolve(r.normal(size=len(t)), np.ones(12) / 12, 'same'); i = int(ini * SR); o[i:i + len(t)] += s * e
+    for d, g in ((.21, .34), (.37, .27), (.61, .21), (.94, .13)): n = int(d * SR); o[n:] += g * np.convolve(o[:-n], np.ones(24) / 24, 'same')
+    return o * np.minimum((len(o) - np.arange(len(o))) / SR, 1)
+guardar('cuerno_1', nivel(cuerno(), .16), 3, 32000)

@@ -17,7 +17,7 @@ func _initialize() -> void:
 	await pasos(90)
 	coge()
 	ver("en el cruce, nivel %d" % o.nivel, j.mapa == "cruce" and j.vecinos.size() == 3, j.interfaz._meta.text)
-	ver("sin carta el camino está cerrado", not j.cronica._abierta(), "")
+	ver("sin carta el camino está cerrado", not j.cronica.abierta(j.cronica.puertas[0][0]), "")
 	await habla(j.maestro)
 	ver("la carta abre el capítulo II", j.partida.capitulo == 2 and j.mision.paso == Mision.Paso.VIAJE and j._meta() == j.cronica.puertas[0][1], j.interfaz._meta.text)
 	for n in ["Tabernero", "Herrero"]: await habla(j.vecino(n))
@@ -31,14 +31,14 @@ func _initialize() -> void:
 	await avisos()
 	ver("leídos los tres", j.mision.paso == Mision.Paso.COBRADORAS and j.cuadrilla.size() == 3, j.interfaz._meta.text)
 	await combate(Mision.Paso.ALIADO, "cobradoras")
-	ver("alguien espera", j.cronica.aliado != null and j._meta() == j.cronica.aliado, "")
-	await habla(j.cronica.aliado)
+	ver("alguien espera", j.cronica.quien_espera() != null and j._meta() == j.cronica.quien_espera(), "")
+	await habla(j.cronica.quien_espera())
 	ver("y se une", j.cronica.aliado.unido and j.partida.aliado == ("aelis" if quien == "zuri" else "zuri") and j.mision.paso == Mision.Paso.AHOGADOS, j.cronica.aliado.nombre)
 	p.position = j._suelo(Vector2(14, 12))
 	await pasos(200)
 	ver("sigue al jugador", j.cronica.aliado.global_position.distance_to(p.position) < 5.0, "%.1f m" % j.cronica.aliado.global_position.distance_to(p.position))
 	await combate(Mision.Paso.FIADOR, "ahogados")
-	var varn := j.cronica.varn
+	var varn := j.cronica.jefe
 	p.position = j._suelo(Vector2(varn.position.x + 6, varn.position.z - 6))
 	await pasos(60)
 	ver("Varn espera respuesta", varn.estado == Enemigo.Estado.GUARDIA and j._rivales.is_empty(), "")
@@ -71,6 +71,7 @@ func _initialize() -> void:
 	ver("vuelve al cruce acompañado", j.mapa == "cruce" and j.cronica.aliado != null and j.cronica.aliado.unido and j.partida.grado == "C", "")
 	await habla(j.maestro)
 	ver("capítulo II cerrado", j.mision.paso == Mision.Paso.MAESTRIA, j.interfaz._meta.text)
+	j.partida.capitulo = 3          # con el siguiente ya abierto hay trabajos que se repiten
 	for v in [j.maestro, j.vecino("Tabernero"), j.vecino("Tabernero"), j.vecino("Herrero")]: await habla(v)
 	ver("recados cumplidos", j.partida.recados == {"sal": 3, "bisagra": 3, "lente": 2, "pan": 2}, "")
 	j.partida.oficio.rondas = 3
@@ -82,7 +83,7 @@ func _initialize() -> void:
 	j.partida.escribir()
 	j.partida.guarda = false
 	var q := Partida.leer()
-	ver("se guarda todo", q.mapa == "cruce" and q.capitulo == 2 and q.aliado == j.partida.aliado and q.grado == "C" and q.recados == j.partida.recados and q.paso == j.mision.paso, "")
+	ver("se guarda todo", q.mapa == "cruce" and q.capitulo == 3 and q.conocidos == j.partida.conocidos and q.aliado == j.partida.aliado and q.grado == "C" and q.recados == j.partida.recados and q.paso == j.mision.paso, "")
 	if previa.is_empty(): DirAccess.remove_absolute(Partida.ARCHIVO)
 	else: FileAccess.open(Partida.ARCHIVO, FileAccess.WRITE).store_buffer(previa)
 	await viaja()
@@ -106,7 +107,7 @@ func prologo() -> void:
 	ver("las cobradoras la ven", j.mision.paso == Mision.Paso.PRO_PELEA and j.cuadrilla.size() == 2, j.interfaz._meta.text)
 	await combate(Mision.Paso.PRO_SALIDA, "prólogo")
 	await leer()
-	ver("sale hacia el cruce", j.mision.paso == Mision.Paso.PRO_SALIDA and j.cronica._abierta(), j.interfaz._meta.text)
+	ver("sale hacia el cruce", j.mision.paso == Mision.Paso.PRO_SALIDA and j.cronica.abierta(j.cronica.puertas[0][0]), j.interfaz._meta.text)
 	await viaja()
 	ver("y llega como los demás", j.mapa == "cruce" and j.mision.paso == Mision.Paso.LLEGADA and j.lobos.size() == 2, str(p.position))
 
@@ -148,9 +149,9 @@ func combate(hasta: int, que: String, colocar := true) -> void:
 	if not p.vida.viva(): p.revivir(p.position)
 	await pasos(130)
 
-func viaja() -> void:
+func viaja(puerta := 0) -> void:
 	var antes := j
-	var f: Dictionary = j.cronica.puertas[0][0]
+	var f: Dictionary = j.cronica.puertas[puerta][0]
 	p.position = j._suelo(f["llega"])
 	await pasos(5)
 	var n := 0

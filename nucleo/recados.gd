@@ -2,7 +2,7 @@ class_name Recados
 ## Encargos que empiezan en un pueblo y acaban en otro. Solo datos.
 
 ## `pasos`: con quién se habla, qué dice y, para el que lo lleva, qué toca después. «Gremio» es el maestro del héroe.
-## `desde`: 0 en cuanto se abre el camino del sur; 1 con las prendas devueltas. `premio`: "punto" para una dote, además de la experiencia.
+## `capitulo` (el II si no se dice): cuál lo abre. `desde`: 0 en cuanto se abre su camino; 1 con el pueblo ya arreglado. `premio`: "punto" para una dote, además de la experiencia.
 const TODOS := {
 	"sal": {"nombre": "Sal para la sopa", "desde": 0, "exp": 60, "premio": "punto", "pasos": [
 		["Tabernero", ["¿Bajas a Calallave? Ginés, el pescador, me debe un saco de sal desde el verano.", "Dile que sin sal no hay sopa, y sin sopa no hay taberna."], "Pide la sal a Ginés, en Calallave"],
@@ -20,4 +20,17 @@ const TODOS := {
 		["Rocío", ["He hecho pan riéndome y ha salido el doble de alto. ¡Tienes que llevarle masa al tabernero del cruce!", "Corre, que está viva y crece. ¡Ja! ¡Crece!"], "Lleva la masa madre al tabernero del cruce"],
 		["Tabernero", ["¿Esto se mueve? … Se mueve. Dile a Rocío que le guardo la mejor mesa. Y que la llene de pan."], "Cuéntaselo a Rocío, en Calallave"],
 		["Rocío", ["¿La mejor mesa? ¡Pero si es la única que no cojea! ¡Ja, ja! Iré. Hace un año que no salgo de aquí."], ""]]},
+	# Altaguarda
+	"abolladura": {"nombre": "Un yelmo que no cierra", "capitulo": 3, "desde": 0, "exp": 90, "premio": "", "pasos": [
+		["Sancho", ["Este yelmo era de mi bisabuelo, y no cierra. Sin yelmo no me tomo en serio, y si no me tomo en serio no guardo nada.", "En el cruce hay un herrero. Dile que es para alguien con la cabeza normal."], "Lleva el yelmo de Sancho al herrero del cruce"],
+		["Herrero", ["A ver… Esto no está abollado: está hecho para dormir con él puesto. ¿Quién manda hacer un yelmo para dormir?", "Ya cierra. Y le he puesto forro. Por si se queda dormido otra vez."], "Devuelve el yelmo a Sancho, en Altaguarda"],
+		["Sancho", ["¡Cierra! ¿Y esto? ¿Forro? … Dile al herrero que es un artista. No, díselo mejor con otras palabras. Que no se lo crea."], ""]]},
+	"hermano": {"nombre": "Doce años sin escribir", "capitulo": 3, "desde": 0, "exp": 110, "premio": "punto", "pasos": [
+		["Tabernero", ["¿Altaguarda? Yo nací allí. Me fui la noche en que se llevaron a mi hermano, y no he vuelto a escribir.", "Dale esto a Justa, la panadera. Es mi cuñada. Si no lo lee, no pasa nada. Bueno. Sí pasa."], "Da la carta del tabernero a Justa, en Altaguarda"],
+		["Justa", ["Reconozco la letra. Escribe igual que cocina: con demasiada sal.", "Dile que su silla sigue puesta. Y que la próxima vez venga la carta con él dentro."], "Cuéntale al tabernero lo que ha dicho Justa"],
+		["Tabernero", ["¿La silla? ¿La de la pata corta? … Perdona. Es el humo de la cocina.", "En cuanto encuentre quien cuide la sopa, subo."], ""]]},
+	"horno": {"nombre": "Dos hornos y un camino", "capitulo": 3, "desde": 1, "exp": 140, "premio": "punto", "pasos": [
+		["Justa", ["Me han dicho que en la costa hay una panadera que se ríe. Quiero saber qué le pone a la masa.", "Llévale un pan de relevo. Aguanta el viaje, y dos inviernos si hace falta."], "Lleva el pan de relevo a Rocío, en Calallave"],
+		["Rocío", ["¡Pero si esto es una piedra! ¡Ja! Una piedra riquísima. Toma: sal de mar y un puñado de anís.", "Que lo amase cantando. Y si no sabe cantar, mejor. ¡Sube más!"], "Lleva la sal y el anís a Justa, en Altaguarda"],
+		["Justa", ["¿Cantando? En este pueblo no se canta desde… Bueno. Cierra la puerta, que me da vergüenza.", "Mira cómo sube. Mira cómo sube, por favor."], ""]]},
 }

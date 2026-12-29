@@ -36,6 +36,8 @@ var heroe: Dictionary          ## su ficha en Heroes
 var arma: Dictionary
 var oficio := Oficio.new()     ## su profesión: mejora vida, daño y habilidades
 var habilidades: Array = []    ## vacía hasta que la esquirla despierta la primera
+var reliquias: Array = []      ## las que lleva; ver Reliquias
+var _calla := 0.0              ## segundos hasta que el cuerno pueda volver a sonar
 var recargas := [0.0, 0.0, 0.0]        ## segundos que faltan para repetir cada una
 
 var _t := 0.0
@@ -111,6 +113,7 @@ func _physics_process(d: float) -> void:
 	_quiere_habilidad -= d
 	for i in 3:
 		recargas[i] = maxf(recargas[i] - d, 0.0)
+	_calla -= d
 	_paz += d
 	if _paz > 7.0 and vida.viva() and vida.actual < vida.tope:
 		vida.curar(6.0 * d)
@@ -374,6 +377,7 @@ func recibir(dano: float, desde: Vector3) -> void:
 	var e := global_position - desde
 	e.y = 0
 	velocity = e.normalized() * 3.5
+	_cuerno()
 	if vida.viva():
 		_pasar(Estado.HERIDO)
 		animador.accion("Hit", 0.0, 1.2, 0.05)
@@ -381,6 +385,17 @@ func recibir(dano: float, desde: Vector3) -> void:
 		_pasar(Estado.MUERTO)
 		animador.accion("Death", 0.0, 1.0, 0.1)
 		caido.emit()
+
+func _cuerno() -> void:
+	var r: Dictionary = Reliquias.TODAS["cuerno"]
+	if not "cuerno" in reliquias or _calla > 0.0 or not vida.viva() or vida.actual > vida.tope * r["umbral"]:
+		return
+	_calla = r["recarga"]
+	vida.curar(vida.tope * r["cura"])
+	for e: Enemigo in get_tree().get_nodes_in_group("enemigos"):
+		if e.global_position.distance_to(global_position) < r["alcance"]:
+			e.helar(r["hiela"])
+	hace.emit("cuerno")
 
 func revivir(donde: Vector3) -> void:
 	position = donde

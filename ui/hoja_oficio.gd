@@ -139,4 +139,13 @@ func _habilidades(o: Oficio, ancho: float) -> Control:
 		l.custom_minimum_size.x = ancho
 		v.add_child(l)
 		n.modulate.a = 1.0 if sabe else 0.55
+	for r in _jugador.reliquias:
+		var n := _letra("Reliquia: " + Reliquias.TODAS[r]["nombre"], 23)
+		n.add_theme_color_override("font_color", Tema.ORO)
+		v.add_child(n)
+		var l := _letra(Reliquias.TODAS[r]["dice"], 18)
+		l.modulate.a = 0.75
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = ancho
+		v.add_child(l)
 	return v

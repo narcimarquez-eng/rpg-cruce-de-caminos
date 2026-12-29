@@ -230,6 +230,10 @@ func recibir(dano: float, desde: Vector3) -> void:
 	if not vivo():
 		return
 	_enfado = 6.0
+	var para: bool = "escudo" in f and estado in [Estado.GUARDIA, Estado.PERSIGUE, Estado.VUELVE] and not de_espaldas(desde)
+	if para:
+		dano *= f["escudo"]
+		hace.emit("para")
 	vida.quitar(dano)
 	Destello.en(modelo)
 	if not vida.viva():
@@ -237,7 +241,7 @@ func recibir(dano: float, desde: Vector3) -> void:
 		return
 	if estado in [Estado.GUARDIA, Estado.VUELVE]:
 		_alzarse()
-	if _entereza <= 0.0:
+	if _entereza <= 0.0 and not para:
 		_entereza = f["entereza"]
 		var e := global_position - desde
 		e.y = 0

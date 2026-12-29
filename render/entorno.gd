@@ -7,12 +7,17 @@ const HDRI := "res://assets/hdri/kloppenheim_06_puresky.hdr"
 @export var sol_elevacion := 24.0     ## algo más alto que en la foto: sombras largas pero legibles
 
 @export var giro := 0.0                ## grados que se gira el cielo entero, sol incluido
+@export var cielo := 0.72              ## brillo del cielo
+@export var sol_energia := 1.75
+@export var sol_color := Color(1.0, 0.80, 0.58)
+@export var niebla := Color(0.60, 0.63, 0.70)
+@export var niebla_densidad := 0.0046
 @export var sombra := 1.0              ## cuánta luz del cielo llega a lo que está en sombra
 
 func _ready() -> void:
 	var p := PanoramaSkyMaterial.new()
 	p.panorama = load(HDRI)
-	p.energy_multiplier = 0.72
+	p.energy_multiplier = cielo
 	var e := Environment.new()
 	e.sky = Sky.new()
 	e.sky.sky_material = p
@@ -33,8 +38,8 @@ func _ready() -> void:
 	e.tonemap_white = 6.0
 	e.fog_enabled = true
 	e.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-	e.fog_density = 0.0046
-	e.fog_light_color = Color(0.60, 0.63, 0.70)
+	e.fog_density = niebla_densidad
+	e.fog_light_color = niebla
 	e.fog_sun_scatter = 0.12
 	e.fog_aerial_perspective = 0.35
 	e.fog_sky_affect = 0.15
@@ -48,8 +53,8 @@ func _ready() -> void:
 	var sol := DirectionalLight3D.new()
 	add_child(sol)
 	sol.look_at_from_position(hacia_sol, Vector3.ZERO)
-	sol.light_color = Color(1.0, 0.80, 0.58)
-	sol.light_energy = 1.75
+	sol.light_color = sol_color
+	sol.light_energy = sol_energia
 	sol.shadow_enabled = true
 	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sol.directional_shadow_max_distance = 60

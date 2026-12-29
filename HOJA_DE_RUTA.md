@@ -9,7 +9,9 @@ La idea: un cruce tiene cuatro caminos y la historia, cuatro héroes. Cada uno l
 | 7 | Cuatro héroes con su arma, llegada, lobos, esquirla con la primera habilidad, armadura de grado D y partida guardada | Hecho |
 | 8 | El oficio: gremio, experiencia, niveles, dotes, cuatro ascensos y las tres habilidades de cada héroe. Saqueadores, chamán y Aldric | Hecho |
 | 9 | Calallave, la costa: viaje entre mapas, prólogo de Zuri, capítulo II para los cuatro con Varn el Fiador, un aliado que pelea contigo, armaduras de grado C y recados entre los dos pueblos | Hecho |
-| 10 | Altaguarda, Cantalba y Claraluz, con el prólogo de su héroe, su jefe y un capítulo para los cuatro | Pendiente |
+| 10a | Altaguarda, la montaña: prólogo de Darian, capítulo III para los cuatro con Malrec, guardias con escudo, tercer héroe y cambio de compañía, primera reliquia y recados entre tres pueblos | Hecho |
+| 10b | Cantalba: prólogo de Aelis, su jefe y el capítulo IV | Pendiente |
+| 10c | Claraluz: prólogo de Lyra, su jefe y el capítulo V | Pendiente |
 | 11 | Los tres Sellos y sus jefes. En cada uno se une otro héroe. Armaduras de grado B | Pendiente |
 | 12 | Mazmorra, grado A y los cuatro juntos | Pendiente |
 | 13 | Quinto ascenso, a Guardián; grado SR y el Guardián Colosal | Pendiente |
@@ -24,13 +26,15 @@ Los Doce Guardianes empezaron de aprendices en los gremios, y el héroe sigue su
 - Cada pueblo es el origen de un héroe y un capítulo para los otros tres: el mismo mapa, contado desde fuera o desde dentro.
 - Varn guarda una prenda de cada héroe. Al recuperarla se abre la pista del pueblo siguiente.
 - Los recados empiezan en un pueblo y acaban en otro; los trabajos del gremio también llevan a los dos.
-- Quien se une a ti te acompaña en todos los mapas.
+- Quien se une a ti te acompaña en todos los mapas. Los demás que ya conoces esperan en el cruce, y hablando con ellos se cambia.
+- La trama de cada pueblo es propia: parte de *Crónicas del Umbral Roto*, pero no la copia.
 
 ## Dónde se toca cada cosa
 - Mapas, puertas y vecinos: `nucleo/mapas.gd`. Qué casas y piezas lleva cada uno: `mundo/plano_*.gd`.
-- Capítulo II y prólogo de Zuri: textos y peleas en `nucleo/calallave.gd`; lo que pasa, en `nucleo/cronica.gd`. Recados: `nucleo/recados.gd`.
+- Capítulos y prólogos: textos y peleas en `nucleo/calallave.gd` y `nucleo/altaguarda.gd`; lo que pasa, en `nucleo/capitulos/`. Un pueblo nuevo es otro archivo de cada, y se suma a `caps` en `nucleo/cronica.gd`.
+- Lo que enlaza los mapas (puertas, compañía, recados): `nucleo/cronica.gd`, `nucleo/recados.gd`. Reliquias: `nucleo/reliquias.gd`.
 - Los pasos de `Mision.Paso` se guardan por su número: los nuevos van siempre al final.
-- Terreno de la costa: `herramientas/generar_calallave.py`.
+- Terreno de la costa: `herramientas/generar_calallave.py`; el de la montaña: `herramientas/generar_altaguarda.py`.
 - Héroes, armas, habilidades, textos de llegada y armaduras: `nucleo/heroes.gd`.
 - Niveles, dotes, rangos y sus topes: `nucleo/oficio.gd`. Maestros y trabajos: `nucleo/gremios.gd`.
 - Enemigos: `entidades/bestiario.gd`.

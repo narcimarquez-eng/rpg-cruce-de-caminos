@@ -56,4 +56,6 @@ const RONDAS := [
 	# Los de Calallave salen cuando el pueblo ya es amigo (capítulo II hecho)
 	{"mapa": "calallave", "meta": "Hay ratas en la playa de Calallave", "donde": Vector2(20, 19.5), "exp": 90, "quien": [["rata", 0.0, 0.0], ["rata", 2.8, 0.6], ["rata", -2.8, 0.4], ["cobradora", 0.0, -3.0]]},
 	{"mapa": "calallave", "meta": "Los ahogados han vuelto a la cala de Calallave", "donde": Vector2(-44, 20), "exp": 110, "quien": [["ahogado", 0.0, 0.0], ["ahogado", 3.2, 0.4], ["ahogado", -3.2, 0.6]]},
+	{"mapa": "altaguarda", "desde": 3, "meta": "Han vuelto las gárgolas a la plaza de Altaguarda", "donde": Vector2(0, 40), "exp": 140, "quien": [["gargola", 0.0, 0.0], ["gargola", 4.0, 1.0]]},
+	{"mapa": "altaguarda", "desde": 3, "meta": "Unos rezagados siguen de guardia en el patio de Altaguarda", "donde": Vector2(0, -20), "exp": 160, "quien": [["guardia", 0.0, 0.0], ["can", 3.6, 1.0], ["can", -3.6, 1.0]]},
 ]
