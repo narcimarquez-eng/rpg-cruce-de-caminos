@@ -20,10 +20,10 @@ func _initialize() -> void:
 	ver("avanza hacia donde mira la cámara", (p.position - a).normalized().dot(-j.camara.basis.z) > 0.9, "")
 	j.mandos.tactil = Vector2(0, -0.35)
 	await pasos(60)
-	ver("camina", _anim() == "walk", "%.1f m/s" % p.velocity.length())
+	ver("camina", _anim() == "Walk", "%.1f m/s" % p.velocity.length())
 	j.mandos.tactil = Vector2.ZERO
 	await pasos(40)
-	ver("se detiene", p.velocity.length() < 0.4 and _anim() == "idle", _anim())
+	ver("se detiene", p.velocity.length() < 0.4 and _anim() == "Idle", _anim())
 	var y := p.position.y
 	var alto := 0.0
 	var aire := 0
@@ -73,7 +73,7 @@ func _initialize() -> void:
 		ver("camino libre hasta %s" % tramo[1], falta < 1.0, "falta %.1f m" % falta)
 	quit(1 if mal else 0)
 
-## Un punto al azar donde Aren cabe de pie: ni dentro de una casa ni de un tronco.
+## Un punto al azar donde el héroe cabe de pie: ni dentro de una casa ni de un tronco.
 func libre() -> Vector3:
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = CapsuleShape3D.new()

@@ -1,7 +1,9 @@
 # Créditos y licencias
 | Recurso | Origen | Licencia |
 |---|---|---|
-| Aren y armadura Centinela de Ceniza | Estudio propio `Armaduras-glb` | Repositorio propio, sin licencia declarada |
+| Darian, Aelis, Zuri, Lyra y sus armaduras de grado D | *Crónicas del Umbral Roto* (`Mundos-2.0`), hechos en el estudio propio `Armaduras-glb` | Repositorio propio, sin licencia declarada |
+| Historia, nombres y habilidades | *Crónicas del Umbral Roto*, del autor del proyecto | Del autor |
+| Lobo del Umbral | Salón 3D propio, de *Crónicas del Umbral Roto* | Del autor |
 | Orco de guerra (`drogath`) | Kit propio `Enemigos-juveniles-` (`kit-web`) | Repositorio propio, sin licencia declarada |
 | Herrero y tabernero | Generador de aldeanos de `Armaduras-glb`, con `herramientas/extraer_personaje.mjs` | Repositorio propio, sin licencia declarada |
 | Música de calma y de combate: «Medieval: Exploration» y «Medieval: Battle» | RandomMind, OpenGameArt | CC0 1.0 |
@@ -10,9 +12,9 @@
 | Impactos, choques de espada y gruñidos | StarNinjas, OpenGameArt | CC0 1.0 |
 | Silbido del arma («Swishes Sound Pack») | artisticdude, OpenGameArt | CC0 1.0 |
 | Quejidos del orco («OSARE Minotaur») | Brandon Morris / HaelDB, OpenGameArt | CC0 1.0 |
-| Quejidos de Aren | thebardofblasphemy, OpenGameArt | CC0 1.0 |
+| Quejidos de los héroes | thebardofblasphemy, OpenGameArt | CC0 1.0 |
 | Ambiente: pájaros y viento | isaiah658 y Thimras, OpenGameArt | CC0 1.0 |
-| Avisos de la interfaz | Sintetizados por `herramientas/preparar_sonidos.py` | Del proyecto |
+| Arco, magia, esquirla y avisos de la interfaz | Sintetizados por `herramientas/preparar_sonidos.py` | Del proyecto |
 | Letras Cinzel y Alegreya Sans | The Cinzel / Alegreya Sans Project Authors (Fontsource) | SIL OFL 1.1 |
 | Cabeza, piel y manos | MakeHuman | CC0 1.0 |
 | Animaciones base | Universal Animation Library, Quaternius | CC0 1.0 |

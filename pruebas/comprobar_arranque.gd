@@ -1,6 +1,7 @@
 extends SceneTree
 ## godot --rendering-driver opengl3 -s pruebas/comprobar_arranque.gd : la luz no debe cambiar una vez que se ve el juego.
 func _initialize() -> void:
+	Juego.directo = true
 	var j: Node = load("res://nucleo/juego.tscn").instantiate()
 	root.add_child(j)
 	var base := -1.0

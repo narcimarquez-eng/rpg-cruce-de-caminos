@@ -1,7 +1,7 @@
 extends Node3D
 ## Prueba de personaje: arrastra para girar, toca los botones para cambiar de animación.
 
-const MODELO := "res://assets/modelos/jugador/aren_centinela.glb"
+const MODELO := "res://assets/modelos/heroes/centinela.glb"
 const CLIPS := {
 	"idle": "Quieto", "walk": "Andar", "run": "Correr", "normal_slash": "Tajo",
 	"normal_combo": "Combo", "normal_heavy": "Golpe fuerte", "dodge": "Esquivar",

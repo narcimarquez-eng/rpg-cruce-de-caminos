@@ -28,7 +28,7 @@ func _ready() -> void:
 	cam.far = 420
 	cam.near = 0.1
 	add_child(cam)
-	var aren: Node3D = load("res://assets/modelos/jugador/aren_centinela.glb").instantiate()
+	var aren: Node3D = load("res://assets/modelos/heroes/centinela.glb").instantiate()
 	add_child(aren)
 	aren.position = Vector3(1.2, terreno.altura(1.2, 1.4), 1.4)
 	aren.rotation.y = 0.5

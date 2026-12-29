@@ -3,7 +3,7 @@ extends Control
 ## Palanca a la izquierda, botones de acción a la derecha y el resto de la pantalla para mirar. Pellizco: zoom.
 
 const RADIO := 95.0
-const BOTON := {"atacar": 74.0, "saltar": 54.0, "esquivar": 54.0, "hablar": 58.0}
+const BOTON := {"atacar": 74.0, "saltar": 54.0, "esquivar": 54.0, "hablar": 58.0, "habilidad": 56.0}
 const TINTA := Color(0.97, 0.92, 0.82)
 const FONDO := Color(0.10, 0.08, 0.07)
 
@@ -13,6 +13,7 @@ var hay_quien := false:             ## hay alguien con quien hablar
 		if v != hay_quien:
 			hay_quien = v
 			queue_redraw()
+var jugador: Jugador                ## para enseñar su habilidad y lo que le falta
 var _palanca := -1                  ## índice del dedo
 var _origen := Vector2.ZERO
 var _punto := Vector2.ZERO
@@ -29,9 +30,15 @@ func _ready() -> void:
 
 func _botones() -> Dictionary:
 	var b := {"atacar": size - Vector2(120, 130), "saltar": size - Vector2(95, 290), "esquivar": size - Vector2(270, 95)}
+	if jugador and not jugador.habilidad.is_empty():
+		b["habilidad"] = size - Vector2(255, 235)
 	if hay_quien:
-		b["hablar"] = size - Vector2(265, 235)
+		b["hablar"] = size - Vector2(230, 365)
 	return b
+
+func _process(_d: float) -> void:
+	if visible and jugador and jugador.recarga > 0.0:
+		queue_redraw()
 
 func _reposo() -> Vector2:
 	return Vector2(165, size.y - 165)
@@ -124,5 +131,9 @@ func _draw() -> void:
 		draw_circle(b[n], BOTON[n], Color(TINTA, 0.8) if on else Color(FONDO, 0.42))
 		draw_arc(b[n], BOTON[n], 0, TAU, 48, Color(TINTA, 0.65), 2.5, true)
 		var s: String = n.capitalize()
+		if n == "habilidad":
+			s = jugador.habilidad["breve"]
+			var falta: float = jugador.recarga / jugador.habilidad["recarga"]
+			draw_arc(b[n], BOTON[n] - 5.0, -PI / 2, -PI / 2 + TAU * (1.0 - falta), 48, Color(jugador.heroe["color"], 0.95 if falta <= 0.0 else 0.55), 6.0, true)
 		var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
 		draw_string(f, b[n] + Vector2(-w / 2, 7), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, FONDO if on else TINTA)

@@ -76,3 +76,20 @@ guardar('musica_lucha', nivel(bucle(leer('battle_8.mp3'), 40, 70, 1), .13), 3, 3
 v = leer('wind.wav')[:48 * SR]; b = leer('birds.ogg'); print('  pájaros', len(b) / SR)
 b = np.resize(b, 44 * SR); k = 2 * SR; am = nivel(v[:len(b)] - v[:len(b)].mean(), .03) + nivel(b, .035)[:len(b)]
 t = np.linspace(0, np.pi / 2, k); o = am[:-k].copy(); o[:k] = am[:k] * np.sin(t) + am[-k:] * np.cos(t); guardar('ambiente', o, 2, 32000)
+
+# Arco y magia, sintetizados aquí
+def tono(f0, f1, dura, caida, arm=((1, 1), (2, .4), (3, .15))):
+    t = np.arange(int(dura * SR)) / SR; f = f0 * (f1 / f0) ** (t / dura); fase = 2 * np.pi * np.cumsum(f) / SR
+    return sum(g * np.sin(k * fase) for k, g in arm) * np.exp(-t * caida)
+def soplo(dura, lo, hi, caida, semilla):
+    n = int(dura * SR); r = np.random.default_rng(semilla).normal(size=n); X = np.fft.rfft(r); q = np.fft.rfftfreq(n, 1 / SR)
+    X[(q < lo) | (q > hi)] = 0; r = np.fft.irfft(X, n); t = np.arange(n) / SR; return r / np.abs(r).max() * np.exp(-t * caida)
+def suma(*v):
+    a = np.zeros(max(len(x) for x in v)); 
+    for x in v: a[:len(x)] += x
+    return a
+for i, k in enumerate((1, 1.08, .93), 1):
+    efecto(f'arco_{i}', suma(tono(190 * k, 120 * k, .22, 22), .7 * soplo(.3, 900, 5200, 13, i)), .7)
+    efecto(f'magia_{i}', suma(.6 * tono(520 * k, 1240 * k, .42, 8, ((1, 1), (1.5, .5), (2.01, .3))), .35 * soplo(.45, 2500, 9000, 9, 9 + i)), .6)
+efecto('poder_1', suma(tono(110, 330, .8, 4, ((1, 1), (2, .5), (3.01, .4), (4.5, .2))), .5 * soplo(.9, 300, 6000, 5, 21)), .75)
+efecto('esquirla_1', suma(*[np.concatenate([np.zeros(int(j * .11 * SR)), tono(f, f, 1.6, 3.2, ((1, 1), (2.76, .3), (5.4, .1)))]) for j, f in enumerate((659, 831, 988, 1319))]), .6, .3)

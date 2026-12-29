@@ -5,6 +5,7 @@ extends Node
 signal saltar
 signal esquivar
 signal atacar
+signal habilidad
 signal hablar
 signal pausar
 signal mirar(delta: Vector2)      ## radianes
@@ -14,13 +15,13 @@ const TECLAS := {
 	"mover_izq": [KEY_A, KEY_LEFT], "mover_der": [KEY_D, KEY_RIGHT],
 	"mover_adelante": [KEY_W, KEY_UP], "mover_atras": [KEY_S, KEY_DOWN],
 	"caminar": [KEY_SHIFT], "saltar": [KEY_SPACE], "esquivar": [KEY_C, KEY_CTRL],
-	"atacar": [KEY_J, KEY_F], "hablar": [KEY_E, KEY_ENTER], "pausar": [KEY_ESCAPE, KEY_P],
+	"atacar": [KEY_J, KEY_F], "habilidad": [KEY_Q, KEY_1], "hablar": [KEY_E, KEY_ENTER], "pausar": [KEY_ESCAPE, KEY_P],
 }
 const EJES := {
 	"mover_izq": [JOY_AXIS_LEFT_X, -1.0], "mover_der": [JOY_AXIS_LEFT_X, 1.0],
 	"mover_adelante": [JOY_AXIS_LEFT_Y, -1.0], "mover_atras": [JOY_AXIS_LEFT_Y, 1.0],
 }
-const BOTONES := {"saltar": JOY_BUTTON_A, "esquivar": JOY_BUTTON_B, "atacar": JOY_BUTTON_X, "hablar": JOY_BUTTON_Y, "pausar": JOY_BUTTON_START}
+const BOTONES := {"saltar": JOY_BUTTON_A, "esquivar": JOY_BUTTON_B, "atacar": JOY_BUTTON_X, "hablar": JOY_BUTTON_Y, "habilidad": JOY_BUTTON_RIGHT_SHOULDER, "pausar": JOY_BUTTON_START}
 const RATON := 0.005
 
 var tactil := Vector2.ZERO        ## palanca en pantalla; y negativa = adelante
@@ -69,6 +70,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	if e.is_action_pressed("atacar"):
 		atacar.emit()
+	elif e.is_action_pressed("habilidad"):
+		habilidad.emit()
 	elif e.is_action_pressed("hablar"):
 		hablar.emit()
 	elif e.is_action_pressed("saltar"):

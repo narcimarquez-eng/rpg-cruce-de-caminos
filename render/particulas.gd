@@ -70,9 +70,46 @@ func chispas(donde: Vector3, hacia: Vector3, fuerte: bool) -> void:
 	_turno += 1
 	p.position = donde
 	p.direction = (hacia + Vector3.UP * 0.5).normalized()
+	p.color = Color(1.0, 0.72, 0.35)
 	p.scale_amount_min = 1.2 if fuerte else 0.7
 	p.scale_amount_max = 2.0 if fuerte else 1.3
 	p.restart()
+
+## Estallido de luz de color, donde acaba una magia.
+func fulgor(donde: Vector3, color: Color, fuerte: bool) -> void:
+	chispas(donde, Vector3.UP, fuerte)
+	_chispas[(_turno - 1) % _chispas.size()].color = color
+
+## Estela que deja un proyectil.
+static func estela(lado: float, color: Color) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.amount = 26
+	p.lifetime = 0.32
+	p.local_coords = false
+	p.direction = Vector3.ZERO
+	p.gravity = Vector3.ZERO
+	p.initial_velocity_max = 0.0
+	p.color = color
+	var g := Gradient.new()
+	g.colors = [Color.WHITE, Color(1, 1, 1, 0)]
+	p.color_ramp = g
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.mesh = QuadMesh.new()
+	p.mesh.size = Vector2.ONE * lado
+	p.mesh.material = _material_luz()
+	return p
+
+static var _luz: StandardMaterial3D
+static func _material_luz() -> StandardMaterial3D:
+	if _luz == null:
+		_luz = StandardMaterial3D.new()
+		_luz.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_luz.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_luz.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		_luz.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		_luz.vertex_color_use_as_albedo = true
+		_luz.albedo_texture = _textura([Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
+	return _luz
 
 ## Las hojas acompañan al jugador y solo caen bajo los árboles.
 func hojas(centro: Vector3, bosque: float) -> void:
@@ -120,7 +157,7 @@ func _humo(donde: Vector3, t: Texture2D) -> void:
 	p.visibility_range_end = 90.0
 	p.emitting = true
 
-func _textura(c: Array) -> GradientTexture2D:
+static func _textura(c: Array) -> GradientTexture2D:
 	var t := GradientTexture2D.new()
 	t.gradient = Gradient.new()
 	t.gradient.colors = c

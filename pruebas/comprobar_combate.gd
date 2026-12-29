@@ -46,20 +46,20 @@ func _initialize() -> void:
 	ver("cerrar el diálogo no lanza un ataque", p.estado == Jugador.Estado.SUELO and not j.mandos.bloqueado, str(p.estado))
 	# El orco persigue y golpea
 	var o := j.orco
-	ver("en guardia", o.estado == Orco.Estado.GUARDIA and o.is_on_floor(), str(o.estado))
+	ver("en guardia", o.estado == Enemigo.Estado.GUARDIA and o.is_on_floor(), str(o.estado))
 	junto(o, 8.0)
 	await pasos(20)
-	ver("descubre al jugador", o.estado == Orco.Estado.PERSIGUE and j.interfaz.enemigo.visible, "")
+	ver("descubre al jugador", o.estado == Enemigo.Estado.PERSIGUE and j.interfaz.enemigo.visible, "")
 	var n := 0
-	while p.vida.actual >= 100.0 and n < 900:
+	while p.vida.actual >= 110.0 and n < 900:
 		await physics_frame
 		n += 1
-	ver("alcanza y golpea", p.vida.actual == 100.0 - Orco.DANO, "a los %.1f s, vida %d" % [n / 60.0, p.vida.actual])
+	ver("alcanza y golpea", is_equal_approx(p.vida.actual, 110.0 - o.f["dano"]), "a los %.1f s, vida %d" % [n / 60.0, p.vida.actual])
 	# Esquivar a tiempo
 	var libro := 0
 	for i in 4:
 		n = 0
-		while (o.estado != Orco.Estado.ATACA or o._t < Orco.IMPACTO - 0.2) and n < 900:
+		while (o.estado != Enemigo.Estado.ATACA or o._t < float(o.f["impacto"]) - 0.2) and n < 900:
 			await physics_frame
 			n += 1
 		var v := p.vida.actual
@@ -68,7 +68,7 @@ func _initialize() -> void:
 		libro += int(p.vida.actual >= v)
 	ver("la esquiva a tiempo libra del golpe", libro == 4, "%d de 4" % libro)
 	# Atacar
-	p.vida.curar(100)
+	p.vida.curar(200)
 	junto(o, 2.0)
 	await pasos(5)
 	var antes := o.vida.actual
@@ -93,7 +93,7 @@ func _initialize() -> void:
 	junto(j.herrero, 1.8)
 	await pasos(10)
 	await charla()
-	ver("recompensa", j.mision.paso == Mision.Paso.HECHA and p.filo > 1.0, j.interfaz._meta.text)
+	ver("recompensa", j.mision.paso == Mision.Paso.HECHA and p.filo > 1.0 and j.partida.grado == "D", j.interfaz._meta.text)
 	# Muerte y vuelta
 	await pasos(60)
 	p.recibir(500, p.position + Vector3.FORWARD)
@@ -104,7 +104,7 @@ func _initialize() -> void:
 	ver("caído no se mueve", Vector2(p.velocity.x, p.velocity.z).length() < 0.1, "")
 	j.mandos.tactil = Vector2.ZERO
 	await pasos(110)
-	ver("reaparece en el cruce con vida", p.estado == Jugador.Estado.SUELO and p.vida.actual == 100.0 and Vector2(p.position.x, p.position.z).distance_to(Juego.SALIDA) < 1.0, str(p.position))
+	ver("reaparece en el cruce con vida", p.estado == Jugador.Estado.SUELO and p.vida.actual == p.vida.tope and Vector2(p.position.x, p.position.z).distance_to(Juego.SALIDA) < 1.0, str(p.position))
 	print("TODO BIEN" if mal == 0 else "%d FALLOS" % mal)
 	quit(mal)
 

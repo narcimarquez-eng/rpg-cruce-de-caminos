@@ -7,6 +7,7 @@ const RUTA := "res://assets/sonido/%s.ogg"
 const BANCO := {
 	"paso_hierba": 6, "paso_piedra": 6, "armadura": 4, "aire": 4, "golpe": 3, "choque": 3,
 	"orco": 3, "orco_ve": 1, "orco_duele": 2, "orco_muere": 1, "aren_duele": 3, "aren_muere": 1,
+	"arco": 3, "magia": 3, "poder": 1, "esquirla": 1,
 	"toque": 1, "hablar": 1, "logro": 1, "caida": 1,
 }
 const VOCES := 12

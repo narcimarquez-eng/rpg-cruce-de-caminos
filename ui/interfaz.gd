@@ -11,7 +11,7 @@ const SOMBRA := Color(0.10, 0.08, 0.07)
 
 var vida := Barra.new()
 var enemigo := Barra.new()
-var _nombre := rotulo("Drogath, orco de guerra", 21)
+var _nombre := rotulo("", 21)
 var _meta := rotulo("", 21)
 var _aviso := Tema.titular("", 46)
 var fps := rotulo("", 17)
@@ -93,6 +93,13 @@ func _process(d: float) -> void:
 		_t += d
 		_texto.visible_characters = int(_t * 55.0)
 
+## Enseña la vida del enemigo que esté peleando, o la quita con null.
+func rival(e: Enemigo) -> void:
+	enemigo.visible = e != null
+	if e:
+		_nombre.text = e.f["nombre"]
+		enemigo.poner(e.vida.actual, e.vida.tope)
+
 func objetivo(t: String) -> void:
 	_meta.text = t
 	_meta.modulate = Color(1.6, 1.4, 0.9)
@@ -107,6 +114,7 @@ func aviso(t: String, dura := 2.0) -> void:
 
 func hablar(quien: String, lineas: Array) -> void:
 	_quien.text = quien
+	_quien.visible = quien != ""
 	_lineas = lineas.duplicate()
 	_caja.visible = true
 	_siguiente()
@@ -156,7 +164,7 @@ func _boton_pausa() -> void:
 func ayuda() -> void:
 	var l := rotulo("Pulgar izquierdo: moverte   ·   Arrastra a la derecha: mirar   ·   Dos dedos: acercar" \
 			if DisplayServer.is_touchscreen_available() else \
-			"WASD: moverte   ·   Clic o J: atacar   ·   C: esquivar   ·   Espacio: saltar   ·   E: hablar   ·   Arrastra: mirar", 21)
+			"WASD: moverte   ·   Clic o J: atacar   ·   Q: habilidad   ·   C: esquivar   ·   Espacio: saltar   ·   E: hablar   ·   Arrastra: mirar", 21)
 	l.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	l.offset_top = 92
 	l.offset_left = 24

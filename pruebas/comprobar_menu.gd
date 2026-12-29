@@ -12,7 +12,7 @@ func _initialize() -> void:
 	var a := j.jugador.position
 	j.mandos.tactil = Vector2(0, -1)
 	await pasos(40)
-	ver("en la portada Aren no se mueve", a.distance_to(j.jugador.position) < 0.1, "")
+	ver("en la portada nadie se mueve", a.distance_to(j.jugador.position) < 0.1, "")
 	j.mandos.tactil = Vector2.ZERO
 	var antes: Dictionary = j.ajustes._v.duplicate()
 	pulsa("Ajustes")
@@ -36,8 +36,20 @@ func _initialize() -> void:
 	await pasos(3)
 	pulsa("Volver")
 	await pasos(3)
-	pulsa("Jugar")
-	await pasos(90)
+	pulsa("Jugar" if j.menu.guardada == null else "Nueva partida")
+	await pasos(60)
+	ver("se abre la elección de héroe", j.eleccion.visible and root.get_camera_3d() == j.eleccion._camara and j.jugador.visible, "")
+	for h in Heroes.ORDEN:
+		j.eleccion._fichas[h].pressed.emit()
+		await pasos(3)
+		ver("posa " + h, j.jugador.heroe == Heroes.DATOS[h] and Heroes.DATOS[h]["nombre"] == j.eleccion._nombre.text, "")
+	j.eleccion.elegido.emit("darian")
+	j.partida.guarda = false
+	await pasos(60)
+	while j.interfaz.hablando():
+		j.interfaz._siguiente()
+	await pasos(20)
+	for l in j.lobos: l.queue_free()
 	ver("Jugar arranca la partida", j.jugando and j.interfaz.visible and not j.menu.visible and root.get_camera_3d() == j.camara, "")
 	var cuenta := {}
 	j.jugador.hace.connect(func(q): cuenta[q] = cuenta.get(q, 0) + 1)
@@ -68,7 +80,7 @@ func _initialize() -> void:
 	pulsa("Volver a empezar")
 	await pasos(160)
 	var n: Juego = current_scene
-	ver("Volver a empezar entra directo", n != j and n.jugando and not paused and n.mision.paso == Mision.Paso.INICIO, "")
+	ver("Volver a empezar entra directo", n != j and n.jugando and not paused and n.mision.paso == Mision.Paso.LLEGADA, "")
 	print("TODO BIEN" if mal == 0 else "%d FALLOS" % mal)
 	quit(mal)
 

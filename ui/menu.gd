@@ -3,12 +3,14 @@ extends CanvasLayer
 ## Portada, pausa, ajustes y créditos.
 
 signal jugar
+signal seguir                  ## retomar la partida guardada
+signal salir
 signal continuar
 signal reiniciar
 signal toque
 
-const CREDITOS := """[b]Personajes, armadura, casas y castillo[/b]
-Creados por el autor del juego en sus estudios Armaduras-glb, Enemigos-juveniles y Mundos-2.0
+const CREDITOS := """[b]Historia, héroes, armaduras, casas y castillo[/b]
+De Crónicas del Umbral Roto. Creados por el autor del juego en sus estudios Armaduras-glb, Enemigos-juveniles y Mundos-2.0
 
 [b]Cabezas y piel[/b]  MakeHuman (CC0)
 [b]Animaciones base[/b]  Quaternius, Universal Animation Library (CC0)
@@ -21,6 +23,7 @@ const CALIDADES := ["Automática", "Alta", "Media", "Baja"]
 
 var ajustes: Ajustes
 var en_partida := false
+var guardada: Partida
 var _velo := ColorRect.new()
 var _centro := CenterContainer.new()
 var _hoja: Control
@@ -47,11 +50,13 @@ func portada() -> void:
 	_fondo.color = Color(0.05, 0.04, 0.05, 0.18)
 	var v := _nueva(false)
 	v.add_child(Tema.titular("El Cruce de Caminos", 62))
-	var s := Interfaz.rotulo("Un orco guarda el bosque. La aldea necesita una espada.", 26)
+	var s := Interfaz.rotulo("Cuatro caminos. Cuatro esquirlas. Un solo Umbral roto.", 26)
 	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(s)
 	_hueco(v, 26)
-	_boton(v, "Jugar", func(): jugar.emit())
+	if guardada:
+		_boton(v, "Continuar con " + Heroes.DATOS[guardada.heroe]["nombre"], func(): seguir.emit())
+	_boton(v, "Nueva partida" if guardada else "Jugar", func(): jugar.emit())
 	_boton(v, "Ajustes", _ajustes)
 	_boton(v, "Créditos", _creditos)
 
@@ -66,6 +71,7 @@ func pausa() -> void:
 	_boton(v, "Ajustes", _ajustes)
 	_boton(v, "Créditos", _creditos)
 	_boton(v, "Volver a empezar", func(): reiniciar.emit())
+	_boton(v, "Ir a la portada", func(): salir.emit())
 
 func cerrar() -> void:
 	visible = false
