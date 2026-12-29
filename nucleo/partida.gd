@@ -41,7 +41,7 @@ static func leer() -> Partida:
 		return null
 	var p := nueva(quien, n)
 	var g := str(c.get_value("partida", "grado", ""))
-	p.grado = g if g in ["D", "C", "B"] else ""
+	p.grado = g if g in ["D", "C", "B", "A"] else ""
 	var m := str(c.get_value("partida", "mapa", "cruce"))
 	p.mapa = m if m in Mapas.TODOS else "cruce"
 	var k: Variant = c.get_value("partida", "capitulo", 1)

@@ -4,7 +4,7 @@ extends Node
 ## Lo propio de cada pueblo está en nucleo/capitulos.
 
 const PUERTA := 3.0
-const ROMANOS := ["", "I", "II", "III", "IV", "V", "VI"]
+const ROMANOS := ["", "I", "II", "III", "IV", "V", "VI", "VII"]
 const AVISOS_DE_PASO := {
 	Mision.Paso.PRO_MADRE: "Tu madre te espera en la plaza",
 	Mision.Paso.PRO_AVISOS: "Antes, mira lo que han clavado",
@@ -22,7 +22,7 @@ const AVISOS_DE_PASO := {
 ## Dónde esperan, en el cruce, los héroes que se conocen y no van contigo.
 const ESPERAN := [[Vector2(36.6, -33.2), -0.6], [Vector2(26.8, -33.6), 1.0], [Vector2(35.8, -38.4), -0.8]]
 
-var caps: Array[Capitulo] = [CapCalallave.new(), CapAltaguarda.new(), CapCantalba.new(), CapClaraluz.new(), CapValle.new()]
+var caps: Array[Capitulo] = [CapCalallave.new(), CapAltaguarda.new(), CapCantalba.new(), CapClaraluz.new(), CapValle.new(), CapUmbral.new()]
 var aliado: Aliado             ## el que va con el jugador
 var compania: Array[Aliado] = []        ## en el Valle Quieto, todos los que van con él
 var esperan: Array[Aliado] = []
@@ -74,21 +74,24 @@ func abierta(f: Dictionary) -> bool:
 	var k := _ahora()
 	if k and k.en_prologo(_paso()):
 		return _paso() == k.pro_sale
-	return _j.partida.capitulo >= f.get("desde", 2)
+	return _j.partida.capitulo >= f.get("desde", 2) and (not "tras" in f or _j.partida.capitulo > f["desde"] or _paso() >= f["tras"] or _paso() in [Mision.Paso.MAESTRIA, Mision.Paso.RONDA])
 
 # --- Al empezar y al cambiar de paso ---
 
 func empezar() -> void:
-	var valle: CapValle = caps[4]
-	if _j.mapa == "cruce" and _j.partida.capitulo >= valle.numero:
+	if _j.mapa == "cruce" and _j.partida.capitulo >= caps[4].numero:
 		(_j.mundo.get_node("Arco") as Arco).encender()
-	if valle.reparte():
-		if _j.mapa == valle.mapa:
+	if _j.mapa == "cruce" and _j.partida.capitulo >= caps[5].numero:
+		(_j.mundo.get_node("Grieta") as Grieta).mostrar(true)
+	var reparto: Array = caps.filter(func(k: Capitulo): return k.reparte())
+	if reparto:
+		if _j.mapa == reparto[0].mapa:
+			reparto[0].preparar()
 			for quien in _j.partida.juntos:
 				_acompanar(quien)
 	elif _j.partida.aliado != "":
 		_acompanar(_j.partida.aliado)
-	if _j.mapa == "cruce" and not valle.reparte():
+	if _j.mapa == "cruce" and not reparto:
 		var n := 0
 		for quien in _j.partida.conocidos:
 			if quien != _j.partida.aliado and quien != (caps[3] as CapClaraluz).adelantado():
@@ -106,6 +109,9 @@ func montar() -> void:
 
 func llegada() -> Array:
 	return _ahora().llegada(_paso()) if _ahora() else []
+
+func revive() -> Vector2:
+	return _ahora().revive() if _ahora() else Vector2.INF
 
 func seguir() -> void:
 	_j.mision.poner(_paso() + 1)
@@ -262,6 +268,7 @@ func _con_maestro() -> Array:
 		if _paso() == Mision.Paso.MAESTRIA and _j.partida.capitulo == k.numero - 1:
 			return [k.datos["CARTA"] + k.hero()["carta"], func():
 				_j.partida.capitulo = k.numero
+				k.abre()
 				_j.interfaz.aviso("Capítulo %s: %s" % [ROMANOS[k.numero], k.titulo], 3.0)
 				_j.sonido.aviso("logro")
 				_j.mision.poner(k.viaje)]
@@ -346,10 +353,11 @@ func senalar() -> void:
 func meta() -> Node3D:
 	if destino() == _j.mapa:
 		return meta_aqui()
+	var mejor: Node3D = null
 	for p in puertas:
-		if p[0]["a"] == destino():
-			return p[1]
-	return puertas[0][1]          # de un pueblo a otro se pasa por el cruce
+		if p[0]["a"] == destino() and abierta(p[0]) and (mejor == null or p[1].position.distance_to(_j.jugador.position) < mejor.position.distance_to(_j.jugador.position)):
+			mejor = p[1]
+	return mejor if mejor else puertas[0][1]          # de un pueblo a otro se pasa por el cruce
 
 func meta_aqui() -> Node3D:
 	var k := _ahora()

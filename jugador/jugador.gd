@@ -167,11 +167,14 @@ func _physics_process(d: float) -> void:
 	move_and_slide()
 	position.x = clampf(position.x, -LIMITE, LIMITE)
 	position.z = clampf(position.z, -LIMITE, LIMITE)
-	if position.y < Terreno.mar - 0.75:        # el agua cubre: vuelve a donde hacía pie
+	var abajo := Terreno.actual != null and Terreno.actual.hondo > -INF and position.y < _firme.y - (2.2 if is_on_floor() else 7.0)
+	if position.y < Terreno.mar - 0.75 or abajo:        # el agua cubre, o es el vacío: vuelve a donde hacía pie
 		position = _firme
 		velocity = Vector3.ZERO
 		reset_physics_interpolation()
-	elif is_on_floor() and position.y > Terreno.mar - 0.65:
+		if Terreno.actual.hondo > -INF:
+			vida.quitar(minf(18.0, vida.actual - 1.0))
+	elif is_on_floor() and position.y > Terreno.mar - 0.65 and not Terreno.despena(position):
 		_firme = position
 
 func _andar(deseo: Vector3, d: float, control: float) -> void:

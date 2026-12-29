@@ -22,6 +22,7 @@ func _ready() -> void:
 		m.set_shader_parameter("paso", d[2])
 		m.set_shader_parameter("alturas", terreno.alturas)
 		m.set_shader_parameter("arena", 1.0 if terreno.arena else 0.0)
+		m.set_shader_parameter("mustio", terreno.mustio)
 		m.set_shader_parameter("rodadas", 1.0 if terreno.rodadas else 0.0)
 		if d[0] == 3: m.set_shader_parameter("matas", load(GestorMateriales.RUTA + "prado_matas.png"))
 		m.set_shader_parameter("control", load(terreno.carpeta + "/control.png"))

@@ -112,7 +112,7 @@ func _dialogo() -> void:
 	add_child(_caja)
 
 func _process(d: float) -> void:
-	fps.text = "%d fps" % Engine.get_frames_per_second()
+	fps.text = "%d fps · imagen al %d %%" % [Engine.get_frames_per_second(), roundi(get_viewport().scaling_3d_scale * 100.0)]
 	if _caja.visible:
 		_t += d
 		_texto.visible_characters = int(_t * 55.0)

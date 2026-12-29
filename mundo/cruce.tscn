@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 [ext_resource type="Script" path="res://mundo/terreno.gd" id="1"]
 [ext_resource type="Script" path="res://render/entorno.gd" id="2"]
 [ext_resource type="Script" path="res://mundo/aldea.gd" id="3"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://mundo/pasto.gd" id="5"]
 [ext_resource type="Script" path="res://mundo/plano_cruce.gd" id="6"]
 [ext_resource type="Script" path="res://mundo/arco.gd" id="7"]
+[ext_resource type="Script" path="res://mundo/grieta.gd" id="8"]
 [node name="Cruce" type="Node3D"]
 [node name="Terreno" type="Node3D" parent="."]
 script = ExtResource("1")
@@ -26,3 +27,9 @@ script = ExtResource("7")
 terreno = NodePath("../Terreno")
 sitio = Vector2(-10, 22)
 giro = -8.0
+[node name="Grieta" type="Node3D" parent="." node_paths=PackedStringArray("terreno")]
+script = ExtResource("8")
+terreno = NodePath("../Terreno")
+sitio = Vector2(-26, 24)
+giro = 150.0
+abierta = false

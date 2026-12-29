@@ -4,7 +4,7 @@ var j: Juego
 
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
-	var menu := a[1] in ["portada", "ajustes", "creditos"] or a[1].begins_with("elige")
+	var menu := a[1] in ["portada", "ajustes", "creditos", "mapas"] or a[1].begins_with("elige")
 	var quien: String = a[2] if a.size() > 2 else "darian"
 	Juego.partida = Partida.nueva(quien, 0 if a[1] in ["lobos", "esquirla", "llegada"] else Mision.Paso.INICIO, false)
 	if a[1] in ["maestro", "hoja", "saqueadores", "chaman", "aldric", "arrasa", "poder2", "poder3"]:
@@ -59,6 +59,14 @@ func _initialize() -> void:
 		var van := 0 if Juego.partida.paso <= Mision.Paso.CASCADA else 1 if Juego.partida.paso <= Mision.Paso.BOSQUE else 2 if Juego.partida.paso <= Mision.Paso.TORRE else 3
 		Juego.partida.juntos = ["zuri" if quien != "zuri" else "lyra", "aelis" if quien != "aelis" else "lyra", "darian" if quien != "darian" else "lyra"].slice(0, van)
 		for i in 4: Juego.partida.oficio.ascender()
+	if a[1].begins_with("umb_"):          # La Escalera: umb_llega, umb_orvan, umb_ecos, umb_sala, umb_arcas, umb_canto, umb_nocturna, umb_losas, umb_puerta, umb_armadura, umb_vharek, umb_cima, umb_prado
+		Juego.partida.paso = {"umb_orvan": Mision.Paso.VELADOR, "umb_llega": Mision.Paso.VELADOR, "umb_ecos": Mision.Paso.ECOS, "umb_sala": Mision.Paso.DOCE, "umb_arcas": Mision.Paso.ARCAS, "umb_canto": Mision.Paso.CANTO, "umb_nocturna": Mision.Paso.COLOR,
+			"umb_losas": Mision.Paso.HORAS, "umb_puerta": Mision.Paso.CERROJO, "umb_armadura": Mision.Paso.ARMERIA, "umb_vharek": Mision.Paso.VHAREK, "umb_cima": Mision.Paso.JURAMENTO, "umb_prado": Mision.Paso.ABISMO}[a[1]]
+		Juego.partida.mapa = "cruce" if a[1] == "umb_prado" else "umbral"
+		Juego.partida.capitulo = 7
+		Juego.partida.grado = "A" if Juego.partida.paso > Mision.Paso.ARMERIA else "B"
+		Juego.partida.conocidos = Heroes.ORDEN.filter(func(h): return h != quien)
+		for i in 4: Juego.partida.oficio.ascender()
 	Juego.directo = not menu
 	j = load("res://nucleo/juego.tscn").instantiate()
 	root.add_child(j)
@@ -67,6 +75,37 @@ func _initialize() -> void:
 	j.tactil.visible = true
 	var p := j.jugador
 	match a[1]:
+		"umb_llega", "umb_sala", "umb_arcas", "umb_canto", "umb_losas", "umb_puerta", "umb_cima", "umb_prado", "umb_armadura":
+			await calla()
+			var k: CapUmbral = j.cronica.caps[5]
+			var d: Array = {"umb_llega": [0, 46, 0.0], "umb_sala": [0, 26, 0.0], "umb_arcas": [-30, 13, 0.75], "umb_canto": [-38, 12, 1.0], "umb_losas": [33, -8, 3.14], "umb_puerta": [0, -14.5, 0.0], "umb_cima": [0, -44, 0.0], "umb_prado": [-21.6, 15.6, 2.66], "umb_armadura": [0.8, -24.6, 0.1]}[a[1]]
+			p.position = j._suelo(Vector2(d[0], d[1]))
+			p._firme = p.position
+			p.modelo.rotation.y = d[2] + PI
+			j.camara.giro = d[2]
+			if a[1] == "umb_canto": k._echar_a_volar()
+			if a[1] == "umb_puerta": k._abrir_puerta()
+			if a[1] == "umb_armadura": k.escalera().abrir()
+			if a[1] == "umb_cima": j.mundo.get_node("Cima").abrir()
+			await pasos({"umb_canto": 200, "umb_puerta": 200, "umb_cima": 120}.get(a[1], 60))
+		"umb_orvan":
+			await calla()
+			junto(j.vecino("Orvan"), 2.1, -0.6)
+			p._firme = p.position
+			await pasos(60)
+			j.mandos.hablar.emit()
+			await pasos(110)
+		"umb_ecos", "umb_nocturna", "umb_vharek":
+			await calla()
+			var e: Enemigo = j.cronica.jefe if j.cronica.jefe else j.cuadrilla[0]
+			junto(e, 5.0, 0.6)
+			p._firme = p.position
+			j.camara.distancia = 6.0
+			if j.cronica.jefe: j.cronica.caps[5].responde()
+			for i in 900:
+				p.vida.curar(99)
+				if i > 60 and e.estado == Enemigo.Estado.ATACA and e._t > e._a["impacto"] * 0.7: break
+				await pasos(1)
 		"val_llega", "val_cae", "val_fuego", "val_compuerta", "val_apaga", "val_losas", "val_grieta", "val_piedra", "val_arco":
 			await calla()
 			var k: CapValle = j.cronica.caps[4]
@@ -268,6 +307,7 @@ func _initialize() -> void:
 				await pasos(1)
 		"ajustes": j.menu._ajustes()
 		"creditos": j.menu._creditos()
+		"mapas": j.menu._pruebas()
 		"pausa": j._pausar()
 		"humo", "hojas":
 			var h := a[1] == "humo"

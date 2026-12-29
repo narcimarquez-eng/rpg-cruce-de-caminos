@@ -146,10 +146,10 @@ func _empezar() -> void:
 	partida.oficio.sube.connect(_subir)
 	if not Mision.sin_esquirla(partida.paso):
 		jugador.aprender()
-	jugador.position = _suelo(_entrada())
-	var al_cruce := -_entrada()
-	if mapa != "cruce":
-		al_cruce = Vector2(2, -4) - _entrada()
+	var entra := _entrada()
+	jugador.position = _suelo(entra)
+	jugador._firme = jugador.position
+	var al_cruce := (Vector2.ZERO if mapa == "cruce" else Vector2(2, -4)) - entra
 	jugador.modelo.rotation.y = atan2(al_cruce.x, al_cruce.y)
 	camara.giro = atan2(-al_cruce.x, -al_cruce.y)
 	jugador.reset_physics_interpolation()
@@ -191,6 +191,10 @@ func _empezar() -> void:
 
 ## Al llegar se entra por el camino de cada héroe; al viajar, por el del otro mapa; si no, por el centro.
 func _entrada() -> Vector2:
+	if Muestra.donde != Vector2.INF:
+		var aqui := Muestra.donde
+		Muestra.donde = Vector2.INF
+		return aqui
 	if mapa == "cruce" and partida.paso <= Mision.Paso.ESQUIRLA:
 		return jugador.heroe["camino"]
 	for f in Mapas.TODOS[mapa]["puertas"]:
@@ -236,7 +240,17 @@ func _reiniciar() -> void:
 		directo = true
 		get_tree().reload_current_scene())
 
+## Un mapa cualquiera, sin pasar por la historia ni tocar lo guardado.
+func _probar(cual: String) -> void:
+	await menu.fundido(func():
+		get_tree().paused = false
+		partida = Muestra.montar(cual)
+		viene_de = ""
+		directo = true
+		get_tree().reload_current_scene())
+
 func _salir() -> void:
+	Muestra.activa = false
 	await menu.fundido(func():
 		get_tree().paused = false
 		partida = null
@@ -246,7 +260,7 @@ func _ajustar() -> void:
 	sonido.volumen(ajustes.leer("musica"), ajustes.leer("efectos"))
 	camara.sensibilidad = ajustes.leer("camara")
 	calidad.modo = ajustes.leer("calidad")
-	interfaz.fps.visible = ajustes.leer("fps")
+	interfaz.fps.visible = ajustes.leer("fps") or Muestra.activa
 
 func _menu() -> void:
 	menu.ajustes = ajustes
@@ -265,6 +279,7 @@ func _menu() -> void:
 	menu.salir.connect(_salir)
 	menu.continuar.connect(_pausar)
 	menu.reiniciar.connect(_reiniciar)
+	menu.probar.connect(_probar)
 	menu.toque.connect(func(): sonido.aviso("toque"))
 	mandos.pausar.connect(_pausar)
 	interfaz.pausar.connect(_pausar)
@@ -274,7 +289,7 @@ func _suelo(p: Vector2) -> Vector3:
 
 func _poblar() -> void:
 	for v in Mapas.TODOS[mapa]["vecinos"]:
-		_vecino(Aldeano.new(v[0], v[1]), v[2], v[3])
+		_vecino(Aldeano.new(v[0], v[1], v[4] if v.size() > 4 else {}), v[2], v[3])
 	herrero = vecino("Herrero")
 	tabernero = vecino("Tabernero")
 	mandos.hablar.connect(_hablar)
@@ -360,7 +375,8 @@ func _combate() -> void:
 		interfaz.aviso("Has caído", 1.8)
 		sonido.aviso("caida")
 		await get_tree().create_timer(3.2).timeout
-		jugador.revivir(_suelo(_entrada())))
+		var aqui := cronica.revive()
+		jugador.revivir(_suelo(aqui if aqui != Vector2.INF else _entrada())))
 
 func _hablar() -> void:
 	_con = _cercano()
@@ -552,10 +568,10 @@ func _process(_d: float) -> void:
 		var q: ValleQuieto = mundo.get_node("Quieto")
 		sonido.olas(1.0 - smoothstep(6.0, 55.0, Vector2(p.x, p.z).distance_to(PlanoValle.SALTO)) if q.corre else 0.0)
 	else:
-		sonido.olas(0.5 * (1.0 - smoothstep(0.3, 2.6, p.y)) if mapa == "claraluz" else 1.0 - clampf((18.0 - p.z) / 55.0, 0.0, 1.0) if Terreno.mar > -INF else 0.0)
+		sonido.olas(0.5 * (1.0 - smoothstep(0.3, 2.6, p.y)) if mapa == "claraluz" else 1.0 - clampf((18.0 - p.z) / 55.0, 0.0, 1.0) if Terreno.mar > -INF and mapa != "umbral" else 0.0)
 	var cerca := _cercano()
 	tactil.hay_quien = cerca != null and jugador.vida.viva()
-	tactil.toca = cerca is Punto and cerca.nombre in ["Campana", "Espejo", "Piedra", "Compuerta", "Losa"]
+	tactil.toca = cerca is Punto and cerca.nombre in ["Campana", "Espejo", "Piedra", "Compuerta", "Losa", "Arca", "Prisma"]
 
 ## En vertical o pantalla dividida, botones y letra conservan el tamaño del dedo.
 func _escalar() -> void:

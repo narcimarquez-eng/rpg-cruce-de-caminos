@@ -73,6 +73,8 @@ func _physics_process(d: float) -> void:
 		meta = _decidir(a, d)
 	meta += _hueco()
 	var h := Vector3(velocity.x, 0, velocity.z).move_toward(meta, 18.0 * d)
+	if Terreno.al_vacio(global_position, h.normalized()):
+		h = Vector3.ZERO
 	velocity = Vector3(h.x, maxf(velocity.y - 18.0 * d, -30.0), h.z)
 	var antes := position
 	move_and_slide()

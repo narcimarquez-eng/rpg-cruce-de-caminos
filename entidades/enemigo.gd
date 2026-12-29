@@ -31,6 +31,7 @@ var _fuego := 0.0              ## segundos que le quedan ardiendo
 var _quema := 0.0
 var _aviso: MeshInstance3D     ## círculo que avisa de un golpe en área
 var _fuerza := 1.0             ## los de los prólogos pegan menos: quien empieza no lleva armadura
+var vela := 1.0               ## qué parte del daño le entra: baja mientras algo le protege
 var _enfado := 0.0             ## si le disparan de lejos, va a por quien sea
 
 func _init(que := "orco", dureza := 1.0) -> void:
@@ -232,7 +233,12 @@ func _physics_process(d: float) -> void:
 	if _frio > 0.0:
 		meta *= 0.5
 	h = meta if estado == Estado.HERIDO else h.move_toward(meta, 14.0 * d)
+	if Terreno.al_vacio(global_position, h.normalized()):
+		h = Vector3.ZERO
 	velocity = Vector3(h.x, maxf(velocity.y - 18.0 * d, -30.0), h.z)
+	if position.y < Terreno.mar and Terreno.actual.hondo > -INF:       # lo empujaron abajo: vuelve a donde estaba
+		position = _casa
+		reset_physics_interpolation()
 	var antes := position
 	move_and_slide()
 	if position.y < Terreno.mar - 0.7 and position.y < antes.y:       # no se mete donde cubre
@@ -263,8 +269,8 @@ func recibir(dano: float, desde: Vector3) -> void:
 	if para:
 		dano *= f["escudo"]
 		hace.emit("para")
-	vida.quitar(dano)
-	Destello.en(modelo)
+	vida.quitar(dano * vela)
+	Destello.en(modelo, Color(0.55, 0.30, 1.0) if vela < 0.6 else Color.WHITE)
 	if not vida.viva():
 		_morir()
 		return

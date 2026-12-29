@@ -12,6 +12,9 @@ const HDRI := "res://assets/hdri/kloppenheim_06_puresky.hdr"
 @export var sol_color := Color(1.0, 0.80, 0.58)
 @export var niebla := Color(0.60, 0.63, 0.70)
 @export var niebla_densidad := 0.0046
+@export var umbral := false            ## el cielo de dentro de la grieta, teñido sobre el mismo HDRI
+var ambiente: Environment
+var sol: DirectionalLight3D
 @export var sombra := 1.0              ## cuánta luz del cielo llega a lo que está en sombra
 
 func _ready() -> void:
@@ -19,14 +22,26 @@ func _ready() -> void:
 	p.panorama = load(HDRI)
 	p.energy_multiplier = cielo
 	var e := Environment.new()
+	ambiente = e
 	e.sky = Sky.new()
 	e.sky.sky_material = p
+	if umbral:
+		var u := ShaderMaterial.new()
+		u.shader = load("res://materiales/cielo_umbral.gdshader")
+		u.set_shader_parameter("hdri", p.panorama)
+		u.set_shader_parameter("ruido", load("res://assets/terreno/ruido.png"))
+		u.set_shader_parameter("energia", cielo)
+		e.sky.sky_material = u
 	e.sky.radiance_size = Sky.RADIANCE_SIZE_256
-	e.sky_rotation.y = deg_to_rad(giro)
+	e.sky_rotation.y = 0.0 if umbral else deg_to_rad(giro)
 	e.background_mode = Environment.BG_SKY
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	e.ambient_light_energy = 1.55 * sombra
+	if umbral:                       # su cielo casi no alumbra: la mitad la pone un tono fijo
+		e.ambient_light_color = Color(0.40, 0.35, 0.50)
+		e.ambient_light_sky_contribution = 0.5
+		e.ambient_light_energy = 1.7
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES
 	# Con ajustes activos, Godot aplica el tono siempre al final. Sin ellos lo hace en cada material
 	# mientras la resolución es 1.0, y al bajarla (Calidad) cambiaría la luz y recompilaría todo.
@@ -50,7 +65,7 @@ func _ready() -> void:
 	var a := sol_u * TAU
 	var el := deg_to_rad(sol_elevacion)
 	var hacia_sol := Vector3(sin(a) * cos(el), sin(el), -cos(a) * cos(el)).rotated(Vector3.UP, deg_to_rad(giro))
-	var sol := DirectionalLight3D.new()
+	sol = DirectionalLight3D.new()
 	add_child(sol)
 	sol.look_at_from_position(hacia_sol, Vector3.ZERO)
 	sol.light_color = sol_color

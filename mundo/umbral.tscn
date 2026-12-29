@@ -1,0 +1,45 @@
+[gd_scene load_steps=8 format=3]
+[ext_resource type="Script" path="res://mundo/terreno.gd" id="1"]
+[ext_resource type="Script" path="res://render/entorno.gd" id="2"]
+[ext_resource type="Script" path="res://mundo/aldea.gd" id="3"]
+[ext_resource type="Script" path="res://mundo/pasto.gd" id="5"]
+[ext_resource type="Script" path="res://mundo/plano_umbral.gd" id="6"]
+[ext_resource type="Script" path="res://mundo/escalera.gd" id="7"]
+[ext_resource type="Script" path="res://mundo/grieta.gd" id="8"]
+[node name="Umbral" type="Node3D"]
+[node name="Terreno" type="Node3D" parent="."]
+script = ExtResource("1")
+carpeta = "res://assets/terreno/umbral"
+rodadas = false
+hondo = -14.0
+mustio = 1.0
+[node name="Entorno" type="Node3D" parent="."]
+script = ExtResource("2")
+umbral = true
+giro = 148.0
+sombra = 4.2
+sol_elevacion = 38.0
+sol_energia = 2.3
+sol_color = Color(0.92, 0.80, 0.98, 1)
+cielo = 1.0
+niebla = Color(0.30, 0.21, 0.42, 1)
+niebla_densidad = 0.0075
+[node name="Aldea" type="Node3D" parent="." node_paths=PackedStringArray("terreno")]
+script = ExtResource("3")
+plano = ExtResource("6")
+terreno = NodePath("../Terreno")
+[node name="Pasto" type="Node3D" parent="." node_paths=PackedStringArray("terreno")]
+script = ExtResource("5")
+terreno = NodePath("../Terreno")
+[node name="Escalera" type="Node3D" parent="." node_paths=PackedStringArray("terreno")]
+script = ExtResource("7")
+terreno = NodePath("../Terreno")
+[node name="Entrada" type="Node3D" parent="." node_paths=PackedStringArray("terreno")]
+script = ExtResource("8")
+terreno = NodePath("../Terreno")
+sitio = Vector2(0, 54)
+[node name="Cima" type="Node3D" parent="." node_paths=PackedStringArray("terreno")]
+script = ExtResource("8")
+terreno = NodePath("../Terreno")
+sitio = Vector2(0, -57.6)
+abierta = false

@@ -13,7 +13,7 @@ La idea: un cruce tiene cuatro caminos y la historia, cuatro héroes. Cada uno l
 | 10b | Cantalba, el bosque del Árbol Madre: prólogo de Aelis, capítulo IV para los cuatro con Silvan, la melodía de las campanas, cuarto héroe, reliquia del mirlo y recados entre cuatro pueblos | Hecho |
 | 10c | Claraluz, el lago de las vidrieras: prólogo de Lyra, capítulo V para los cuatro con Nerthul, colores que se apagan y vuelven, la luz de los seis espejos, reliquia del prisma y recados entre cinco pueblos. Los cuatro héroes empiezan ya en su pueblo | Hecho |
 | 11 | El Valle Quieto, donde se paró el tiempo: capítulo VI para los cuatro, tres Sellos con sus Guardianes (Ondar, Fresno y Valdemar), un héroe más en cada uno hasta ir los cuatro juntos, armaduras de grado B y recados entre seis mapas. Pradera nueva con caminos de dos rodadas | Hecho |
-| 12 | Mazmorra, grado A y los cuatro juntos | Pendiente |
+| 12 | La Escalera, dentro de la grieta: capítulo VII para los cuatro héroes juntos, la sala de los Doce y cuatro salas (la deuda, el canto, el color y las horas) con reglas propias, Nocturna, Vharek en la cima, armaduras de grado A y recados que vuelven a los pueblos. «Probar mapas» en la portada, para ir derecho a cualquier sitio y ver los fps | Hecho |
 | 13 | Quinto ascenso, a Guardián; grado SR y el Guardián Colosal | Pendiente |
 
 ## El oficio

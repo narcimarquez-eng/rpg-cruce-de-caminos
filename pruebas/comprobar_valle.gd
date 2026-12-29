@@ -146,7 +146,8 @@ func segunda() -> void:
 	await habla(j.herrero)
 	ver("armadura de grado B", j.partida.grado == "B" and p.filo > filo and p.modelo.scene_file_path.get_file() == p.heroe["armadura_b"]["modelo"] + ".glb" and j.mision.paso == Mision.Paso.CIERRE, p.heroe["armadura_b"]["nombre"])
 	await habla(j.maestro)
-	ver("capítulo VI cerrado", j.mision.paso == Mision.Paso.MAESTRIA and "recados" in j.interfaz._meta.text, j.interfaz._meta.text)
+	ver("capítulo VI cerrado", j.mision.paso == Mision.Paso.MAESTRIA and "grieta" in j.interfaz._meta.text, j.interfaz._meta.text)
+	j.partida.capitulo = Mision.ULTIMO_CAPITULO
 	await viaja(0)
 	await habla(j.vecino("Marina"))
 	await viaja()

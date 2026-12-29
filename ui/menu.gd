@@ -8,6 +8,7 @@ signal salir
 signal continuar
 signal reiniciar
 signal toque
+signal probar(cual: String)      ## ir derecho a un mapa, sin tocar la partida guardada
 
 const CREDITOS := """[b]Historia, héroes, armaduras, casas y castillo[/b]
 De Crónicas del Umbral Roto. Creados por el autor del juego en sus estudios Armaduras-glb, Enemigos-juveniles, enemigos-demonios y Mundos-2.0, igual que las texturas del mar
@@ -58,8 +59,12 @@ func portada() -> void:
 	if guardada:
 		_boton(v, "Continuar con " + Heroes.DATOS[guardada.heroe]["nombre"], func(): seguir.emit())
 	_boton(v, "Nueva partida" if guardada else "Jugar", func(): jugar.emit())
-	_boton(v, "Ajustes", _ajustes)
-	_boton(v, "Créditos", _creditos)
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 10)
+	v.add_child(h)
+	for b in [["Ajustes", _ajustes], ["Probar mapas", _pruebas], ["Créditos", _creditos]]:
+		_boton(h, b[0], b[1], 220)
 
 func pausa() -> void:
 	visible = true
@@ -72,6 +77,8 @@ func pausa() -> void:
 	_boton(v, "Ajustes", _ajustes)
 	_boton(v, "Créditos", _creditos)
 	_boton(v, "Volver a empezar", func(): reiniciar.emit())
+	if Muestra.activa:
+		_boton(v, "Probar otro mapa", _pruebas)
 	_boton(v, "Ir a la portada", func(): salir.emit())
 
 func cerrar() -> void:
@@ -120,6 +127,33 @@ func _ajustes() -> void:
 		ajustes.guardar()
 		_volver())
 
+## Todos los mapas y sus rincones más pesados, para medir los fps.
+func _pruebas() -> void:
+	var v := _nueva(true)
+	v.add_child(Tema.titular("Probar mapas", 40))
+	var o := Button.new()
+	var pon := func(): o.text = "Con " + Heroes.DATOS[Muestra.quien]["nombre"]
+	pon.call()
+	o.pressed.connect(func():
+		toque.emit()
+		Muestra.quien = Heroes.ORDEN[(Heroes.ORDEN.find(Muestra.quien) + 1) % 4]
+		pon.call())
+	o.custom_minimum_size = Vector2(320, 54)
+	o.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	v.add_child(o)
+	var g := GridContainer.new()
+	g.columns = 2 if _centro.size.x > 760 else 1
+	g.add_theme_constant_override("h_separation", 10)
+	g.add_theme_constant_override("v_separation", 8)
+	g.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	v.add_child(g)
+	for n in Muestra.SITIOS:
+		_boton(g, Muestra.SITIOS[n]["nombre"], func(): probar.emit(n), 350, 54)
+	var t := Interfaz.rotulo("Se ven los fps arriba a la derecha. Tu partida guardada no cambia.", 19)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	_boton(v, "Volver", _volver)
+
 func _creditos() -> void:
 	var v := _nueva(true)
 	v.add_child(Tema.titular("Créditos", 40))
@@ -149,10 +183,10 @@ func _nueva(con_panel: bool) -> VBoxContainer:
 	_centro.add_child(_hoja)
 	return v
 
-func _boton(v: VBoxContainer, texto: String, hace: Callable) -> void:
+func _boton(v: Container, texto: String, hace: Callable, ancho := 340, alto := 62) -> void:
 	var b := Button.new()
 	b.text = texto
-	b.custom_minimum_size = Vector2(340, 62)
+	b.custom_minimum_size = Vector2(ancho, alto)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	b.pressed.connect(func():
 		toque.emit()

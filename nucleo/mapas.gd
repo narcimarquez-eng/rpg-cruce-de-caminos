@@ -10,7 +10,8 @@ const TODOS := {
 		"puertas": [{"a": "calallave", "en": Vector2(19.0, 60.0), "llega": Vector2(18.2, 53.5)}, {"a": "altaguarda", "desde": 3, "en": Vector2(60.0, -20.4), "llega": Vector2(53.0, -17.2)},
 			{"a": "cantalba", "desde": 4, "en": Vector2(-24.3, -60.0), "llega": Vector2(-22.6, -52.6)},
 			{"a": "claraluz", "desde": 5, "en": Vector2(-60.0, 14.3), "llega": Vector2(-53.0, 14.0)},
-			{"a": "valle", "desde": 6, "cerrada": "El arco está dormido", "en": Vector2(-10.0, 22.0), "llega": Vector2(-12.4, 15.4)}]},
+			{"a": "valle", "desde": 6, "cerrada": "El arco está dormido", "en": Vector2(-10.0, 22.0), "llega": Vector2(-12.4, 15.4)},
+			{"a": "umbral", "desde": 7, "cerrada": "Aquí el aire tiembla un poco", "en": Vector2(-26.0, 24.0), "llega": Vector2(-23.0, 18.6)}]},
 	"calallave": {"nombre": "Calallave", "escena": "res://mundo/calallave.tscn", "lee": ["rata", "ahogado", "varn", "cobradora"], "salida": Vector2(2.4, -16), "muestra": "rata",
 		"paradas": [[Vector2(3, -40), 180], [Vector2(2, -12), 180], [Vector2(2, -12), 0], [Vector2(8, 17), 190], [Vector2(34, 10), 230], [Vector2(-34, 9), 170]],
 		"vecinos": [["marina", "Marina", Vector2(-7.4, -13.6), 1.4], ["rocio", "Rocío", Vector2(9.6, -15.6), -1.5],
@@ -32,4 +33,8 @@ const TODOS := {
 		"paradas": [[Vector2(2, 38), 0], [Vector2(2, 38), 110], [Vector2(-18, 14), 60], [Vector2(-30, 4), 10], [Vector2(14, 18), -90], [Vector2(34, 12), 0], [Vector2(5, -10), 0], [Vector2(2, -28), 0], [Vector2(2, -33), 180]],
 		"vecinos": [["hilario", "Hilario", Vector2(-5.6, 41.6), 1.6]],
 		"puertas": [{"a": "cruce", "en": Vector2(1.0, 45.0), "llega": Vector2(2.4, 37.6)}]},
+	"umbral": {"nombre": "La Escalera", "escena": "res://mundo/umbral.tscn", "lee": ["eco", "zorro", "nocturna", "guardia_firme", "vharek"], "salida": Vector2(0, 49), "muestra": "zorro",
+		"paradas": [[Vector2(0, 49), 0], [Vector2(0, 28), 0], [Vector2(-24, 17), 90], [Vector2(-50, 0), 0], [Vector2(-24, -16), 90], [Vector2(24, -16), -90], [Vector2(24, 17), -90], [Vector2(0, -12), 0], [Vector2(0, -40), 0], [Vector2(0, -50), 180]],
+		"vecinos": [["orvan", "Orvan", Vector2(-3.4, 44.6), 0.6, {"idle": "Idle", "talk": "Idle", "arms_crossed": "Idle"}]],
+		"puertas": [{"a": "cruce", "en": Vector2(0, 54.2), "llega": Vector2(0, 49.0)}, {"a": "cruce", "desde": 7, "tras": Mision.Paso.BAJADA, "cerrada": "", "en": Vector2(0, -57.8), "llega": Vector2(0, -52)}]},
 }

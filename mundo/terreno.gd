@@ -10,6 +10,9 @@ const TROZO := 16.0
 
 static var mar := -INF          ## nivel del agua; sin mar, ninguno
 
+static var actual: Terreno       ## el del mapa en el que se está
+@export var hondo := -INF       ## por debajo de aquí no se ve nada: lo tapa la niebla, y no hay campo lejano
+@export var mustio := 0.0        ## cuánto le falta el sol a la hierba
 @export_dir var carpeta := "res://assets/terreno"
 @export var arena := false      ## el canal alfa de la máscara es playa, y hay mar en y = 0
 @export var rodadas := true     ## fuera de los pueblos, los caminos son dos rodadas entre la hierba
@@ -21,6 +24,7 @@ var _lejos: PackedFloat32Array
 var _control: Image
 
 func _ready() -> void:
+	actual = self
 	mar = 0.0 if arena else -INF
 	datos = _leer("altura_cerca.bin")
 	_lejos = _leer("altura_lejos.bin")
@@ -36,15 +40,19 @@ func _ready() -> void:
 	for j in n:
 		for i in n:
 			var c := Vector3((i + 0.5) * TROZO - LADO / 2, 0, (j + 0.5) * TROZO - LADO / 2)
-			_malla(malla, c, _caja(c))
+			var caja := _caja(c)
+			if caja.end.y > hondo:
+				_malla(malla, c, caja)
 	alturas_lejos = _textura(_lejos, 129)
+	_colision()
+	if hondo > -INF:
+		return
 	var lejos := PlaneMesh.new()
 	lejos.size = Vector2(512, 512)
 	lejos.subdivide_width = 127
 	lejos.subdivide_depth = 127
 	lejos.material = GestorMateriales.terreno(self, alturas_lejos, 4.0, LADO / 2)
 	_malla(lejos, Vector3.ZERO, AABB(Vector3(-256, -20, -256), Vector3(512, 90, 512)))
-	_colision()
 
 ## Altura del suelo en metros, interpolada.
 func altura(x: float, z: float) -> float:
@@ -59,6 +67,17 @@ func altura(x: float, z: float) -> float:
 ## Donde se pone algo de pie: el suelo o, en la poza parada, el agua.
 func piso(x: float, z: float) -> float:
 	return maxf(altura(x, z), 0.0) if placa.z > 0.0 and Vector2(x - placa.x, z - placa.y).length() < placa.z else altura(x, z)
+
+## Si andar hacia ahí es caerse: el suelo baja más que una escalera. Solo donde hay vacío.
+static func al_vacio(p: Vector3, hacia: Vector3) -> bool:
+	return actual != null and actual.hondo > -INF and actual.altura(p.x + hacia.x * 1.5, p.z + hacia.z * 1.5) < p.y - 1.4
+
+## Si ahí no se hace pie: es la ladera del vacío.
+static func despena(p: Vector3) -> bool:
+	if actual == null or actual.hondo == -INF:
+		return false
+	var a := actual.altura(p.x, p.z)
+	return a < p.y - 1.4 or Vector2(actual.altura(p.x + 0.5, p.z) - actual.altura(p.x - 0.5, p.z), actual.altura(p.x, p.z + 0.5) - actual.altura(p.x, p.z - 0.5)).length() > 1.0
 
 ## También fuera de la zona jugable, hasta 256 m del cruce.
 func altura_mundo(x: float, z: float) -> float:

@@ -54,6 +54,14 @@ func fuera(_v: Node3D) -> Array: return []
 ## Lo que dice un héroe que espera, si no se une como siempre.
 func heroe(_a: Aliado) -> Array: return []
 func tiempo(_d: float) -> void: pass
+## Al aceptar la carta, en el cruce.
+func abre() -> void: pass
+## Si los otros tres van repartidos o juntos por su mapa, y no esperando en el cruce.
+func reparte() -> bool: return false
+## Antes de que aparezcan los compañeros.
+func preparar() -> void: pass
+## Dónde se vuelve en sí al caer, o INF si es donde siempre.
+func revive() -> Vector2: return Vector2.INF
 func meta_aqui(_p: int) -> Node3D: return null
 
 ## Lo que dicen sus vecinos cuando no hay nada más urgente.

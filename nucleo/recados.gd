@@ -72,4 +72,16 @@ const TODOS := {
 		["Hilario", ["Le debo carta a mi hermana. Se fue a Claraluz a hacer vidrio. La escribí ayer… Bueno. La escribí.", "Ya sé que no la va a leer ella. Pero alguien tendrá su horno."], "Lleva la carta de Hilario a Violante, en Claraluz"],
 		["Violante", ["Este horno era de mi abuela. Remedios. Tenía un hermano que no contestaba las cartas, y le guardó sitio en la mesa hasta el final. No por pena: por si venía.", "Espera. … Toma. Lo sopló ella para él. Es una cuchara de vidrio. Nunca entendimos por qué una cuchara."], "Lleva la cuchara de vidrio a Hilario, en el Valle Quieto"],
 		["Hilario", ["Una cuchara. … Yo siempre quemaba las de madera. Las dejaba dentro de la olla.", "Me ha guardado sitio en la mesa. Entonces no llego tarde. Llego el último, que no es lo mismo."], ""]]},
+	"farol": {"nombre": "Aceite para un farol", "capitulo": 7, "desde": 0, "exp": 380, "premio": "", "pasos": [
+		["Orvan", ["Este farol lleva encendido desde que cerraron la puerta. No sé con qué arde. Creo que con las ganas.", "Si conocéis a alguien que entienda de luces que no se pueden apagar, preguntadle cómo se hace."], "Pregunta a Telmo, en Calallave, por el farol de Orvan"],
+		["Telmo", ["¿Cien años sin relevo? Yo llevo doce y ya hablo con las gaviotas.", "Toma: aceite del faro. Y dile esto de mi parte: la luz no se cuida mirándola. Se cuida limpiando el cristal y yéndose a cenar."], "Lleva el aceite del faro a Orvan, en la Escalera"],
+		["Orvan", ["Huele a mar. … ¿A cenar, dice? No se me había ocurrido que se pudiera.", "Mira cómo arde. Ahora sí. Se ve hasta el tercer escalón."], ""]]},
+	"duodecima": {"nombre": "La silla número doce", "capitulo": 7, "desde": 1, "exp": 420, "premio": "punto", "pasos": [
+		["Orvan", ["Vharek se sentaba en la doce. Siempre llegaba el último y siempre traía algo de comer.", "Su guante sigue en la silla. Yo no me atrevo a moverlo. Pero quizá los suyos quieran saber que está ahí."], "Habla del guante con Rodrigo, en Altaguarda"],
+		["Rodrigo", ["Cinco generaciones pidiendo perdón por un hombre que traía la comida.", "Dejad el guante donde está. Y poned esto al lado: es pan de Altaguarda. Que alguien llegue con algo, por una vez."], "Lleva el pan de Rodrigo a Orvan, en la Escalera"],
+		["Orvan", ["Lo he puesto junto al guante. He cortado una rebanada. Hacía mucho que no decía esa palabra.", "Sabe a gente."], ""]]},
+	"canta": {"nombre": "Un mirlo de vuelta", "capitulo": 7, "desde": 1, "exp": 460, "premio": "punto", "pasos": [
+		["Orvan", ["Ese mirlo que os guio se me ha posado en el hombro y no se va. Canta cosas que no conozco.", "No es de aquí. No debería quedarse donde nada cambia. ¿Sabéis de quién es?"], "Lleva el mirlo a Oriana, en Cantalba"],
+		["Oriana", ["¡Tú! Tú eras el que desafinaba. Tres lunas… cien años… qué más da. Ven aquí, sinvergüenza.", "Dile al del farol que cuando oiga cantar al amanecer, ese es él dando las gracias. Desafina. Lo reconocerá."], "Cuéntale a Orvan lo del mirlo"],
+		["Orvan", ["¿Al amanecer? Aquí no amanece. … Aunque hoy, hacia arriba, había una raya clara.", "He oído algo. Desafinaba mucho. Era él."], ""]]},
 }

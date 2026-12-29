@@ -18,6 +18,11 @@
 | Reno del deshielo y jabalí de ascuas (`demonio_reno`, `demonio_jabali`) | `enemigos-demonios` | Repositorio propio, sin licencia declarada |
 | Hilario (`ermitano`) y armaduras de grado B (`leon`, `halcon`, `kitsune`, `cerezo`) | `Mundos-2.0` | Repositorio propio, sin licencia declarada |
 | Arco, Sellos, compuertas, torre del reloj, losas, cascada, árboles quemados y olla del Valle Quieto | Modelados con Blender (`herramientas/blender/valle.py`) para este juego; versiones sueltas en `Mundos-2.0/glb/valle` | — |
+| Vharek, ecos y Nocturna (`ferrum`, `nivareth`, `nocturna`) | `Enemigos-juveniles-` y `Mundos-2.0` | Repositorio propio, sin licencia declarada |
+| Zorro del Umbral (`demonio_zorro`) | `enemigos-demonios` | Repositorio propio, sin licencia declarada |
+| Orvan (`velador`) y armaduras de grado A (`fenix`, `alba`, `jade`, `escarcha`) | `Mundos-2.0` | Repositorio propio, sin licencia declarada |
+| Escaleras, antepechos, muros, columnas, sillas, puerta, prismas, losas del reloj e islas de la Escalera | Modelados con Blender (`herramientas/blender/umbral.py`) para este juego; versiones sueltas en `Mundos-2.0/glb/umbral` | — |
+| Cielo, niebla y grieta de la Escalera | Hechos por código para este juego, sobre el HDRI `kloppenheim_06_puresky` de Poly Haven (CC0) | — |
 | Tejido de lino: `rough_linen` | Poly Haven | CC0 1.0 |
 | Ermita, vidrieras, horno y juncos | Hechos por código para este juego | — |
 | Vidrio y luz que vuelve | Sintetizados por `herramientas/preparar_sonidos.py` | Del proyecto |

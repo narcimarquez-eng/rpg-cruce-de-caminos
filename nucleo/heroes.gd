@@ -67,8 +67,8 @@ const HABILIDADES := {
 }
 
 ## Lo que da cada grado de armadura: vida, daño que hace y daño que recibe.
-const GRADOS := {"": [0.0, 1.0, 1.0], "D": [15.0, 1.3, 0.85], "C": [32.0, 1.5, 0.76], "B": [54.0, 1.74, 0.68]}
-const CLAVES := {"D": "armadura", "C": "armadura_c", "B": "armadura_b"}
+const GRADOS := {"": [0.0, 1.0, 1.0], "D": [15.0, 1.3, 0.85], "C": [32.0, 1.5, 0.76], "B": [54.0, 1.74, 0.68], "A": [82.0, 2.05, 0.60]}
+const CLAVES := {"D": "armadura", "C": "armadura_c", "B": "armadura_b", "A": "armadura_a"}
 
 ## `camino`: por dónde llega al cruce. `lobos`: dónde le esperan.
 const DATOS := {
@@ -79,6 +79,7 @@ const DATOS := {
 		"armadura": {"modelo": "centinela", "nombre": "Centinela de Hierro"},
 		"armadura_c": {"modelo": "legionario", "nombre": "Legionario de Bronce"},
 		"armadura_b": {"modelo": "leon", "nombre": "Guardia del León"},
+		"armadura_a": {"modelo": "fenix", "nombre": "Señorío del Fénix"},
 		"llega": ["El camino del este deja atrás el monte. Sobre la cumbre, el cielo sigue abierto.",
 			"«Ahí la tienes, Vharek. La herida que dejaste. Vamos a terminar esto.»"],
 		"esquirla": ["Entre la hierba arde un trozo de cristal. Está caliente. Y late.",
@@ -90,6 +91,7 @@ const DATOS := {
 		"armadura": {"modelo": "lobo", "nombre": "Rastreador del Lobo"},
 		"armadura_c": {"modelo": "vibora", "nombre": "Víbora"},
 		"armadura_b": {"modelo": "halcon", "nombre": "Halcón Real"},
+		"armadura_a": {"modelo": "alba", "nombre": "Alba Dorada"},
 		"llega": ["Aelis ha bajado del bosque dando un rodeo: un orco enorme guarda el camino alto.",
 			"«Un bosque no se calla porque sí. Lo de Cantalba ha salido de esa grieta.»"],
 		"esquirla": ["Al levantar el cristal, la hierba entera parece sonar.",
@@ -101,6 +103,7 @@ const DATOS := {
 		"armadura": {"modelo": "corsario", "nombre": "Corsario"},
 		"armadura_c": {"modelo": "escorpion", "nombre": "Escorpión"},
 		"armadura_b": {"modelo": "kitsune", "nombre": "Kitsune"},
+		"armadura_a": {"modelo": "jade", "nombre": "Tigre de Jade"},
 		"llega": ["El camino del sur sube desde la cala. Zuri lo conoce bien: por aquí venía a cobrar.",
 			"«Sé por dónde van a entrar. Se lo dije yo. Vamos a llegar antes que ellos.»"],
 		"esquirla": ["Es la misma pieza que robó una vez, sin preguntar qué era.",
@@ -112,6 +115,7 @@ const DATOS := {
 		"armadura": {"modelo": "herbolario", "nombre": "Herbolario"},
 		"armadura_c": {"modelo": "escriba", "nombre": "Escriba Rúnico"},
 		"armadura_b": {"modelo": "cerezo", "nombre": "Flor de Cerezo"},
+		"armadura_a": {"modelo": "escarcha", "nombre": "Corona de Escarcha"},
 		"llega": ["El camino del oeste baja de la vega. Aquí el sol cae al suelo hecho pedazos, y nadie los recoge.",
 			"«Así que no es solo el lago. Al color también se lo está bebiendo el cielo.»"],
 		"esquirla": ["Una esquirla violeta, tibia como una lámpara recién apagada.",

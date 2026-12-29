@@ -15,6 +15,7 @@ static func terreno(suelo: Terreno, alturas: Texture2D, celda: float, hueco: flo
 	m.set_shader_parameter("ruido", load(RUTA + "ruido.png"))
 	m.set_shader_parameter("alturas", alturas)
 	m.set_shader_parameter("arena", 1.0 if suelo.arena else 0.0)
+	m.set_shader_parameter("mustio", suelo.mustio)
 	m.set_shader_parameter("rodadas", 1.0 if suelo.rodadas else 0.0)
 	m.set_shader_parameter("celda", celda)
 	m.set_shader_parameter("hueco", hueco)
@@ -36,6 +37,7 @@ const _SUPERFICIES := {
 	"casco": ["madera", 2.0, Color(1.7, 1.55, 1.35)], "pintura": ["madera", 2.0, Color(0.45, 0.85, 1.1)],
 	"paja": ["paja", 0.9, Color(0.86, 0.74, 0.56)], "corteza": ["corteza", 2.0, Color(0.74, 0.64, 0.50)],
 	"carbon": ["corteza", 2.0, Color(0.36, 0.30, 0.27)], "sillar": ["revoco", 1.1, Color(0.50, 0.48, 0.45)], "pena": ["roca", 0.8, Color(0.78, 0.80, 0.80)],
+	"sillar_viejo": ["revoco", 1.1, Color(0.36, 0.34, 0.37)], "pena_umbral": ["roca", 0.5, Color(0.62, 0.50, 0.74)],
 	"cTeja2": ["paja", 0.9, Color(1.0, 0.92, 0.78)],
 }
 const VIDRIOS := {"vid_ambar": Color(1.0, 0.62, 0.16), "vid_verde": Color(0.25, 0.85, 0.36), "vid_azul": Color(0.20, 0.48, 1.0)}
@@ -60,7 +62,7 @@ static func _crear(nombre: String, metros: bool) -> Material:
 		o.albedo_color = s[2]
 		o.vertex_color_use_as_albedo = true
 		o.uv1_scale = Vector3.ONE * s[1] * (0.5 if metros else 1.0)
-		o.uv1_triplanar = nombre == "pena"
+		o.uv1_triplanar = nombre.begins_with("pena")
 		o.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		return o
 	var m := StandardMaterial3D.new()
@@ -119,6 +121,10 @@ static func _crear(nombre: String, metros: bool) -> Material:
 			m.albedo_color = Color(0.42, 0.29, 0.14)
 			m.roughness = 0.38
 			m.metallic = 0.75
+		"cristal_umbra":
+			var u := ShaderMaterial.new()
+			u.shader = load("res://materiales/prisma.gdshader")
+			return u
 		"espejo":
 			m.vertex_color_use_as_albedo = false
 			m.albedo_color = Color(0.86, 0.90, 0.95)

@@ -21,6 +21,9 @@ func _init() -> void:
 	pro_desde = -1
 	pro_sale = -1
 
+func abre() -> void:
+	(j.mundo.get_node("Arco") as Arco).encender(2.0)
+
 func quieto() -> ValleQuieto:
 	return j.mundo.get_node("Quieto")
 

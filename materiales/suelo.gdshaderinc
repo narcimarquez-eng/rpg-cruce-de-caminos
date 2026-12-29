@@ -2,6 +2,7 @@
 // c: máscara de control; fino, medio: ruido a 9 y 41 m. Devuelve x hierba, y tierra (o arena), z roca, w empedrado.
 // surco: 0-1 en las dos rodadas de los caminos de campo; borde: metros al centro del camino, con su ondulación.
 uniform float arena = 0.0;        // 1: el alfa de la máscara es playa, y la capa de tierra es arena
+uniform float mustio = 0.0;       // 1: hierba que no ha visto el sol
 uniform float rodadas = 1.0;      // 1: fuera de los pueblos, los caminos son dos rodadas entre la hierba; 0: empedrados
 
 vec4 reparto(vec4 c, vec4 fino, vec4 medio, out float surco, out float borde) {
@@ -26,5 +27,6 @@ vec4 reparto(vec4 c, vec4 fino, vec4 medio, out float surco, out float borde) {
 // Tono de la hierba según el bosque y las manchas grandes: verde fresco en el prado, más seca bajo los árboles
 vec3 tono_hierba(float bosque, vec4 medio, vec4 macro) {
 	vec3 t = mix(vec3(1.0), vec3(1.05, 0.80, 0.85), bosque * 0.8) * mix(0.74, 1.2, macro.r) * mix(0.85, 1.12, medio.r);
+	t = mix(t, t * vec3(0.62, 0.44, 0.92), mustio);
 	return mix(t, t * vec3(1.22, 1.02, 0.75), smoothstep(0.55, 1.0, macro.g));
 }
