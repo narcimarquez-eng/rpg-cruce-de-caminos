@@ -65,6 +65,12 @@ func portada() -> void:
 	v.add_child(h)
 	for b in [["Ajustes", _ajustes], ["Probar mapas", _pruebas], ["Créditos", _creditos]]:
 		_boton(h, b[0], b[1], 220)
+	if OS.has_feature("web"):
+		_boton(v, "Pantalla completa", _completa)
+
+## La pide la página (herramientas/pagina.html), que también avisa si el navegador no deja.
+func _completa() -> void:
+	JavaScriptBridge.eval("window.pantallaCompleta && window.pantallaCompleta()", true)
 
 func pausa() -> void:
 	visible = true
@@ -74,8 +80,14 @@ func pausa() -> void:
 	v.add_child(Tema.titular("Pausa", 48))
 	_hueco(v, 14)
 	_boton(v, "Continuar", func(): continuar.emit())
-	_boton(v, "Ajustes", _ajustes)
-	_boton(v, "Créditos", _creditos)
+	if OS.has_feature("web"):
+		_boton(v, "Pantalla completa", _completa)
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 10)
+	v.add_child(h)
+	_boton(h, "Ajustes", _ajustes, 165)
+	_boton(h, "Créditos", _creditos, 165)
 	_boton(v, "Volver a empezar", func(): reiniciar.emit())
 	if Muestra.activa:
 		_boton(v, "Probar otro mapa", _pruebas)

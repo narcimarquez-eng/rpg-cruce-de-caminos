@@ -10,10 +10,34 @@ canvas{display:block;outline:none;touch-action:none}
 #carga h1{margin:0;font-size:clamp(32px,8vw,52px);line-height:1.05}
 #barra{width:min(320px,75vw);height:18px;border-radius:9px;background:#1a1512;overflow:hidden}
 #barra i{display:block;height:100%;width:0;background:#c8552b;border-radius:9px}
+#completa{font:inherit;min-height:48px;padding:8px 22px;border:2px solid #f4ece0;border-radius:10px;background:#1a1512;color:#f4ece0}
+#nota{position:fixed;left:50%;top:14px;transform:translateX(-50%);width:min(440px,86vw);box-sizing:border-box;padding:12px 16px;border-radius:10px;background:#1a1512;color:#f4ece0;font:600 16px/1.4 ui-rounded,system-ui,sans-serif;text-align:center;pointer-events:none}
 #aviso{margin:0;color:#f4ece0;max-width:34ch}
 </style></head><body>
 <canvas id="canvas" tabindex="0">Tu navegador no puede mostrar el juego.</canvas>
-<div id="carga"><h1>El cruce de caminos</h1><div id="barra"><i></i></div><p id="aviso" role="status">Cargando…</p></div>
+<div id="carga"><h1>El cruce de caminos</h1><div id="barra"><i></i></div><p id="aviso" role="status">Cargando…</p><button id="completa" type="button">Pantalla completa</button></div>
+<p id="nota" role="status" hidden></p>
+<script>
+{
+  // Ocupa toda la pantalla y tumba el móvil. Hay que llamarla al tocar; la usan este botón y los menús del juego.
+  const nota = document.getElementById('nota'), d = document, raiz = d.documentElement; let reloj;
+  const activa = () => d.fullscreenElement || d.webkitFullscreenElement;
+  const di = t => { nota.textContent = t; nota.hidden = false; clearTimeout(reloj); reloj = setTimeout(() => nota.hidden = true, 9000); };
+  const no = () => activa() || di('Esta aplicación no deja usar la pantalla completa. Abre el enlace del juego en Chrome y vuelve a tocar el botón.');
+  window.pantallaCompleta = async () => {
+    try {
+      if (activa()) return void await (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+      const pide = raiz.requestFullscreen || raiz.webkitRequestFullscreen;
+      if (!pide) return no();
+      setTimeout(no, 1500);
+      await pide.call(raiz, { navigationUI: 'hide' });
+      nota.hidden = true;
+      await screen.orientation?.lock?.('landscape').catch(() => {});
+    } catch (e) { console.warn(e); no(); }
+  };
+  d.getElementById('completa').addEventListener('click', window.pantallaCompleta);
+}
+</script>
 <script src="index.js"></script>
 <script>
 {

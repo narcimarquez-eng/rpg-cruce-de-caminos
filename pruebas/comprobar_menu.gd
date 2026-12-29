@@ -32,6 +32,17 @@ func _initialize() -> void:
 	for k in antes: j.ajustes.poner(k, antes[k])
 	j.ajustes.guardar()
 	ver("vuelven a su sitio", is_equal_approx(root.scaling_3d_scale, 1.0), "")
+	var q := j.calidad
+	q.medir(20.0)
+	q.medir(20.0)
+	for i in Calidad.PACIENCIA: q.medir(60.0)
+	ver("si sobran fps, la imagen se recupera", is_equal_approx(root.scaling_3d_scale, 0.9), "%.2f" % root.scaling_3d_scale)
+	for i in Calidad.PACIENCIA: q.medir(60.0)
+	q.medir(20.0)
+	for i in Calidad.PACIENCIA * 3: q.medir(60.0)
+	ver("y no insiste con la que no aguanta", is_equal_approx(root.scaling_3d_scale, 0.9), "%.2f" % root.scaling_3d_scale)
+	q.modo = 1
+	q.modo = 0
 	pulsa("Créditos")
 	await pasos(3)
 	pulsa("Volver")

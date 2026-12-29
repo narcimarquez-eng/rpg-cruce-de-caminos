@@ -66,6 +66,10 @@ void fragment() {
 
 	float surco, borde_camino;
 	vec4 w = reparto(c, fino, medio, surco, borde_camino);
+	// Filo de un cortado: el triángulo cae a plomo aunque la normal suavizada aún mire arriba. Ahí también va roca, de lado
+	vec3 cara = abs(normalize(cross(dFdx(pos), dFdy(pos)) + vec3(0.0, 1e-9, 0.0)));
+	float filo = 1.0 - smoothstep(0.50, 0.64, cara.y);
+	w = mix(w, vec4(0.0, 0.0, 1.0, 0.0), filo);
 	w.y *= 1.0 - 0.85 * w.w;
 	w.y *= 1.0 - w.z;
 	w.w *= 1.0 - w.z;
@@ -74,8 +78,8 @@ void fragment() {
 	vec2 px = dFdx(pos.xz), py = dFdy(pos.xz);
 	vec2 q = pos.xz, qx = px, qy = py;
 	vec3 giro = abs(normalize(normal_mundo)) + vec3(0.0, 0.10 * (fino.r - 0.5), 0.12 * (fino.g - 0.5));
-	bool pared = giro.y < 0.68;
-	bool lateral = giro.x > giro.z;
+	bool pared = giro.y < 0.68 || filo > 0.0;
+	bool lateral = filo > 0.0 ? cara.x > cara.z : giro.x > giro.z;
 	vec2 qa = vec2(pos.z, -pos.y), qb = vec2(pos.x, -pos.y);
 	vec2 qax = dFdx(qa), qay = dFdy(qa), qbx = dFdx(qb), qby = dFdy(qb);
 	if (pared) {

@@ -24,6 +24,7 @@ func _ready() -> void:
 		f.position.y = terreno.altura_mundo(l[1], l[2])
 		for g: GeometryInstance3D in f.find_children("*", "GeometryInstance3D", true, false):
 			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var fuegos: Array[Vector3] = []
 	for p in _p["PIEZAS"]:
 		var n := _poner(p, CAPA_ESTORBO, 75.0)
 		if p[0] == "farol":
@@ -32,10 +33,38 @@ func _ready() -> void:
 			_luz(n)
 		elif p[0] in ["brasero", "horno", "olla"]:
 			_luz(n)
+			if p[0] == "brasero":
+				fuegos.append(n.position + Vector3(0, 1.02, 0))
 		elif p[0] == "poste":
 			_rotular(n)
 	for c in _p["CERCAS"]:
 		_cerca(c[0], c[1])
+	if not fuegos.is_empty():
+		_llamas(fuegos)
+
+## Tres lenguas de fuego por brasero, todas en un solo dibujo.
+func _llamas(sitios: Array[Vector3]) -> void:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://materiales/llama.gdshader")
+	m.set_shader_parameter("ruido", load("res://assets/terreno/ruido.png"))
+	m.set_shader_parameter("anda", 1.0)
+	var q := QuadMesh.new()
+	q.center_offset = Vector3(0, 0.5, 0)
+	q.material = m
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = q
+	mm.instance_count = sitios.size() * 3
+	for i in mm.instance_count:
+		var k: float = [1.0, 0.72, 0.6][i % 3]
+		var a := i * 2.4
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(0.62 * k, 0.95 * k, 1.0)), sitios[i / 3] + Vector3(cos(a), 0, sin(a)) * (0.0 if i % 3 == 0 else 0.15)))
+		mm.set_instance_custom_data(i, Color(fposmod(i * 0.618, 1.0), 1.0, 0, 0))
+	var o := MultiMeshInstance3D.new()
+	o.multimesh = mm
+	o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(o)
 
 func _modelo(nombre: String) -> Node3D:
 	var n: Node3D = load(RUTA + nombre + ".glb").instantiate()

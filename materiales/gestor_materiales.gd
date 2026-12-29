@@ -108,8 +108,8 @@ static func _crear(nombre: String, metros: bool) -> Material:
 			m.vertex_color_use_as_albedo = false
 			m.albedo_color = Color(0.25, 0.06, 0.02)
 			m.emission_enabled = true
-			m.emission = Color(1.0, 0.34, 0.08)
-			m.emission_energy_multiplier = 2.2
+			m.emission = Color(1.0, 0.17, 0.02)
+			m.emission_energy_multiplier = 0.9
 		"luz_faro":
 			m.vertex_color_use_as_albedo = false
 			m.albedo_color = Color(0.55, 0.60, 0.60)
