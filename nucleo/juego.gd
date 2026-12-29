@@ -149,7 +149,7 @@ func _empezar() -> void:
 	var entra := _entrada()
 	jugador.position = _suelo(entra)
 	jugador._firme = jugador.position
-	var al_cruce := (Vector2.ZERO if mapa == "cruce" else Vector2(2, -4)) - entra
+	var al_cruce := (Vector2.ZERO if mapa == "cruce" else Vector2(0, -60) if mapa == "umbral" else Vector2(2, -4)) - entra      # en la Escalera, siempre hacia la cima
 	jugador.modelo.rotation.y = atan2(al_cruce.x, al_cruce.y)
 	camara.giro = atan2(-al_cruce.x, -al_cruce.y)
 	jugador.reset_physics_interpolation()
