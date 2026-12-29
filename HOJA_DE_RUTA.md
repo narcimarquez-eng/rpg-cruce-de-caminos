@@ -30,6 +30,7 @@ Los Doce Guardianes empezaron de aprendices en los gremios, y el héroe sigue su
 - La trama de cada pueblo es propia: parte de *Crónicas del Umbral Roto*, pero no la copia.
 
 ## Dónde se toca cada cosa
+- Versión web: `GODOT=… bash herramientas/web.sh` deja `pagina/`. `repartir_pck.py` separa lo común de las texturas de cada formato, para no subir el juego dos veces.
 - Mapas, puertas y vecinos: `nucleo/mapas.gd`. Qué casas y piezas lleva cada uno: `mundo/plano_*.gd`.
 - Capítulos y prólogos: textos y peleas en `nucleo/calallave.gd`, `nucleo/altaguarda.gd`, `nucleo/cantalba.gd`, `nucleo/claraluz.gd` y `nucleo/valle.gd`; lo que pasa, en `nucleo/capitulos/`. Un pueblo nuevo es otro archivo de cada, y se suma a `caps` en `nucleo/cronica.gd`.
 - Lo que enlaza los mapas (puertas, compañía, recados): `nucleo/cronica.gd`, `nucleo/recados.gd`. Reliquias: `nucleo/reliquias.gd`.

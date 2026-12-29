@@ -18,7 +18,7 @@ canvas{display:block;outline:none;touch-action:none}
 <script>
 {
   const gl = document.createElement('canvas').getContext('webgl2');
-  // Dos paquetes iguales salvo el formato de las texturas: s = ordenador (S3TC), e = tableta y móvil (ETC2).
+  // El juego se reparte en una parte común y otra con las texturas: s = ordenador (S3TC), e = tableta y móvil (ETC2). Lo prepara repartir_pck.py.
   const LOTE = gl?.getExtension('WEBGL_compressed_texture_s3tc') ? __S__ : __E__, PARTES = LOTE.partes, TOTAL = LOTE.total; gl?.getExtension('WEBGL_lose_context')?.loseContext(); let n = 0;
   const barra = document.querySelector('#barra i'), aviso = document.getElementById('aviso'), carga = document.getElementById('carga');
   const fallo = e => { console.error(e); carga.hidden = false; aviso.textContent = 'No se pudo abrir el juego: ' + (e?.message || e) + '. Recarga la página para intentarlo otra vez.'; };
@@ -28,10 +28,16 @@ canvas{display:block;outline:none;touch-action:none}
     const u = String(r?.url || r), motor = u.endsWith('index.wasm');
     if (!motor && !u.endsWith('juego.bin')) return original(r, o);
     // Cada archivo puede ir en varias partes: se leen seguidas, como si fuera uno.
-    const lista = motor ? ['motor.bin'] : PARTES;
-    const cuerpo = new ReadableStream({ async start(c) { try { for (const f of lista) { const x = await original(f); if (!x.ok) throw new Error('descarga ' + x.status); const l = x.body.getReader(); for (;;) { const { done, value } = await l.read(); if (done) break; c.enqueue(value); } } c.close(); } catch (e) { c.error(e); } } });
-    const medir = new TransformStream({ transform(b, c) { n += b.byteLength; const p = Math.min(100, Math.round(n / TOTAL * 100)); barra.style.width = p + '%'; aviso.textContent = p < 100 ? 'Cargando… ' + p + ' %' : 'Preparando la escena…'; c.enqueue(b); } });
-    return new Response(cuerpo.pipeThrough(medir).pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': motor ? 'application/wasm' : 'application/octet-stream' } });
+    const grupos = motor ? [['motor.bin']] : PARTES;
+    const cuerpo = lista => new ReadableStream({ async start(c) { try { for (const f of lista) { const x = await original(f); if (!x.ok) throw new Error('descarga ' + x.status); const l = x.body.getReader(); for (;;) { const { done, value } = await l.read(); if (done) break; c.enqueue(value); } } c.close(); } catch (e) { c.error(e); } } });
+    const medir = () => new TransformStream({ transform(b, c) { n += b.byteLength; const p = Math.min(100, Math.round(n / TOTAL * 100)); barra.style.width = p + '%'; aviso.textContent = p < 100 ? 'Cargando… ' + p + ' %' : 'Preparando la escena…'; c.enqueue(b); } });
+    const { readable, writable } = new TransformStream();
+    (async () => {
+      if (!motor) { const w = writable.getWriter(); await w.write(Uint8Array.from(atob(LOTE.cabeza), x => x.charCodeAt(0))); w.releaseLock(); }
+      for (const g of grupos) await cuerpo(g).pipeThrough(medir()).pipeThrough(new DecompressionStream('gzip')).pipeTo(writable, { preventClose: true });
+      await writable.close();
+    })().catch(e => writable.abort(e).catch(() => {}));
+    return new Response(readable, { headers: { 'Content-Type': motor ? 'application/wasm' : 'application/octet-stream' } });
   };
   const falta = Engine.getMissingFeatures({ threads: false }).filter(f => !/Secure Context|Cross.Origin/i.test(f));
   if (falta.length) fallo('a este navegador le falta ' + falta.join(', '));
