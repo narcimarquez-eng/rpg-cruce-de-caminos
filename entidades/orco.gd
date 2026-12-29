@@ -3,6 +3,7 @@ extends CharacterBody3D
 ## Orco de guerra: guarda su sitio, persigue a quien se acerca y avisa antes de golpear.
 
 signal cae
+signal hace(que: String)      ## ve, amaga, tajo, paso, duele, muere: para sonido y polvo
 signal provocado(si: bool)
 
 enum Estado { GUARDIA, PERSIGUE, ATACA, HERIDO, VUELVE, MUERTO }
@@ -30,6 +31,7 @@ var _espera := 0.0
 var _entereza := 0.0           ## tras tambalearse aguanta un rato sin interrumpirse
 var _casa := Vector3.ZERO
 var _rumbo := 0.0
+var _fase := 0.0
 
 func _init() -> void:
 	collision_layer = 8
@@ -75,6 +77,7 @@ func _physics_process(d: float) -> void:
 			if presa and lejos < VER:
 				_pasar(Estado.PERSIGUE)
 				provocado.emit(true)
+				hace.emit("ve")
 		Estado.PERSIGUE:
 			if not presa or global_position.distance_to(_casa) > CORREA or lejos > VER * 1.6:
 				_pasar(Estado.VUELVE)
@@ -88,6 +91,7 @@ func _physics_process(d: float) -> void:
 					_ap.speed_scale = 1.0
 					_ap.play("Attack", 0.15)
 					_ap.seek(DESDE)
+					hace.emit("amaga")
 			else:
 				_mirar(a, d)
 				meta = a.normalized() * VEL * (0.6 if lejos < ALCANCE + 0.8 else 1.0)
@@ -99,6 +103,7 @@ func _physics_process(d: float) -> void:
 				meta = _frente() * 2.2
 			if not _pega and _t >= IMPACTO:
 				_pega = true
+				hace.emit("tajo")
 				if presa and lejos < ALCANCE + 0.45 and _de_frente(a, 0.5):
 					objetivo.recibir(DANO, global_position)
 			if _t > FIN:
@@ -143,6 +148,7 @@ func recibir(dano: float, desde: Vector3) -> void:
 		collision_layer = 0
 		_ap.speed_scale = 1.0
 		_ap.play("Death", 0.1)
+		hace.emit("muere")
 		remove_from_group("enemigos")
 		provocado.emit(false)
 		cae.emit()
@@ -158,6 +164,7 @@ func recibir(dano: float, desde: Vector3) -> void:
 		_pasar(Estado.HERIDO)
 		_ap.speed_scale = 1.0
 		_ap.play("Hit", 0.05)
+		hace.emit("duele")
 		_ap.seek(0.0)
 
 func _pasar(n: Estado) -> void:
@@ -168,6 +175,11 @@ func _animar(n: String, ritmo := 1.0) -> void:
 	if _ap.assigned_animation != n:
 		_ap.play(n, 0.2)
 	_ap.speed_scale = ritmo
+	if n == "Walk":
+		var f := fposmod(_ap.current_animation_position / _ap.current_animation_length * 2.0, 1.0)
+		if f < _fase:
+			hace.emit("paso")
+		_fase = f
 
 func _frente() -> Vector3:
 	return Vector3(sin(modelo.rotation.y), 0, cos(modelo.rotation.y))

@@ -6,6 +6,7 @@ signal saltar
 signal esquivar
 signal atacar
 signal hablar
+signal pausar
 signal mirar(delta: Vector2)      ## radianes
 signal acercar(factor: float)     ## >1 aleja la cámara
 
@@ -13,13 +14,13 @@ const TECLAS := {
 	"mover_izq": [KEY_A, KEY_LEFT], "mover_der": [KEY_D, KEY_RIGHT],
 	"mover_adelante": [KEY_W, KEY_UP], "mover_atras": [KEY_S, KEY_DOWN],
 	"caminar": [KEY_SHIFT], "saltar": [KEY_SPACE], "esquivar": [KEY_C, KEY_CTRL],
-	"atacar": [KEY_J, KEY_F], "hablar": [KEY_E, KEY_ENTER],
+	"atacar": [KEY_J, KEY_F], "hablar": [KEY_E, KEY_ENTER], "pausar": [KEY_ESCAPE, KEY_P],
 }
 const EJES := {
 	"mover_izq": [JOY_AXIS_LEFT_X, -1.0], "mover_der": [JOY_AXIS_LEFT_X, 1.0],
 	"mover_adelante": [JOY_AXIS_LEFT_Y, -1.0], "mover_atras": [JOY_AXIS_LEFT_Y, 1.0],
 }
-const BOTONES := {"saltar": JOY_BUTTON_A, "esquivar": JOY_BUTTON_B, "atacar": JOY_BUTTON_X, "hablar": JOY_BUTTON_Y}
+const BOTONES := {"saltar": JOY_BUTTON_A, "esquivar": JOY_BUTTON_B, "atacar": JOY_BUTTON_X, "hablar": JOY_BUTTON_Y, "pausar": JOY_BUTTON_START}
 const RATON := 0.005
 
 var tactil := Vector2.ZERO        ## palanca en pantalla; y negativa = adelante
@@ -28,6 +29,7 @@ var _clic := 0                    ## un clic corto y quieto ataca; mantener y ar
 var mirando := false              ## hay un dedo o el ratón moviendo la cámara
 
 func _init() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS      # la pausa también se quita desde aquí
 	for a in TECLAS:
 		if InputMap.has_action(a):
 			continue
@@ -57,11 +59,13 @@ func direccion() -> Vector2:
 
 func _process(d: float) -> void:
 	var v := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
-	if v.length() > 0.2:
+	if v.length() > 0.2 and not bloqueado and not get_tree().paused:
 		mirar.emit(v * 2.6 * d)
 
 func _unhandled_input(e: InputEvent) -> void:
-	if bloqueado:
+	if e.is_action_pressed("pausar"):
+		pausar.emit()
+	if bloqueado or get_tree().paused:
 		return
 	if e.is_action_pressed("atacar"):
 		atacar.emit()

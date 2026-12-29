@@ -1,16 +1,28 @@
 extends SceneTree
-## godot --fixed-fps 60 -s pruebas/capturas_combate.gd -- <carpeta> <charla|tabernero|amenaza|tajo|muerte> : escenas del encargo con la interfaz puesta.
+## godot --fixed-fps 60 -s pruebas/capturas_combate.gd -- <carpeta> <portada|ajustes|creditos|pausa|charla|tabernero|amenaza|tajo|muerte> : escenas del encargo con la interfaz puesta.
 var j: Juego
 
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
+	var menu := a[1] in ["portada", "ajustes", "creditos"]
+	Juego.directo = not menu
 	j = load("res://nucleo/juego.tscn").instantiate()
 	root.add_child(j)
 	RenderingServer.render_loop_enabled = false
-	await pasos(10)
+	await pasos(80)
 	j.tactil.visible = true
 	var p := j.jugador
 	match a[1]:
+		"ajustes": j.menu._ajustes()
+		"creditos": j.menu._creditos()
+		"pausa": j._pausar()
+		"humo", "hojas":
+			var h := a[1] == "humo"
+			j.jugador.position = j._suelo(Vector2(38, -30) if h else Vector2(-20, -40))
+			j.camara.giro = 0.55 if h else 0.4
+			j.camara.inclinacion = 0.12 if h else -0.05
+			await pasos(20)
+			j.particulas._hojas.speed_scale = 25.0      # se reparten en pocos fotogramas
 		"charla", "tabernero":
 			junto(j.herrero if a[1] == "charla" else j.tabernero, 1.9, -0.6 if a[1] == "charla" else 0.6)
 			await pasos(60)
@@ -29,7 +41,7 @@ func _initialize() -> void:
 			j.orco.recibir(999, p.position)
 			await pasos(110)
 	RenderingServer.render_loop_enabled = true
-	for i in 3: await process_frame
+	for i in (8 if a[1] in ["humo", "hojas", "tajo"] else 4): await process_frame
 	root.get_texture().get_image().save_png("%s/%s.png" % [a[0], a[1]])
 	quit()
 

@@ -6,6 +6,7 @@ var mal := 0
 
 func _initialize() -> void:
 	seed(7)
+	Juego.directo = true
 	j = load("res://nucleo/juego.tscn").instantiate()
 	root.add_child(j)
 	await pasos(40)

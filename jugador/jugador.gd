@@ -3,8 +3,9 @@ extends CharacterBody3D
 ## Movimiento del protagonista: caminar, correr, saltar, esquivar y combatir.
 
 signal caido
-signal acierto(fuerte: bool)
+signal acierto(fuerte: bool, donde: Vector3)
 signal herido
+signal hace(que: String)      ## paso, carrera, salto, aterriza, esquiva, tajo: para sonido y polvo
 
 enum Estado { SUELO, AIRE, ATERRIZA, ESQUIVA, ATACA, HERIDO, MUERTO }
 
@@ -45,11 +46,13 @@ var _dir_esquiva := Vector3.FORWARD
 var _quiere_ataque := 0.0
 var _golpe := 0
 var _corto := false
+var _silbo := false
 var _presa: Node3D
 var _paz := 0.0               ## segundos sin combatir: entonces se recupera
 
 func _ready() -> void:
 	animador.preparar(modelo)
+	animador.pisada.connect(func(corre: bool): hace.emit("carrera" if corre else "paso"))
 	add_child(vida)
 
 func conectar(m: Mandos, c: CamaraTercera) -> void:
@@ -96,6 +99,7 @@ func _physics_process(d: float) -> void:
 			animador.aire(0.45)
 			if is_on_floor() and _t > 0.1:
 				_pasar(Estado.ATERRIZA)
+				hace.emit("aterriza")
 				animador.accion("jump", 0.6, 1.3, 0.08)
 		Estado.ESQUIVA:
 			var v := ESQUIVA_VEL * (1.0 - smoothstep(ESQUIVA_RUEDA * 0.7, ESQUIVA_FIN, _t))
@@ -137,12 +141,14 @@ func _saltar() -> void:
 	velocity.y = SALTO
 	_pasar(Estado.AIRE)
 	animador.accion("jump", 0.08, 1.0, 0.06)
+	hace.emit("salto")
 
 func _esquivar(deseo: Vector3) -> void:
 	_quiere_esquiva = 0.0
 	_dir_esquiva = deseo.normalized() if deseo.length() > 0.1 else mirada()
 	_pasar(Estado.ESQUIVA)
 	animador.accion("dodge", 0.0, 1.0, 0.06)
+	hace.emit("esquiva")
 
 func _frenar(d: float) -> void:
 	var h := Vector3(velocity.x, 0, velocity.z).move_toward(Vector3.ZERO, FRENA * 0.6 * d)
@@ -153,6 +159,7 @@ func _atacar(n: int, deseo: Vector3) -> void:
 	_quiere_ataque = 0.0
 	_golpe = n
 	_corto = false
+	_silbo = false
 	_paz = 0.0
 	_presa = _buscar(deseo)
 	_pasar(Estado.ATACA)
@@ -188,13 +195,16 @@ func _golpear(deseo: Vector3, d: float) -> void:
 	var h := Vector3(velocity.x, 0, velocity.z).move_toward(paso, 40.0 * d)
 	velocity.x = h.x
 	velocity.z = h.z
+	if not _silbo and _t >= g["impacto"] - 0.09:
+		_silbo = true
+		hace.emit("tajo")
 	if not _corto and _t >= g["impacto"]:
 		_corto = true
 		for e: Node3D in get_tree().get_nodes_in_group("enemigos"):
 			var a := e.global_position - global_position
 			if absf(a.y) < 1.5 and Vector2(a.x, a.z).length() < ALCANCE and mirada().dot(Vector3(a.x, 0, a.z).normalized()) > 0.35:
 				e.recibir(g["dano"] * filo, global_position)
-				acierto.emit(_golpe == 1)
+				acierto.emit(_golpe == 1, e.global_position + Vector3.UP * 1.25 - Vector3(a.x, 0, a.z).normalized() * 0.45)
 	if _t >= g["enlace"]:
 		if _quiere_esquiva > 0.0:
 			_esquivar(deseo)

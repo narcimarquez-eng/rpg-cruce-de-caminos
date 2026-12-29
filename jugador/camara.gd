@@ -13,6 +13,7 @@ var distancia := 4.4
 var _real := 4.4
 var _centro := Vector3.ZERO
 var _quieta := 0.0            ## segundos desde el último gesto de cámara
+var sensibilidad := 1.0
 var _temblor := 0.0
 var _esfera := SphereShape3D.new()
 
@@ -27,8 +28,8 @@ func seguir(j: Jugador, m: Mandos) -> void:
 	_esfera.radius = RADIO
 	_centro = j.global_position + Vector3.UP * ALTO
 	m.mirar.connect(func(v: Vector2):
-		giro -= v.x
-		inclinacion = clampf(inclinacion - v.y, -1.2, 0.45)
+		giro -= v.x * sensibilidad
+		inclinacion = clampf(inclinacion - v.y * sensibilidad, -1.2, 0.45)
 		_quieta = 0.0)
 	m.acercar.connect(func(f: float): distancia = clampf(distancia * f, 2.0, 7.5))
 

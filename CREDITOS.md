@@ -4,6 +4,16 @@
 | Aren y armadura Centinela de Ceniza | Estudio propio `Armaduras-glb` | Repositorio propio, sin licencia declarada |
 | Orco de guerra (`drogath`) | Kit propio `Enemigos-juveniles-` (`kit-web`) | Repositorio propio, sin licencia declarada |
 | Herrero y tabernero | Generador de aldeanos de `Armaduras-glb`, con `herramientas/extraer_personaje.mjs` | Repositorio propio, sin licencia declarada |
+| Música de calma y de combate: «Medieval: Exploration» y «Medieval: Battle» | RandomMind, OpenGameArt | CC0 1.0 |
+| Pasos sobre hierba y piedra | Fantozzi, OpenGameArt | CC0 1.0 |
+| Armadura al andar («Footsteps Leather, Cloth, Armor») | HaelDB, OpenGameArt | CC0 1.0 |
+| Impactos, choques de espada y gruñidos | StarNinjas, OpenGameArt | CC0 1.0 |
+| Silbido del arma («Swishes Sound Pack») | artisticdude, OpenGameArt | CC0 1.0 |
+| Quejidos del orco («OSARE Minotaur») | Brandon Morris / HaelDB, OpenGameArt | CC0 1.0 |
+| Quejidos de Aren | thebardofblasphemy, OpenGameArt | CC0 1.0 |
+| Ambiente: pájaros y viento | isaiah658 y Thimras, OpenGameArt | CC0 1.0 |
+| Avisos de la interfaz | Sintetizados por `herramientas/preparar_sonidos.py` | Del proyecto |
+| Letras Cinzel y Alegreya Sans | The Cinzel / Alegreya Sans Project Authors (Fontsource) | SIL OFL 1.1 |
 | Cabeza, piel y manos | MakeHuman | CC0 1.0 |
 | Animaciones base | Universal Animation Library, Quaternius | CC0 1.0 |
 | Motor | Godot Engine | MIT |

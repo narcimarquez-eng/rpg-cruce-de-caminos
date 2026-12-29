@@ -1,0 +1,78 @@
+"""Recorta, iguala y convierte los sonidos CC0 de OpenGameArt (ver CREDITOS.md).
+uso: python3 preparar_sonidos.py <carpeta con las descargas> <salida>"""
+import subprocess, sys, os
+import numpy as np
+E, SAL = sys.argv[1], sys.argv[2]
+SR = 44100
+os.makedirs(SAL, exist_ok=True)
+
+def leer(f, extra=()):
+    r = subprocess.run(['ffmpeg', '-v', 'error', *extra, '-i', os.path.join(E, f), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, stdin=subprocess.DEVNULL)
+    a = np.frombuffer(r.stdout, np.float32).copy()
+    assert len(a), f
+    return a
+
+def guardar(n, a, q=3, sr=SR):
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-ar', str(sr), '-c:a', 'libvorbis', '-q:a', str(q), f'{SAL}/{n}.ogg'], input=a.astype(np.float32).tobytes(), check=True)
+
+def efecto(n, a, pico=.8, cola=.06):
+    """Sin silencio delante ni detrás, para que suene justo cuando toca."""
+    e = np.abs(a); t = np.flatnonzero(e > e.max() * .03)
+    a = a[max(0, t[0] - 80):t[-1] + 1].copy()
+    k = min(len(a) // 3, int(cola * SR)); a[-k:] *= np.linspace(1, 0, k); a[:60] *= np.linspace(0, 1, min(60, len(a)))
+    guardar(n, a / np.abs(a).max() * pico)
+
+def bucle(a, minimo, maximo, inicio=0.0, fundido=1.5):
+    """Busca el tramo que mejor enlaza consigo mismo y cruza los extremos."""
+    h = 2048; m = len(a) // h
+    F = np.abs(np.fft.rfft(a[:m * h].reshape(m, h) * np.hanning(h)))[:, 2:200]; F = np.log1p(F * 20)
+    F = (F - F.mean(0)) / (F.std(0) + 1e-6)
+    v = int(4 * SR / h); i0 = int(inicio * SR / h); mejor = (1e9, 0, 0)
+    for i in range(i0, i0 + int(12 * SR / h)):
+        for j in range(i + int(minimo * SR / h), min(i + int(maximo * SR / h), m - v)):
+            d = ((F[i:i + v] - F[j:j + v]) ** 2).mean()
+            if d < mejor[0]: mejor = (d, i, j)
+    d, i, j = mejor; i *= h; j *= h
+    r = a[i:i + 2 * SR]; c = np.correlate(a[max(0, j - h):j + h + len(r)], r, 'valid') if False else None
+    n = 1 << 18; X = np.fft.rfft(a[j - h:j + h + len(r)], n); Y = np.fft.rfft(r, n)
+    j = j - h + int(np.argmax(np.fft.irfft(X * np.conj(Y), n)[:2 * h]))
+    k = int(fundido * SR); t = np.linspace(0, np.pi / 2, k)
+    o = a[i:j].copy(); o[:k] = a[i:i + k] * np.sin(t) + a[j:j + k] * np.cos(t) if j + k <= len(a) else o[:k]
+    print(f'  bucle {i / SR:.1f}-{j / SR:.1f} s, diferencia {d:.2f}')
+    return o
+
+def nivel(a, rms):
+    a = a * rms / np.sqrt((a ** 2).mean()); return np.tanh(a * 1.05) / 1.05
+
+F = 'x/fan/Fantozzi-footsteps/ogg/Fantozzi-'
+for i, p in enumerate(['L1', 'R1', 'L2', 'R2', 'L3', 'R3'], 1):
+    efecto(f'paso_hierba_{i}', leer(F + f'Sand{p}.ogg'), .6); efecto(f'paso_piedra_{i}', leer(F + f'Stone{p}.ogg'), .6)
+for i, p in enumerate(['', ' (2)', ' (3)', ' (4)'], 1): efecto(f'armadura_{i}', leer(f'x/footsteps/footsteps/step_metal{p}.ogg'), .5)
+for i, p in enumerate([1, 5, 8, 9], 1): efecto(f'aire_{i}', leer(f'x/swishes/swishes/swish-{p}.wav'), .7)
+for i, p in enumerate([2, 6, 10], 1): efecto(f'golpe_{i}', leer(f'x/impact_-_starninjas/impact.{p}.ogg'))
+for i, p in enumerate([2, 5, 10], 1): efecto(f'choque_{i}', leer(f'x/sword_clash_-_starninjas_0/sword_clash.{p}.ogg'))
+for i, p in enumerate([4, 5, 12], 1): efecto(f'orco_{i}', leer(f'x/monster_-_starninjas/monster.{p}.ogg'))
+m = leer('mino1.wav'); g = leer('death_pain_grunts.wav'); c = lambda a, x, y: a[int(x * SR):int(y * SR)]
+efecto('orco_ve_1', c(m, 3.8, 4.7)); efecto('orco_duele_1', c(m, .62, 1.3)); efecto('orco_duele_2', c(m, 1.98, 2.5)); efecto('orco_muere_1', leer('x/monster_-_starninjas/monster.11.ogg'))
+for i, (x, y) in enumerate([(6.9, 7.45), (29.8, 30.4), (40.36, 41.1)], 1): efecto(f'aren_duele_{i}', c(g, x, y), .7)
+efecto('aren_muere_1', c(g, .45, 1.9), .7)
+
+# Cuerda pulsada sintetizada: avisos de la interfaz, sin depender de terceros
+def cuerda(f, dura, brillo=.5):
+    n = int(SR / f); b = np.random.default_rng(int(f)).uniform(-1, 1, n); o = np.empty(int(dura * SR)); 
+    for i in range(0, len(o), n):
+        o[i:i + n] = b[:len(o[i:i + n])]; b = .996 * ((1 - brillo / 2) * b + brillo / 2 * np.roll(b, 1))
+    return o * np.exp(-np.arange(len(o)) / SR * 1.6)
+def notas(l, dura):
+    o = np.zeros(int(dura * SR))
+    for t, f in l: s = cuerda(f, dura - t); o[int(t * SR):int(t * SR) + len(s)] += s[:len(o) - int(t * SR)]
+    return o
+efecto('toque_1', cuerda(660, .16), .35); efecto('hablar_1', notas([(0, 392), (.07, 587.3)], .7), .4)
+efecto('logro_1', notas([(0, 293.7), (.13, 370), (.26, 440), (.39, 587.3), (.39, 440), (.62, 740)], 2.4), .6, .4)
+efecto('caida_1', notas([(0, 293.7), (.3, 261.6), (.6, 220), (.6, 146.8)], 2.6), .6, .4)
+
+guardar('musica_calma', nivel(bucle(leer('Exploration_0.mp3'), 85, 125, 2), .11), 3, 32000)
+guardar('musica_lucha', nivel(bucle(leer('battle_8.mp3'), 40, 70, 1), .13), 3, 32000)
+v = leer('wind.wav')[:48 * SR]; b = leer('birds.ogg'); print('  pájaros', len(b) / SR)
+b = np.resize(b, 44 * SR); k = 2 * SR; am = nivel(v[:len(b)] - v[:len(b)].mean(), .03) + nivel(b, .035)[:len(b)]
+t = np.linspace(0, np.pi / 2, k); o = am[:-k].copy(); o[:k] = am[:k] * np.sin(t) + am[-k:] * np.cos(t); guardar('ambiente', o, 2, 32000)

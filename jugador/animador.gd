@@ -6,7 +6,13 @@ const PASO := 1.4        ## m/s a los que el pie no patina en "walk"
 const CARRERA := 6.0     ## lo mismo en "run"
 const CAMBIO := 2.7      ## a partir de aquí corre
 
+## Momento del ciclo (0-1) en que apoya cada pie, medido en las animaciones.
+const APOYOS := {"walk": [0.17, 0.67], "run": [0.46, 0.95]}
+
+signal pisada(corre: bool)
+
 var _ap: AnimationPlayer
+var _fase := 0.0
 
 func preparar(modelo: Node) -> void:
 	_ap = modelo.find_children("*", "AnimationPlayer", true, false)[0]
@@ -24,6 +30,12 @@ func mover(vel: float) -> void:
 			_ciclo("run", clampf(vel / CARRERA, 0.6, 1.3))
 		else:
 			_ciclo("walk", clampf(vel / PASO, 0.5, 1.8))
+		var n := _ap.assigned_animation
+		var f := _ap.current_animation_position / _ap.current_animation_length if _ap.is_playing() else 0.0
+		for a: float in APOYOS.get(n, []):
+			if (_fase < a and f >= a) or (f < _fase - 0.5 and (a > _fase or f >= a)):
+				pisada.emit(n == "run")
+		_fase = f
 
 func accion(nombre: String, desde := 0.0, ritmo := 1.0, mezcla := 0.1) -> void:
 	_ap.speed_scale = 1.0

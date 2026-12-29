@@ -1,11 +1,13 @@
 class_name Juego
 extends Node3D
-## Arranque: une mundo, jugador, cámara, mandos, encargo e interfaz.
+## Arranque: une mundo, jugador, cámara, mandos, encargo e interfaz, y lleva la portada y la pausa.
 
 const SALIDA := Vector2(3, 10)               ## llega por el camino del sur
 const PUESTO_HERRERO := Vector2(29.6, -38.2)
 const PUESTO_TABERNERO := Vector2(34.7, -41.7)       ## a la puerta de su taberna
 const PUESTO_ORCO := Vector2(-21.6, -43.0)
+
+static var directo := false                  ## pruebas y «Volver a empezar»: sin portada
 
 @onready var terreno: Terreno = $Cruce/Terreno
 @onready var jugador: Jugador = $Jugador
@@ -14,6 +16,14 @@ var camara := CamaraTercera.new()
 var tactil := MandosTactiles.new()
 var interfaz := Interfaz.new()
 var velo := Velo.new()
+var menu := Menu.new()
+var ajustes := Ajustes.new()
+var sonido := Sonido.new()
+var particulas := Particulas.new()
+var efectos := Efectos.new()
+var calidad := Calidad.new()
+var portada := CamaraPortada.new()
+var jugando := false
 var mision := Mision.new()
 var herrero := Aldeano.new("herrero", "Herrero")
 var tabernero := Aldeano.new("tabernero", "Tabernero")
@@ -29,21 +39,83 @@ func _ready() -> void:
 	jugador.conectar(mandos, camara)
 	camara.seguir(jugador, mandos)
 	$Cruce/Pasto.pisa = jugador
-	var calidad := Calidad.new()
 	calidad.pasto = $Cruce/Pasto
-	add_child(mision)
+	for n in [mision, ajustes, sonido, particulas, efectos]:
+		add_child(n)
 	_interfaz()
 	_poblar()
 	_combate()
+	_menu()
+	efectos.unir(self)
 	get_window().size_changed.connect(_escalar)
 	_escalar()
 	mandos.bloqueado = true
+	interfaz.visible = false
 	add_child(velo)
-	velo.listo.connect(func():
-		camara.make_current()
-		mandos.bloqueado = false
-		add_child(calidad))
-	velo.preparar(terreno, [jugador.modelo, orco.modelo])
+	velo.listo.connect(_listo)
+	velo.preparar(terreno, [jugador.modelo, orco.modelo], func(p: Vector3):
+		particulas.polvo(p)
+		particulas.chispas(p, Vector3.UP, true)
+		particulas.hojas(p, 1.0))
+
+func _listo() -> void:
+	add_child(calidad)
+	ajustes.cambia.connect(_ajustar)
+	_ajustar()
+	if directo:
+		directo = false
+		_empezar()
+		return
+	portada.situar(terreno)
+	add_child(portada)
+	portada.make_current()
+	menu.portada()
+	sonido.empezar()
+
+func _empezar() -> void:
+	menu.cerrar()
+	portada.queue_free()
+	camara.make_current()
+	interfaz.visible = true
+	interfaz.ayuda()
+	sonido.empezar()
+	jugando = true
+	mandos.bloqueado = false
+
+func _pausar() -> void:
+	if not jugando or interfaz.hablando():
+		return
+	var si := not get_tree().paused
+	get_tree().paused = si
+	tactil.soltar()
+	interfaz.visible = not si
+	if si:
+		menu.pausa()
+	else:
+		ajustes.guardar()
+		menu.cerrar()
+
+func _reiniciar() -> void:
+	await menu.fundido(func():
+		get_tree().paused = false
+		directo = true
+		get_tree().reload_current_scene())
+
+func _ajustar() -> void:
+	sonido.volumen(ajustes.leer("musica"), ajustes.leer("efectos"))
+	camara.sensibilidad = ajustes.leer("camara")
+	calidad.modo = ajustes.leer("calidad")
+	interfaz.fps.visible = ajustes.leer("fps")
+
+func _menu() -> void:
+	menu.ajustes = ajustes
+	add_child(menu)
+	menu.jugar.connect(func(): menu.fundido(_empezar))
+	menu.continuar.connect(_pausar)
+	menu.reiniciar.connect(_reiniciar)
+	menu.toque.connect(func(): sonido.aviso("toque"))
+	mandos.pausar.connect(_pausar)
+	interfaz.pausar.connect(_pausar)
 
 func _suelo(p: Vector2) -> Vector3:
 	return Vector3(p.x, terreno.altura(p.x, p.y) + 0.05, p.y)
@@ -76,17 +148,17 @@ func _orco() -> void:
 	orco.vida.cambia.connect(interfaz.enemigo.poner)
 	orco.provocado.connect(func(si: bool):
 		interfaz.enemigo.poner(orco.vida.actual, orco.vida.tope)
-		interfaz.enemigo.visible = si)
+		interfaz.enemigo.visible = si
+		sonido.combate(si))
 	orco.cae.connect(func():
 		interfaz.aviso("Enemigo derrotado", 1.4)
 		mision.enemigo_caido())
 
 func _combate() -> void:
 	jugador.vida.cambia.connect(interfaz.vida.poner)
-	jugador.acierto.connect(func(fuerte: bool): camara.sacudir(0.09 if fuerte else 0.05))
-	jugador.herido.connect(func(): camara.sacudir(0.13))
 	jugador.caido.connect(func():
 		interfaz.aviso("Has caído", 1.8)
+		sonido.aviso("caida")
 		await get_tree().create_timer(3.2).timeout
 		jugador.revivir(_suelo(SALIDA)))
 
@@ -106,12 +178,19 @@ func _despedida() -> void:
 	if _con == herrero and mision.conversado():
 		jugador.filo = 1.5
 		jugador.vida.curar(jugador.vida.tope)
-		interfaz.aviso("Espada afilada: +50 % de daño")
+		interfaz.aviso("Espada afilada: +50 % de daño", 3.0)
+		sonido.aviso("logro")
 	# El toque que cierra el diálogo no debe contar también como ataque
 	await get_tree().process_frame
 	mandos.bloqueado = false
 
 func _process(_d: float) -> void:
+	interfaz.marca.destino = null if interfaz.enemigo.visible else {Mision.Paso.INICIO: herrero, Mision.Paso.CAZA: orco, Mision.Paso.VUELVE: herrero}.get(mision.paso)
+	var p := jugador.global_position
+	var arboles := 0.0            # el camino no cuenta como bosque: se mira a los lados
+	for l: Vector2 in [Vector2(7, 0), Vector2(-7, 0), Vector2(0, 7), Vector2(0, -7)]:
+		arboles = maxf(arboles, terreno.zona(p.x + l.x, p.z + l.y).b)
+	particulas.hojas(p, arboles if jugando else 0.0)
 	tactil.hay_quien = _cercano() != null and jugador.vida.viva()
 
 ## En vertical o pantalla dividida, botones y letra conservan el tamaño del dedo.
@@ -124,19 +203,7 @@ func _interfaz() -> void:
 	tactil.mandos = mandos
 	interfaz.add_child(tactil)
 	add_child(interfaz)
+	interfaz.marca.desde = jugador
+	interfaz.frase.connect(func(): sonido.aviso("hablar", -12.0))
 	mision.objetivo.connect(interfaz.objetivo)
 	interfaz.objetivo(Mision.METAS[Mision.Paso.INICIO])
-	var ayuda := Interfaz.rotulo("Pulgar izquierdo: moverte   ·   Arrastra a la derecha: mirar   ·   Dos dedos: zoom" \
-			if DisplayServer.is_touchscreen_available() else \
-			"WASD: moverte   ·   Clic o J: atacar   ·   C: esquivar   ·   Espacio: saltar   ·   E: hablar   ·   Arrastra: mirar", 21)
-	ayuda.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	ayuda.offset_top = 92
-	ayuda.offset_left = 24
-	ayuda.offset_right = -24
-	ayuda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ayuda.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	interfaz.add_child(ayuda)
-	var t := create_tween()
-	t.tween_interval(9.0)
-	t.tween_property(ayuda, "modulate:a", 0.0, 1.0)
-	t.tween_callback(ayuda.queue_free)

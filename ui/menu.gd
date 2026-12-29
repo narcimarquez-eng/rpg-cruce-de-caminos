@@ -1,0 +1,181 @@
+class_name Menu
+extends CanvasLayer
+## Portada, pausa, ajustes y créditos.
+
+signal jugar
+signal continuar
+signal reiniciar
+signal toque
+
+const CREDITOS := """[b]Personajes, armadura, casas y castillo[/b]
+Creados por el autor del juego en sus estudios Armaduras-glb, Enemigos-juveniles y Mundos-2.0
+
+[b]Cabezas y piel[/b]  MakeHuman (CC0)
+[b]Animaciones base[/b]  Quaternius, Universal Animation Library (CC0)
+[b]Materiales, rocas y cielo[/b]  Poly Haven (CC0)
+[b]Música[/b]  RandomMind (CC0)
+[b]Sonidos[/b]  Fantozzi, HaelDB, StarNinjas, artisticdude, Brandon Morris, thebardofblasphemy, isaiah658 y Thimras, en OpenGameArt (CC0)
+[b]Letras[/b]  Cinzel y Alegreya Sans (SIL Open Font License)
+[b]Motor[/b]  Godot Engine (MIT)"""
+const CALIDADES := ["Automática", "Alta", "Media", "Baja"]
+
+var ajustes: Ajustes
+var en_partida := false
+var _velo := ColorRect.new()
+var _centro := CenterContainer.new()
+var _hoja: Control
+var _fondo := ColorRect.new()
+
+func _init() -> void:
+	layer = 20
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	visible = false
+
+func _ready() -> void:
+	_fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_fondo)
+	_centro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_centro.theme = Tema.tema()
+	add_child(_centro)
+	_velo.color = Color(0.05, 0.04, 0.04, 0)
+	_velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_velo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_velo)
+
+func portada() -> void:
+	visible = true
+	_fondo.color = Color(0.05, 0.04, 0.05, 0.18)
+	var v := _nueva(false)
+	v.add_child(Tema.titular("El Cruce de Caminos", 62))
+	var s := Interfaz.rotulo("Un orco guarda el bosque. La aldea necesita una espada.", 26)
+	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(s)
+	_hueco(v, 26)
+	_boton(v, "Jugar", func(): jugar.emit())
+	_boton(v, "Ajustes", _ajustes)
+	_boton(v, "Créditos", _creditos)
+
+func pausa() -> void:
+	visible = true
+	en_partida = true
+	_fondo.color = Color(0.05, 0.04, 0.05, 0.55)
+	var v := _nueva(false)
+	v.add_child(Tema.titular("Pausa", 48))
+	_hueco(v, 14)
+	_boton(v, "Continuar", func(): continuar.emit())
+	_boton(v, "Ajustes", _ajustes)
+	_boton(v, "Créditos", _creditos)
+	_boton(v, "Volver a empezar", func(): reiniciar.emit())
+
+func cerrar() -> void:
+	visible = false
+
+## Funde a negro, hace el cambio y vuelve.
+func fundido(cambio: Callable) -> void:
+	var t := create_tween()
+	t.tween_property(_velo, "color:a", 1.0, 0.35)
+	t.tween_callback(cambio)
+	t.tween_interval(0.12)
+	t.tween_property(_velo, "color:a", 0.0, 0.5)
+	await t.finished
+
+func _volver() -> void:
+	if en_partida:
+		pausa()
+	else:
+		portada()
+
+func _ajustes() -> void:
+	var v := _nueva(true)
+	v.add_child(Tema.titular("Ajustes", 40))
+	_regla(v, "Música", "musica", 0.0, 1.0)
+	_regla(v, "Efectos", "efectos", 0.0, 1.0)
+	_regla(v, "Giro de cámara", "camara", 0.4, 2.0)
+	var o := Button.new()
+	o.text = CALIDADES[ajustes.leer("calidad")]
+	o.custom_minimum_size.x = 320
+	o.pressed.connect(func():
+		toque.emit()
+		ajustes.poner("calidad", (ajustes.leer("calidad") + 1) % CALIDADES.size())
+		o.text = CALIDADES[ajustes.leer("calidad")])
+	_fila(v, "Calidad", o)
+	var f := Button.new()
+	var pon := func(): f.text = "Sí" if ajustes.leer("fps") else "No"
+	pon.call()
+	f.custom_minimum_size.x = 320
+	f.pressed.connect(func():
+		toque.emit()
+		ajustes.poner("fps", not ajustes.leer("fps"))
+		pon.call())
+	_fila(v, "Mostrar fps", f)
+	_hueco(v, 6)
+	_boton(v, "Volver", func():
+		ajustes.guardar()
+		_volver())
+
+func _creditos() -> void:
+	var v := _nueva(true)
+	v.add_child(Tema.titular("Créditos", 40))
+	var r := RichTextLabel.new()
+	r.bbcode_enabled = true
+	r.fit_content = true
+	r.text = CREDITOS
+	r.custom_minimum_size.x = minf(760, _centro.size.x - 110)
+	r.add_theme_font_size_override("normal_font_size", 21)
+	r.add_theme_font_override("bold_font", load("res://assets/fuentes/alegreya-sans-latin-700-normal.woff2"))
+	r.add_theme_font_size_override("bold_font_size", 21)
+	r.add_theme_color_override("default_color", Tema.TINTA)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(r)
+	_boton(v, "Volver", _volver)
+
+func _nueva(con_panel: bool) -> VBoxContainer:
+	if _hoja:
+		_hoja.queue_free()
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 14)
+	if con_panel:
+		_hoja = PanelContainer.new()
+		_hoja.add_child(v)
+	else:
+		_hoja = v
+	_centro.add_child(_hoja)
+	return v
+
+func _boton(v: VBoxContainer, texto: String, hace: Callable) -> void:
+	var b := Button.new()
+	b.text = texto
+	b.custom_minimum_size = Vector2(340, 62)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	b.pressed.connect(func():
+		toque.emit()
+		hace.call())
+	v.add_child(b)
+	if not DisplayServer.is_touchscreen_available() and v.get_children().filter(func(n): return n is Button).size() == 1:
+		b.grab_focus.call_deferred()
+
+func _fila(v: VBoxContainer, texto: String, c: Control) -> void:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 24)
+	var l := Interfaz.rotulo(texto, 25)
+	l.custom_minimum_size.x = 210
+	h.add_child(l)
+	h.add_child(c)
+	v.add_child(h)
+
+func _regla(v: VBoxContainer, texto: String, clave: String, lo: float, hi: float) -> void:
+	var s := HSlider.new()
+	s.min_value = lo
+	s.max_value = hi
+	s.step = 0.05
+	s.value = ajustes.leer(clave)
+	s.custom_minimum_size = Vector2(320, 52)
+	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	s.value_changed.connect(func(x: float): ajustes.poner(clave, x))
+	s.drag_ended.connect(func(_c: bool): toque.emit())
+	_fila(v, texto, s)
+
+func _hueco(v: VBoxContainer, alto: int) -> void:
+	var c := Control.new()
+	c.custom_minimum_size.y = alto
+	v.add_child(c)

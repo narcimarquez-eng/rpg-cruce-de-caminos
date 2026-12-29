@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Vida, objetivo, enemigo y diálogos.
 
 signal dialogo_cerrado
+signal frase
+signal pausar
 
 const TINTA := Color(0.97, 0.92, 0.82)
 const SOMBRA := Color(0.10, 0.08, 0.07)
@@ -11,8 +13,9 @@ var vida := Barra.new()
 var enemigo := Barra.new()
 var _nombre := rotulo("Drogath, orco de guerra", 21)
 var _meta := rotulo("", 21)
-var _aviso := rotulo("", 46)
-var _fps := rotulo("", 17)
+var _aviso := Tema.titular("", 46)
+var fps := rotulo("", 17)
+var marca := Marca.new()
 var _caja := PanelContainer.new()
 var _quien := rotulo("", 23)
 var _texto := rotulo("", 25)
@@ -35,11 +38,13 @@ func _ready() -> void:
 	add_child(vida)
 	_meta.position = Vector2(22, 52)
 	add_child(_meta)
-	_fps.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	_fps.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_fps.offset_right = -20
-	_fps.offset_top = 14
-	add_child(_fps)
+	add_child(marca)
+	_boton_pausa()
+	fps.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	fps.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	fps.offset_right = -92
+	fps.offset_top = 26
+	add_child(fps)
 	enemigo.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	enemigo.offset_left = -190
 	enemigo.offset_right = 190
@@ -61,13 +66,7 @@ func _ready() -> void:
 	_dialogo()
 
 func _dialogo() -> void:
-	var e := StyleBoxFlat.new()
-	e.bg_color = Color(0.09, 0.07, 0.06, 0.90)
-	e.border_color = Color(0.80, 0.66, 0.42)
-	e.set_border_width_all(2)
-	e.set_corner_radius_all(6)
-	e.set_content_margin_all(22)
-	_caja.add_theme_stylebox_override("panel", e)
+	_caja.add_theme_stylebox_override("panel", Tema.panel())
 	_caja.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	_caja.anchor_left = 0.12
 	_caja.anchor_right = 0.88
@@ -76,6 +75,7 @@ func _dialogo() -> void:
 	_caja.visible = false
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
+	_quien.add_theme_font_override("font", load(Tema.TITULAR))
 	_quien.add_theme_color_override("font_color", Color(0.95, 0.76, 0.42))
 	_texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_texto.custom_minimum_size.y = 74
@@ -88,7 +88,7 @@ func _dialogo() -> void:
 	add_child(_caja)
 
 func _process(d: float) -> void:
-	_fps.text = "%d fps" % Engine.get_frames_per_second()
+	fps.text = "%d fps" % Engine.get_frames_per_second()
 	if _caja.visible:
 		_t += d
 		_texto.visible_characters = int(_t * 55.0)
@@ -122,6 +122,7 @@ func _siguiente() -> void:
 	_texto.text = _lineas.pop_front()
 	_texto.visible_characters = 0
 	_t = 0.0
+	frase.emit()
 
 func _input(e: InputEvent) -> void:
 	if not _caja.visible:
@@ -135,3 +136,35 @@ func _input(e: InputEvent) -> void:
 			_t = 99.0                    # primer toque: enseña la frase entera
 		else:
 			_siguiente()
+
+func _boton_pausa() -> void:
+	var b := Button.new()
+	b.theme = Tema.tema()
+	b.focus_mode = Control.FOCUS_NONE
+	b.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	b.offset_left = -78
+	b.offset_right = -18
+	b.offset_top = 14
+	b.offset_bottom = 74
+	b.draw.connect(func():
+		for x in [21, 33]:
+			b.draw_rect(Rect2(x, 19, 7, 22), Tema.TINTA))
+	b.pressed.connect(func(): pausar.emit())
+	add_child(b)
+
+## Recordatorio de los controles, unos segundos.
+func ayuda() -> void:
+	var l := rotulo("Pulgar izquierdo: moverte   ·   Arrastra a la derecha: mirar   ·   Dos dedos: acercar" \
+			if DisplayServer.is_touchscreen_available() else \
+			"WASD: moverte   ·   Clic o J: atacar   ·   C: esquivar   ·   Espacio: saltar   ·   E: hablar   ·   Arrastra: mirar", 21)
+	l.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	l.offset_top = 92
+	l.offset_left = 24
+	l.offset_right = -24
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(l)
+	var t := create_tween()
+	t.tween_interval(9.0)
+	t.tween_property(l, "modulate:a", 0.0, 1.0)
+	t.tween_callback(l.queue_free)

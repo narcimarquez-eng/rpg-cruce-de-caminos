@@ -24,7 +24,7 @@ func _init() -> void:
 	_fondo.add_child(t)
 
 ## `personajes`: se les pone el fogonazo del golpe para dejarlo compilado también.
-func preparar(terreno: Terreno, personajes: Array) -> void:
+func preparar(terreno: Terreno, personajes: Array, en_parada: Callable) -> void:
 	var c := Camera3D.new()
 	c.far = 400.0
 	c.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -36,6 +36,7 @@ func preparar(terreno: Terreno, personajes: Array) -> void:
 		c.rotation = Vector3(-0.08, deg_to_rad(p[1]), 0)
 		for m in personajes:
 			Destello.en(m)
+		en_parada.call(c.position - c.basis.z * 3.0)
 		for i in FOTOGRAMAS:
 			await get_tree().process_frame
 	listo.emit()
