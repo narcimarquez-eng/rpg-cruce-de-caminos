@@ -51,10 +51,9 @@ func entrar() -> void:
 
 func _tenir(n: Node3D, tono: Color) -> void:
 	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
-		var m: StandardMaterial3D = mi.get_surface_override_material(0).duplicate()
-		m.albedo_color = tono * 0.7
-		m.emission = tono
-		mi.set_surface_override_material(0, m)
+		for i in mi.mesh.get_surface_count():
+			if mi.mesh.surface_get_material(i).resource_name == "cristal":
+				mi.set_surface_override_material(i, GestorMateriales.vidrio(tono))
 
 ## Cuánto queda de cada color, según por dónde vaya la historia: x ámbar, y verde, z azul.
 func _quedan() -> Vector3:

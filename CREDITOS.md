@@ -13,7 +13,9 @@
 | Nerthul y polilla de la ermita (`nerthul`, `selenyx`) | `Enemigos-juveniles-` | Repositorio propio, sin licencia declarada |
 | Nutria sin sombra y rana del fondo (`demonio_nutria`, `demonio_ranita`) | `enemigos-demonios` | Repositorio propio, sin licencia declarada |
 | Violante, Águeda, Casto y Mencía | `Mundos-2.0` | Repositorio propio, sin licencia declarada |
-| Ermita, vidrieras, espejos, lente, horno, telas, frascos, juncos y nenúfares | Hechos por código para este juego | — |
+| Telas, vidriera rota, espejos, lente, frascos y nenúfares de Claraluz | Modelados con Blender (`herramientas/blender/`) para este juego; versiones sueltas en `Mundos-2.0/glb/lago` | — |
+| Tejido de lino: `rough_linen` | Poly Haven | CC0 1.0 |
+| Ermita, vidrieras, horno y juncos | Hechos por código para este juego | — |
 | Vidrio y luz que vuelve | Sintetizados por `herramientas/preparar_sonidos.py` | Del proyecto |
 | Árbol Madre, puerta de raíces, campanas, jaulas, pajarera y flauta | Hechos por código para este juego | — |
 | Flauta, campanas, trinos y viento del bosque mudo | Sintetizados por `herramientas/preparar_sonidos.py` | Del proyecto |

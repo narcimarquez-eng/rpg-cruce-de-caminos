@@ -29,7 +29,7 @@ const _SUPERFICIES := {
 	"cMadera": ["madera", 2.0, Color(2.3, 2.2, 2.1)], "madera": ["madera", 2.0, Color(0.62, 0.46, 0.34)],
 	"cTeja0": ["pizarra", 0.75, Color(0.80, 0.70, 0.66)], "cTeja1": ["pizarra", 0.75, Color(0.66, 0.70, 0.78)],
 	"pizarra": ["pizarra", 0.75, Color(0.66, 0.70, 0.78)], "tejado": ["pizarra", 0.75, Color(0.8, 0.75, 0.72)],
-	"mMuro": ["piedra", 1.0, Color(0.47, 0.46, 0.46)], "ruina": ["piedra", 1.0, Color(0.60, 0.59, 0.55)], "ruina_talla": ["piedra", 1.0, Color(0.74, 0.70, 0.62)], "mTrim": ["piedra", 1.0, Color(0.60, 0.57, 0.53)],
+	"mMuro": ["piedra", 1.0, Color(0.47, 0.46, 0.46)], "ruina": ["piedra", 1.0, Color(0.60, 0.59, 0.55)], "ruina_talla": ["piedra", 1.0, Color(0.74, 0.70, 0.62)], "talla": ["revoco", 0.9, Color(0.56, 0.54, 0.49)], "mTrim": ["piedra", 1.0, Color(0.60, 0.57, 0.53)],
 	"mTeja": ["pizarra", 0.75, Color(0.50, 0.46, 0.46)], "mMadera": ["madera", 1.0, Color(0.70, 0.55, 0.42)],
 	"cal": ["revoco", 1.0, Color(0.93, 0.90, 0.84)], "teja": ["teja", 0.6, Color(0.95, 0.80, 0.70)],
 	"casco": ["madera", 2.0, Color(1.7, 1.55, 1.35)], "pintura": ["madera", 2.0, Color(0.45, 0.85, 1.1)],
@@ -61,18 +61,10 @@ static func _crear(nombre: String, metros: bool) -> Material:
 		o.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		return o
 	var m := StandardMaterial3D.new()
-	if nombre.begins_with("tela_"):
-		m.albedo_color = TINTES[nombre.trim_prefix("tela_")]
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		m.backlight_enabled = true
-		m.backlight = m.albedo_color * 0.5
-	elif nombre.begins_with("vaso_"):
-		m.albedo_color = TINTES[nombre.trim_prefix("vaso_")]
-		m.emission_enabled = true
-		m.emission = m.albedo_color
-		m.emission_energy_multiplier = 0.25
+	if nombre == "cristal" or nombre.begins_with("vaso_"):
+		return vidrio(TINTES.get(nombre.trim_prefix("vaso_"), Color(1.0, 0.62, 0.16)))
 	m.vertex_color_use_as_albedo = true
-	m.roughness = 0.12 if nombre.begins_with("vaso_") else 0.85
+	m.roughness = 0.85
 	match nombre:
 		"cCristal", "ventana":
 			m.vertex_color_use_as_albedo = false
@@ -135,7 +127,7 @@ static func _crear(nombre: String, metros: bool) -> Material:
 			m.roughness = 0.08
 			m.emission_enabled = true
 			m.emission = Color(1.0, 0.84, 0.5)
-			m.emission_energy_multiplier = 1.6
+			m.emission_energy_multiplier = 0.45
 		"vid_rosa", "vid_ambar", "vid_verde", "vid_azul":       # vidrios emplomados: los enciende Lago
 			m.vertex_color_use_as_albedo = false
 			m.albedo_texture = load(_MAPAS + "vidriera.png")
@@ -146,11 +138,26 @@ static func _crear(nombre: String, metros: bool) -> Material:
 			m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 			m.emission_energy_multiplier = 0.06
 			m.roughness = 0.12
-		"cristal":
-			m.vertex_color_use_as_albedo = false
-			m.roughness = 0.05
-			m.emission_enabled = true
-			m.emission_energy_multiplier = 0.7
+		"tela":
+			var t := ShaderMaterial.new()
+			t.shader = load("res://materiales/tela.gdshader")
+			t.set_shader_parameter("tinte", load(_MAPAS + "telas.png"))
+			t.set_shader_parameter("tejido", load(_MAPAS + "lino_diff.jpg"))
+			t.set_shader_parameter("relieve", load(_MAPAS + "lino_nor.jpg"))
+			return t
+		"polen":
+			m.albedo_color = Color(0.95, 0.62, 0.08)
+		"plomo":
+			m.albedo_color = Color(0.20, 0.21, 0.23)
+			m.roughness = 0.55
+			m.metallic = 0.7
+		"soga":
+			m.albedo_color = Color(0.36, 0.27, 0.16)
+			m.normal_enabled = true
+			m.normal_texture = load(_MAPAS + "lino_nor.jpg")
+			m.uv1_scale = Vector3(6, 6, 1)
+		"corcho":
+			m.albedo_color = Color(0.42, 0.28, 0.16)
 		"junco", "espadana":
 			var j := ShaderMaterial.new()
 			j.shader = load("res://materiales/junco.gdshader")
@@ -167,6 +174,13 @@ static func _crear(nombre: String, metros: bool) -> Material:
 			m.roughness = 0.5
 			m.metallic = 0.6
 	return m
+
+static func vidrio(tono: Color) -> ShaderMaterial:
+	var v := ShaderMaterial.new()
+	v.shader = load("res://materiales/vidrio.gdshader")
+	v.set_shader_parameter("ruido", load(RUTA + "ruido.png"))
+	v.set_shader_parameter("tono", tono)
+	return v
 
 ## Cambia los materiales de un modelo importado por los compartidos.
 ## `cambios`: superficies que en este pueblo son otras (las tejas, por ejemplo).
