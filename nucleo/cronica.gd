@@ -4,7 +4,7 @@ extends Node
 ## Lo propio de cada pueblo está en nucleo/capitulos.
 
 const PUERTA := 3.0
-const ROMANOS := ["", "I", "II", "III", "IV", "V", "VI", "VII"]
+const ROMANOS := ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"]
 const AVISOS_DE_PASO := {
 	Mision.Paso.PRO_MADRE: "Tu madre te espera en la plaza",
 	Mision.Paso.PRO_AVISOS: "Antes, mira lo que han clavado",
@@ -22,7 +22,7 @@ const AVISOS_DE_PASO := {
 ## Dónde esperan, en el cruce, los héroes que se conocen y no van contigo.
 const ESPERAN := [[Vector2(36.6, -33.2), -0.6], [Vector2(26.8, -33.6), 1.0], [Vector2(35.8, -38.4), -0.8]]
 
-var caps: Array[Capitulo] = [CapCalallave.new(), CapAltaguarda.new(), CapCantalba.new(), CapClaraluz.new(), CapValle.new(), CapUmbral.new()]
+var caps: Array[Capitulo] = [CapCalallave.new(), CapAltaguarda.new(), CapCantalba.new(), CapClaraluz.new(), CapValle.new(), CapUmbral.new(), CapCumbre.new()]
 var aliado: Aliado             ## el que va con el jugador
 var compania: Array[Aliado] = []        ## en el Valle Quieto, todos los que van con él
 var esperan: Array[Aliado] = []
@@ -74,7 +74,7 @@ func abierta(f: Dictionary) -> bool:
 	var k := _ahora()
 	if k and k.en_prologo(_paso()):
 		return _paso() == k.pro_sale
-	return _j.partida.capitulo >= f.get("desde", 2) and (not "tras" in f or _j.partida.capitulo > f["desde"] or _paso() >= f["tras"] or _paso() in [Mision.Paso.MAESTRIA, Mision.Paso.RONDA])
+	return _j.partida.capitulo >= f.get("desde", 2) and _j.partida.capitulo <= f.get("hasta", 99) and (not "tras" in f or _j.partida.capitulo > f["desde"] or _paso() >= f["tras"] or _paso() in [Mision.Paso.MAESTRIA, Mision.Paso.RONDA])
 
 # --- Al empezar y al cambiar de paso ---
 
@@ -106,6 +106,8 @@ func montar() -> void:
 	senalar()
 	if _ahora() and _ahora() == _de_aqui():
 		_ahora().montar(_paso())
+	elif _ahora():
+		_ahora().montar_fuera(_paso())
 
 func llegada() -> Array:
 	return _ahora().llegada(_paso()) if _ahora() else []
@@ -238,7 +240,8 @@ func otros() -> Array:
 ## Lo que dice y lo que pasa después, o [] si de esto no se encarga la crónica.
 func charla(v: Node3D) -> Array:
 	if v is Punto:
-		return _de_aqui().mirar(v)
+		var pide := _recado_de(v)
+		return _recado(pide) if pide != "" else _de_aqui().mirar(v)
 	if v is Aliado:
 		var l := _ahora().heroe(v) if _ahora() else []
 		return l if l else _con_heroe(v)
@@ -260,7 +263,13 @@ func charla(v: Node3D) -> Array:
 	var r := _recado_de(v)
 	if r != "":
 		return _recado(r)
+	if _acabada() and v.nombre in Guardado.TRAS:
+		return [Guardado.TRAS[v.nombre], Callable()]
 	return aqui.parla(v) if aqui else []
+
+## Si la historia ha terminado y lo que queda es vivir.
+func _acabada() -> bool:
+	return _j.partida.capitulo >= Mision.ULTIMO_CAPITULO and _paso() in [Mision.Paso.MAESTRIA, Mision.Paso.RONDA]
 
 ## Las cartas que abren cada capítulo y las palabras que lo cierran.
 func _con_maestro() -> Array:
@@ -278,7 +287,8 @@ func _con_maestro() -> Array:
 				_j.partida.oficio.ganar(60 * k.numero)
 				_j._celebrar()
 				_j.interfaz.aviso("Capítulo %s completado" % ROMANOS[k.numero], 3.0)
-				_j.mision.poner(Mision.Paso.MAESTRIA)]
+				_j.mision.poner(Mision.Paso.MAESTRIA)
+				k.cierre()]
 	return []
 
 # --- Recados ---
@@ -353,9 +363,12 @@ func senalar() -> void:
 func meta() -> Node3D:
 	if destino() == _j.mapa:
 		return meta_aqui()
+	var a := destino()
+	if puertas.all(func(p): return p[0]["a"] != a):
+		a = Mapas.TODOS[a].get("por", a)              # hay sitios a los que se llega por otro
 	var mejor: Node3D = null
 	for p in puertas:
-		if p[0]["a"] == destino() and abierta(p[0]) and (mejor == null or p[1].position.distance_to(_j.jugador.position) < mejor.position.distance_to(_j.jugador.position)):
+		if p[0]["a"] == a and abierta(p[0]) and (mejor == null or p[1].position.distance_to(_j.jugador.position) < mejor.position.distance_to(_j.jugador.position)):
 			mejor = p[1]
 	return mejor if mejor else puertas[0][1]          # de un pueblo a otro se pasa por el cruce
 
@@ -375,7 +388,7 @@ func _process(d: float) -> void:
 		_ahora().tiempo(d)
 	for p in puertas:
 		var a: Vector3 = p[1].position - _j.jugador.position
-		if Vector2(a.x, a.z).length() > PUERTA:
+		if Vector2(a.x, a.z).length() > PUERTA or _j.partida.capitulo > p[0].get("hasta", 99):
 			continue
 		if abierta(p[0]):
 			_viajar(p[0])

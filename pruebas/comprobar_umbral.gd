@@ -168,7 +168,9 @@ func segunda() -> void:
 		await viaja()
 	var l := Gremios.RONDAS.filter(func(r): return r.get("desde", 2) <= 7)
 	j.partida.oficio.rondas = l.size() - 2
+	j.partida.capitulo = 8                  # que ofrezca una ronda y no el capítulo que sigue
 	await habla(j.maestro)
+	j.partida.capitulo = 7
 	ver("la ronda lleva a la Escalera", j.mision.paso == Mision.Paso.RONDA and j._meta() == j.cronica.puertas[5][1], j.interfaz._meta.text)
 	await viaja(5)
 	for i in 3: await habla(j.vecino("Orvan"))

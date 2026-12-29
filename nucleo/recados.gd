@@ -84,4 +84,17 @@ const TODOS := {
 		["Orvan", ["Ese mirlo que os guio se me ha posado en el hombro y no se va. Canta cosas que no conozco.", "No es de aquí. No debería quedarse donde nada cambia. ¿Sabéis de quién es?"], "Lleva el mirlo a Oriana, en Cantalba"],
 		["Oriana", ["¡Tú! Tú eras el que desafinaba. Tres lunas… cien años… qué más da. Ven aquí, sinvergüenza.", "Dile al del farol que cuando oiga cantar al amanecer, ese es él dando las gracias. Desafina. Lo reconocerá."], "Cuéntale a Orvan lo del mirlo"],
 		["Orvan", ["¿Al amanecer? Aquí no amanece. … Aunque hoy, hacia arriba, había una raya clara.", "He oído algo. Desafinaba mucho. Era él."], ""]]},
+	# La Cumbre
+	"sopa": {"nombre": "Un plato de más", "capitulo": 8, "desde": 0, "exp": 520, "premio": "punto", "pasos": [
+		["Tabernero", ["¿Vas a subir a ver al gigante? Entonces no ha comido en cien años. Eso no puede ser.", "Pero para una boca así me falta olla. Hay un cocinero en el Valle Quieto que tiene una enorme. Pídesela."], "Pide la olla a Hilario, en el Valle Quieto"],
+		["Hilario", ["¿Prestar la olla? ¿La mía? … ¿Para alguien que lleva cien años sin cenar? Toma. Llévatela. Y la cuchara de vidrio también.", "Que sople. Que siempre se queman por no soplar."], "Lleva la olla al tabernero del cruce"],
+		["Tabernero", ["Ahora sí. Sal de Ginés, pan de Justa y la olla de Hilario. Esta sopa la ha hecho medio reino.", "Déjamela a mí: Orvan dice que la sube él. En cubos. De uno en uno."], ""]]},
+	"etiquetas": {"nombre": "Cada cosa a su casa", "capitulo": 8, "desde": 1, "exp": 560, "premio": "punto", "pasos": [
+		["Marina", ["Han vuelto las cosas, pero revueltas. Yo tengo un yelmo de Altaguarda y tres nidos. ¿A quién le falta una puerta azul?", "Empieza por el yelmo. Es de Sancho, seguro: huele a siesta."], "Lleva el yelmo a Sancho, en Altaguarda"],
+		["Sancho", ["¡Mi segundo mejor yelmo! A mí me ha llegado un delantal granate. Precioso, pero no es de mi talla.", "¿Puedes llevárselo a su dueña? Dile que me lo he probado solo una vez."], "Lleva el delantal a Águeda, en Claraluz"],
+		["Águeda", ["¡Mi delantal bueno! ¿Que se lo ha probado un guardia? ¿Y qué tal le quedaba?", "Pues aquí hay una puerta azul que no es de nadie. La he puesto en la tapia. No da a ningún sitio, pero alegra."], ""]]},
+	"colgar": {"nombre": "Algo que mirar", "capitulo": 8, "desde": 1, "exp": 600, "premio": "punto", "pasos": [
+		["El Coloso", ["«Está todo … muy … vacío. Me gusta. Pero no sé … qué mirar».", "«Había una niña … que hacía canicas. Pregúntale … qué se mira … cuando no se guarda nada»."], "Pregunta a Mencía, en Claraluz, qué puede mirar el Coloso"],
+		["Mencía", ["¡Pues por la ventana! ¡Si vive en el sitio más alto del mundo!", "Dale esta. Es la más grande que me ha salido. No es para guardarla, ¿eh? Es para mirar a través."], "Lleva la canica al Coloso, en La Cumbre"],
+		["El Coloso", ["Se la pone delante del ojo con dos dedos, con muchísimo cuidado, y mira hacia abajo.", "«Hay … gente». Se queda callado mucho rato. «Se mueven … todos. … Qué bien»."], ""]]},
 }

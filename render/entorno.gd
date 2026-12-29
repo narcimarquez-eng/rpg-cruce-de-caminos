@@ -13,7 +13,9 @@ const HDRI := "res://assets/hdri/kloppenheim_06_puresky.hdr"
 @export var niebla := Color(0.60, 0.63, 0.70)
 @export var niebla_densidad := 0.0046
 @export var umbral := false            ## el cielo de dentro de la grieta, teñido sobre el mismo HDRI
+@export var alba := 0.0                ## dentro de la grieta: cuánto ha amanecido
 var ambiente: Environment
+var cielo_dentro: ShaderMaterial
 var sol: DirectionalLight3D
 @export var sombra := 1.0              ## cuánta luz del cielo llega a lo que está en sombra
 
@@ -31,6 +33,8 @@ func _ready() -> void:
 		u.set_shader_parameter("hdri", p.panorama)
 		u.set_shader_parameter("ruido", load("res://assets/terreno/ruido.png"))
 		u.set_shader_parameter("energia", cielo)
+		u.set_shader_parameter("alba", alba)
+		cielo_dentro = u
 		e.sky.sky_material = u
 	e.sky.radiance_size = Sky.RADIANCE_SIZE_256
 	e.sky_rotation.y = 0.0 if umbral else deg_to_rad(giro)

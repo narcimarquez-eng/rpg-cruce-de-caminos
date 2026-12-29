@@ -19,6 +19,8 @@ const SITIOS := {
 	"escalera": {"nombre": "La Escalera: la sala de los Doce", "mapa": "umbral", "paso": Mision.Paso.DOCE, "van": 3, "en": Vector2(0, 27)},
 	"noche": {"nombre": "La Escalera: el paso oscuro", "mapa": "umbral", "paso": Mision.Paso.CANTO, "van": 3, "en": Vector2(-33, 17)},
 	"vharek": {"nombre": "La Escalera: pelea final", "mapa": "umbral", "paso": Mision.Paso.VHAREK, "van": 3, "en": Vector2(0, -36)},
+	"almacen": {"nombre": "La Cumbre: el almacén", "mapa": "cumbre", "paso": Mision.Paso.BALANZA, "van": 3, "en": Vector2(0, 27)},
+	"coloso": {"nombre": "La Cumbre: el Coloso", "mapa": "cumbre", "paso": Mision.Paso.COLOSO, "van": 3, "en": Vector2(0, -13.5)},
 }
 
 ## Una partida que no se guarda, ya con oficio y armadura para lo que se va a ver.
@@ -26,8 +28,8 @@ static func montar(cual: String) -> Partida:
 	var s: Dictionary = SITIOS[cual]
 	var p := Partida.nueva(quien, s.get("paso", Mision.Paso.MAESTRIA), false)
 	p.mapa = s["mapa"]
-	p.capitulo = 7 if s["mapa"] == "umbral" else 6 if "paso" in s else Mision.ULTIMO_CAPITULO
-	p.grado = "A" if s["mapa"] == "umbral" or not "paso" in s else "B"
+	p.capitulo = 8 if s["mapa"] == "cumbre" else 7 if s["mapa"] == "umbral" else 6 if "paso" in s else Mision.ULTIMO_CAPITULO
+	p.grado = "SR" if s["mapa"] == "cumbre" or not "paso" in s else "A" if s["mapa"] == "umbral" else "B"
 	p.conocidos = Heroes.ORDEN.filter(func(h): return h != quien)
 	p.aliado = p.conocidos[0]
 	p.juntos = p.conocidos.slice(0, s.get("van", 0))

@@ -3,6 +3,7 @@ shader_type sky;
 uniform sampler2D hdri : filter_linear, source_color, repeat_enable;
 uniform sampler2D ruido : filter_linear_mipmap, repeat_enable;
 uniform float energia = 0.7;
+uniform float alba = 0.0;            // de noche violeta a amanecer
 const vec3 OJO = vec3(0.10, 0.37, -0.92);
 
 float azar(vec3 p) {
@@ -31,5 +32,12 @@ void sky() {
 	vec3 c = floor(d * 170.0);
 	float e = azar(c);
 	col += vec3(0.85, 0.85, 1.0) * step(0.9965, e) * smoothstep(0.0, 0.35, d.y) * (1.0 - clamp(brazos * 2.0, 0.0, 1.0)) * fract(e * 971.0);
+	if (alba > 0.0) {                    // clarea por el norte: rosa abajo, oro donde estaba el ojo y azul arriba
+		float norte = 0.5 - 0.5 * d.z / max(length(d.xz), 0.001);
+		vec3 dia = mix(vec3(1.05, 0.56, 0.36), vec3(0.20, 0.27, 0.52), smoothstep(-0.05, 0.62, d.y));
+		dia = mix(vec3(0.42, 0.33, 0.52), dia, 0.35 + 0.65 * norte) + vec3(0.95, 0.62, 0.42) * nube * 0.34 * (0.4 + norte);
+		dia = dia * 0.84 + vec3(1.0, 0.72, 0.38) * pow(smoothstep(1.3, 0.0, r), 3.0) * 1.1;
+		col = mix(col, dia, alba);
+	}
 	COLOR = col * energia;
 }

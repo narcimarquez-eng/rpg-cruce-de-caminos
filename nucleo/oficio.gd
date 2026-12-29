@@ -12,13 +12,13 @@ const DOTES := {
 	"ingenio": {"nombre": "Ingenio", "dice": "Habilidades: +6 % de daño y −6 % de espera"},
 }
 const TOPE_DOTE := 10
-const TOPES := [2, 5, 8, 11, 20]              ## nivel máximo en cada rango: para seguir hay que ascender
-const HABILIDADES := [1, 1, 2, 2, 3]          ## cuántas se conocen en cada rango
+const TOPES := [2, 5, 8, 11, 20, 30]              ## nivel máximo en cada rango: para seguir hay que ascender
+const HABILIDADES := [1, 1, 2, 2, 3, 3]          ## cuántas se conocen en cada rango
 const RANGOS := {
-	"darian": ["Sin oficio", "Escudero", "Caballero", "Paladín", "Maestro del Yunque"],
-	"aelis": ["Sin oficio", "Batidora", "Cazadora", "Rastreadora mayor", "Ojo del Halcón"],
-	"zuri": ["Sin oficio", "Acechadora", "Sombra", "Filo nocturno", "Garra del Halcón"],
-	"lyra": ["Sin oficio", "Aprendiz del Velo", "Tejedora de luz", "Hechicera", "Guarda del Velo"],
+	"darian": ["Sin oficio", "Escudero", "Caballero", "Paladín", "Maestro del Yunque", "Guardián del Umbral"],
+	"aelis": ["Sin oficio", "Batidora", "Cazadora", "Rastreadora mayor", "Ojo del Halcón", "Guardiana del Umbral"],
+	"zuri": ["Sin oficio", "Acechadora", "Sombra", "Filo nocturno", "Garra del Halcón", "Guardiana del Umbral"],
+	"lyra": ["Sin oficio", "Aprendiz del Velo", "Tejedora de luz", "Hechicera", "Guarda del Velo", "Guardiana del Umbral"],
 }
 
 var heroe := "darian"
@@ -70,7 +70,9 @@ func dano() -> float: return 1.0 + 0.06 * dotes["fuerza"] + 0.05 * rango
 func vida() -> float: return 10.0 * dotes["vigor"] + 8.0 * rango
 func aguante() -> float: return 1.0 - 0.05 * dotes["temple"]
 func poder() -> float: return 1.0 + 0.06 * dotes["ingenio"]
-func espera() -> float: return 1.0 - 0.06 * dotes["ingenio"]
+func espera() -> float: return (1.0 - 0.06 * dotes["ingenio"]) * (0.8 if es_guardian() else 1.0)
+## El último rango: todas sus habilidades vuelven antes.
+func es_guardian() -> bool: return rango == TOPES.size() - 1
 
 func guardar(c: ConfigFile) -> void:
 	for n in ["nivel", "experiencia", "puntos", "rango", "rondas"]:

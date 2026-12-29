@@ -14,7 +14,7 @@ La idea: un cruce tiene cuatro caminos y la historia, cuatro héroes. Cada uno l
 | 10c | Claraluz, el lago de las vidrieras: prólogo de Lyra, capítulo V para los cuatro con Nerthul, colores que se apagan y vuelven, la luz de los seis espejos, reliquia del prisma y recados entre cinco pueblos. Los cuatro héroes empiezan ya en su pueblo | Hecho |
 | 11 | El Valle Quieto, donde se paró el tiempo: capítulo VI para los cuatro, tres Sellos con sus Guardianes (Ondar, Fresno y Valdemar), un héroe más en cada uno hasta ir los cuatro juntos, armaduras de grado B y recados entre seis mapas. Pradera nueva con caminos de dos rodadas | Hecho |
 | 12 | La Escalera, dentro de la grieta: capítulo VII para los cuatro héroes juntos, la sala de los Doce y cuatro salas (la deuda, el canto, el color y las horas) con reglas propias, Nocturna, Vharek en la cima, armaduras de grado A y recados que vuelven a los pueblos. «Probar mapas» en la portada, para ir derecho a cualquier sitio y ver los fps | Hecho |
-| 13 | Quinto ascenso, a Guardián; grado SR y el Guardián Colosal | Pendiente |
+| 13 | Lo que guarda el Coloso: capítulo VIII y final para los cuatro. Una promesa en cada pueblo, la armadura de grado SR que forja el herrero con lo que dan entre todos, La Cumbre con su balanza y su puente, el Guardián Colosal (se arrodilla, encierra a los compañeros, sus ondas se saltan), el quinto ascenso a Guardián, un final propio para cada héroe y tres recados para después | Hecho |
 
 ## El oficio
 Los Doce Guardianes empezaron de aprendices en los gremios, y el héroe sigue sus pasos.
@@ -30,6 +30,9 @@ Los Doce Guardianes empezaron de aprendices en los gremios, y el héroe sigue su
 - La trama de cada pueblo es propia: parte de *Crónicas del Umbral Roto*, pero no la copia.
 
 ## Dónde se toca cada cosa
+- La Escalera y La Cumbre comparten la piedra, la niebla y las islas (`mundo/salas.gd`); lo propio de cada una está en `mundo/escalera.gd` y `mundo/cumbre.gd`, y sus medidas en `mundo/plano_*.gd` y `herramientas/generar_*.py`.
+- El final: textos en `nucleo/guardado.gd`, lo que pasa en `nucleo/capitulos/cap_cumbre.gd` y la hoja del «Fin» en `ui/menu.gd`. El Coloso pelea en `entidades/coloso.gd`, con sus ondas (`onda.gd`) y lo que cae del cielo (`caida.gd`); se modela y anima en `herramientas/blender/coloso.py`.
+- Las promesas de los pueblos se guardan en `Partida.promesas`.
 - Versión web: `GODOT=… bash herramientas/web.sh` deja `pagina/`. `repartir_pck.py` separa lo común de las texturas de cada formato, para no subir el juego dos veces.
 - Mapas, puertas y vecinos: `nucleo/mapas.gd`. Qué casas y piezas lleva cada uno: `mundo/plano_*.gd`.
 - Capítulos y prólogos: textos y peleas en `nucleo/calallave.gd`, `nucleo/altaguarda.gd`, `nucleo/cantalba.gd`, `nucleo/claraluz.gd` y `nucleo/valle.gd`; lo que pasa, en `nucleo/capitulos/`. Un pueblo nuevo es otro archivo de cada, y se suma a `caps` en `nucleo/cronica.gd`.

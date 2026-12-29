@@ -49,6 +49,10 @@ func montar(_p: int) -> void: pass
 func llegada(_p: int) -> Array: return []
 func charla(_v: Node3D) -> Array: return []
 func mirar(_n: Punto) -> Array: return []
+## Pone en otro mapa lo que pide el paso.
+func montar_fuera(_p: int) -> void: pass
+## Después de las palabras del gremio.
+func cierre() -> void: pass
 ## Lo que cambia en otro mapa mientras dura el capítulo.
 func fuera(_v: Node3D) -> Array: return []
 ## Lo que dice un héroe que espera, si no se une como siempre.

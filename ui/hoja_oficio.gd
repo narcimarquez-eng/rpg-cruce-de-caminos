@@ -57,7 +57,7 @@ func _montar() -> void:
 	v.add_child(b)
 	var aviso := "%d / %d de experiencia" % [o.experiencia, o.falta()]
 	if o.en_tope():
-		aviso = "Has llegado a lo más alto de tu oficio… por ahora" if o.rango == Oficio.TOPES.size() - 1 else "Para subir más tienes que ascender en tu gremio" if o.rango else "Para subir más necesitas un gremio que te enseñe"
+		aviso = "Has llegado a lo más alto de tu oficio" if o.rango == Oficio.TOPES.size() - 1 else "Para subir más tienes que ascender en tu gremio" if o.rango else "Para subir más necesitas un gremio que te enseñe"
 	v.add_child(_letra(aviso, 19, true))
 	var caja: BoxContainer = HBoxContainer.new() if dos else VBoxContainer.new()
 	caja.add_theme_constant_override("separation", 34 if dos else 12)
@@ -139,6 +139,11 @@ func _habilidades(o: Oficio, ancho: float) -> Control:
 		l.custom_minimum_size.x = ancho
 		v.add_child(l)
 		n.modulate.a = 1.0 if sabe else 0.55
+	if o.es_guardian():
+		var g := _letra("Juramento entre todos", 23)
+		g.add_theme_color_override("font_color", Tema.ORO)
+		v.add_child(g)
+		v.add_child(_letra("Tus habilidades vuelven un 20 % antes", 18, true))
 	for r in _jugador.reliquias:
 		var n := _letra("Reliquia: " + Reliquias.TODAS[r]["nombre"], 23)
 		n.add_theme_color_override("font_color", Tema.ORO)

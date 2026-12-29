@@ -22,6 +22,9 @@
 | Zorro del Umbral (`demonio_zorro`) | `enemigos-demonios` | Repositorio propio, sin licencia declarada |
 | Orvan (`velador`) y armaduras de grado A (`fenix`, `alba`, `jade`, `escarcha`) | `Mundos-2.0` | Repositorio propio, sin licencia declarada |
 | Escaleras, antepechos, muros, columnas, sillas, puerta, prismas, losas del reloj e islas de la Escalera | Modelados con Blender (`herramientas/blender/umbral.py`) para este juego; versiones sueltas en `Mundos-2.0/glb/umbral` | — |
+| Armaduras de grado SR (`dragon`, `estelar`, `carmesi`, `serafin`) | `Mundos-2.0` | Repositorio propio, sin licencia declarada |
+| El Guardián Colosal, con su esqueleto y sus animaciones | Modelado y animado con Blender (`herramientas/blender/coloso.py`) para este juego | — |
+| Estantes, montones, puente, balanza, pesas, cárceles de cristal y aro de los sellos de La Cumbre | Modelados con Blender (`herramientas/blender/cumbre.py`) para este juego; versiones sueltas en `Mundos-2.0/glb/umbral` | — |
 | Cielo, niebla y grieta de la Escalera | Hechos por código para este juego, sobre el HDRI `kloppenheim_06_puresky` de Poly Haven (CC0) | — |
 | Tejido de lino: `rough_linen` | Poly Haven | CC0 1.0 |
 | Ermita, vidrieras, horno y juncos | Hechos por código para este juego | — |

@@ -149,7 +149,7 @@ func _empezar() -> void:
 	var entra := _entrada()
 	jugador.position = _suelo(entra)
 	jugador._firme = jugador.position
-	var al_cruce := (Vector2.ZERO if mapa == "cruce" else Vector2(0, -60) if mapa == "umbral" else Vector2(2, -4)) - entra      # en la Escalera, siempre hacia la cima
+	var al_cruce := (Vector2.ZERO if mapa == "cruce" else Vector2(0, -60) if mapa in ["umbral", "cumbre"] else Vector2(2, -4)) - entra      # en la Escalera, siempre hacia la cima
 	jugador.modelo.rotation.y = atan2(al_cruce.x, al_cruce.y)
 	camara.giro = atan2(-al_cruce.x, -al_cruce.y)
 	jugador.reset_physics_interpolation()
@@ -197,10 +197,16 @@ func _entrada() -> Vector2:
 		return aqui
 	if mapa == "cruce" and partida.paso <= Mision.Paso.ESQUIRLA:
 		return jugador.heroe["camino"]
+	if mapa == "umbral" and viene_de == "cruce" and _arriba():
+		return Vector2(0, -46)
 	for f in Mapas.TODOS[mapa]["puertas"]:
-		if f["a"] == viene_de:
+		if f["a"] == viene_de or (viene_de in Mapas.TODOS and f["a"] == Mapas.TODOS[viene_de].get("por", "")):
 			return f["llega"]
 	return Mapas.TODOS[mapa]["salida"]
+
+## Con el broche de Vharek, la grieta deja en lo alto de la Escalera a quien va a La Cumbre.
+func _arriba() -> bool:
+	return partida.paso >= Mision.Paso.SUBE and partida.paso <= Mision.Paso.CASA or (partida.paso == Mision.Paso.RONDA and ronda().get("mapa") == "cumbre")
 
 ## El trabajo que toca de los que se repiten.
 func ronda() -> Dictionary:
@@ -248,6 +254,17 @@ func _probar(cual: String) -> void:
 		viene_de = ""
 		directo = true
 		get_tree().reload_current_scene())
+
+## La historia ha terminado: el final, y después se puede seguir.
+func _terminar(cuenta: Array) -> void:
+	await get_tree().create_timer(3.4).timeout
+	while interfaz.hablando() or get_tree().paused:
+		await get_tree().process_frame
+	get_tree().paused = true
+	tactil.soltar()
+	interfaz.visible = false
+	sonido.aviso("logro")
+	menu.final(cuenta, partida)
 
 func _salir() -> void:
 	Muestra.activa = false
@@ -321,7 +338,7 @@ func _orco() -> void:
 		mision.orco_caido())
 
 func _enemigo(que: String, donde: Vector2, rumbo: float, dureza := 1.0) -> Enemigo:
-	var e := Enemigo.new(que, dureza)
+	var e: Enemigo = Coloso.new(que, dureza) if Bestiario.FICHAS[que].get("clase") == "coloso" else Enemigo.new(que, dureza)
 	e.objetivo = jugador
 	e.position = _suelo(donde)
 	e.modelo.rotation.y = rumbo
@@ -568,10 +585,10 @@ func _process(_d: float) -> void:
 		var q: ValleQuieto = mundo.get_node("Quieto")
 		sonido.olas(1.0 - smoothstep(6.0, 55.0, Vector2(p.x, p.z).distance_to(PlanoValle.SALTO)) if q.corre else 0.0)
 	else:
-		sonido.olas(0.5 * (1.0 - smoothstep(0.3, 2.6, p.y)) if mapa == "claraluz" else 1.0 - clampf((18.0 - p.z) / 55.0, 0.0, 1.0) if Terreno.mar > -INF and mapa != "umbral" else 0.0)
+		sonido.olas(0.5 * (1.0 - smoothstep(0.3, 2.6, p.y)) if mapa == "claraluz" else 1.0 - clampf((18.0 - p.z) / 55.0, 0.0, 1.0) if Terreno.mar > -INF and not mapa in ["umbral", "cumbre"] else 0.0)
 	var cerca := _cercano()
 	tactil.hay_quien = cerca != null and jugador.vida.viva()
-	tactil.toca = cerca is Punto and cerca.nombre in ["Campana", "Espejo", "Piedra", "Compuerta", "Losa", "Arca", "Prisma"]
+	tactil.toca = cerca is Punto and cerca.nombre in ["Campana", "Espejo", "Piedra", "Compuerta", "Losa", "Arca", "Prisma", "Prisión", "Pesa"]
 
 ## En vertical o pantalla dividida, botones y letra conservan el tamaño del dedo.
 func _escalar() -> void:

@@ -157,4 +157,9 @@ const FICHAS := {
 		"quieto": "Idle", "anda": "Walk", "paso": 1.7, "ataca": "Attack", "desde": 0.4, "ritmo": 1.05, "impacto": 0.86, "fin": 1.65, "empuje": 4.0,
 		"otro": {"ataca": "SpecialSkill", "desde": 0.2, "ritmo": 0.95, "impacto": 1.15, "fin": 2.2, "area": 6.2, "dano": 62.0, "empuje": 0.0},
 		"descanso": 0.9, "entereza": 3.8, "pasos": 2.0, "tono": 0.42, "peso": 1.6, "exp": 1200},
+	# El último. `clase`: tiene su propia manera de pelear (entidades/coloso.gd)
+	"coloso": {"nombre": "El Guardián Colosal", "clase": "coloso", "modelo": "coloso", "escala": 1.0, "vida": 18500.0, "radio": 1.7, "alto": 5.0,
+		"ver": 9.0, "correa": 60.0, "alcance": 5.0, "vel": 2.7, "vuelve": 2.4, "dano": 58.0, "aviso": Color(1.0, 0.55, 0.15),
+		"quieto": "Idle", "anda": "Walk", "paso": 2.6, "ataca": "Attack", "desde": 0.0, "impacto": 1.3, "fin": 2.4, "empuje": 0.0,
+		"descanso": 1.1, "entereza": 99.0, "pasos": 2.0, "tono": 0.30, "peso": 2.4, "exp": 1600},
 }

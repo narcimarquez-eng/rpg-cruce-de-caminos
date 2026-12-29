@@ -22,9 +22,11 @@ enum Paso { LLEGADA, ESQUIRLA, INICIO, CAZA, VUELVE, HECHA,
 	SENDA, HILARIO, CASCADA, RENOS, ONDAS, ONDAR, SELLO_1, BOSQUE, COMPUERTAS, FRESNO, SELLO_2,
 	TORRE, LOSAS, UMBRAS, VALDEMAR, SELLO_3, SOPA, FRAGUA, CIERRE,
 	# Capítulo VII (la Escalera, dentro de la grieta)
-	ABISMO, VELADOR, ECOS, DOCE, ARCAS, CANTO, COLOR, HORAS, RELEVO, CERROJO, ARMERIA, VHAREK, JURAMENTO, BAJADA }
+	ABISMO, VELADOR, ECOS, DOCE, ARCAS, CANTO, COLOR, HORAS, RELEVO, CERROJO, ARMERIA, VHAREK, JURAMENTO, BAJADA,
+	# Capítulo VIII (La Cumbre)
+	PROMESAS, FORJA, SUBE, GUARDAS, BALANZA, COLOSO, SOLTAR, CASA }
 
-const ULTIMO_CAPITULO := 7
+const ULTIMO_CAPITULO := 8
 
 const HERRERO := {
 	Paso.LLEGADA: ["¿Has oído eso? Lobos, y a pleno día. Desde que se abrió la grieta no hay camino seguro."],
@@ -115,13 +117,13 @@ func conversado() -> bool:
 
 func poner(p: Paso) -> void:
 	paso = p
-	var t: String = METAS.get(p, Calallave.METAS.get(p, Altaguarda.METAS.get(p, Cantalba.METAS.get(p, Claraluz.METAS.get(p, Valle.METAS.get(p, Umbral.METAS.get(p, "Vuelve con tu gremio, junto al pozo")))))))
+	var t: String = METAS.get(p, Calallave.METAS.get(p, Altaguarda.METAS.get(p, Cantalba.METAS.get(p, Claraluz.METAS.get(p, Valle.METAS.get(p, Umbral.METAS.get(p, Guardado.METAS.get(p, "Vuelve con tu gremio, junto al pozo"))))))))
 	if p == Paso.RONDA:
 		t = ronda
 	elif en_trabajo():
 		t = Gremios.TRABAJOS[trabajo()]["meta"]
 	elif p == Paso.MAESTRIA and capitulo < ULTIMO_CAPITULO:
-		t = {5: "El arco del prado se ha encendido: habla con tu gremio", 6: "La grieta ha bajado hasta el prado: habla con tu gremio"}.get(capitulo, "Ha llegado una carta: habla con tu gremio")
+		t = {5: "El arco del prado se ha encendido: habla con tu gremio", 6: "La grieta ha bajado hasta el prado: habla con tu gremio", 7: "En el pueblo las cosas se caen hacia arriba: habla con tu gremio"}.get(capitulo, "Ha llegado una carta: habla con tu gremio")
 	elif p == Paso.HECHA:
 		t = t % Gremios.MAESTROS[gremio]["nombre"].get_slice(",", 0)
 	objetivo.emit(t)

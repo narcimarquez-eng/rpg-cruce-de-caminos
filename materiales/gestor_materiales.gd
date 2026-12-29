@@ -38,6 +38,7 @@ const _SUPERFICIES := {
 	"paja": ["paja", 0.9, Color(0.86, 0.74, 0.56)], "corteza": ["corteza", 2.0, Color(0.74, 0.64, 0.50)],
 	"carbon": ["corteza", 2.0, Color(0.36, 0.30, 0.27)], "sillar": ["revoco", 1.1, Color(0.50, 0.48, 0.45)], "pena": ["roca", 0.8, Color(0.78, 0.80, 0.80)],
 	"sillar_viejo": ["revoco", 1.1, Color(0.36, 0.34, 0.37)], "pena_umbral": ["roca", 0.5, Color(0.62, 0.50, 0.74)],
+	"coloso_claro": ["roca", 0.9, Color(0.95, 0.90, 0.80)], "coloso": ["roca", 0.9, Color(0.60, 0.58, 0.62)],
 	"cTeja2": ["paja", 0.9, Color(1.0, 0.92, 0.78)],
 }
 const VIDRIOS := {"vid_ambar": Color(1.0, 0.62, 0.16), "vid_verde": Color(0.25, 0.85, 0.36), "vid_azul": Color(0.20, 0.48, 1.0)}
@@ -160,6 +161,12 @@ static func _crear(nombre: String, metros: bool) -> Material:
 			m.emission_enabled = true
 			m.emission = Color(0.66, 0.34, 1.0)
 			m.emission_energy_multiplier = 0.25
+		"corazon":                                               # lo que late dentro del Coloso
+			m.vertex_color_use_as_albedo = false
+			m.albedo_color = Color(0.55, 0.30, 0.10)
+			m.emission_enabled = true
+			m.emission = Color(1.0, 0.62, 0.22)
+			m.emission_energy_multiplier = 1.6
 		"luz_torre":
 			m.vertex_color_use_as_albedo = false
 			m.albedo_color = Color(0.40, 0.40, 0.44)

@@ -93,6 +93,30 @@ func pausa() -> void:
 		_boton(v, "Probar otro mapa", _pruebas)
 	_boton(v, "Ir a la portada", func(): salir.emit())
 
+## El final de la historia de un héroe.
+func final(cuenta: Array, p: Partida) -> void:
+	visible = true
+	en_partida = true
+	_fondo.color = Color(0.05, 0.04, 0.05, 0.78)
+	var v := _nueva(true)
+	v.add_child(Tema.titular("Fin", 58))
+	for t: String in cuenta:
+		var l := Interfaz.rotulo(t, 23)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = minf(780, _centro.size.x - 110)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(l)
+	var hechos := p.recados.keys().filter(func(r): return p.recados[r] >= Recados.TODOS[r]["pasos"].size()).size()
+	var s := Interfaz.rotulo("%s, %s   ·   Nivel %d   ·   Recados: %d de %d   ·   Reliquias: %d de %d" % [Heroes.DATOS[p.heroe]["nombre"], p.oficio.titulo(), p.oficio.nivel, hechos, Recados.TODOS.size(), p.reliquias.size(), Reliquias.TODAS.size()], 20)
+	s.modulate = Tema.ORO
+	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	s.custom_minimum_size.x = minf(780, _centro.size.x - 110)
+	v.add_child(s)
+	_hueco(v, 4)
+	_boton(v, "Seguir por los caminos", func(): continuar.emit())
+	_boton(v, "Vivirla con otro héroe", func(): salir.emit())
+
 func cerrar() -> void:
 	visible = false
 

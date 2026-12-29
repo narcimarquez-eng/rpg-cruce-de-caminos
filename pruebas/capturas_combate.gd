@@ -67,6 +67,14 @@ func _initialize() -> void:
 		Juego.partida.grado = "A" if Juego.partida.paso > Mision.Paso.ARMERIA else "B"
 		Juego.partida.conocidos = Heroes.ORDEN.filter(func(h): return h != quien)
 		for i in 4: Juego.partida.oficio.ascender()
+	if a[1].begins_with("cum_"):          # La Cumbre: cum_llega, cum_almacen, cum_pesas, cum_puente, cum_duerme, cum_barrido, cum_suelo, cum_lluvia, cum_hincado, cum_encierra, cum_alba, cum_fin, cum_herrero
+		Juego.partida.paso = {"cum_llega": Mision.Paso.GUARDAS, "cum_almacen": Mision.Paso.BALANZA, "cum_pesas": Mision.Paso.BALANZA, "cum_puente": Mision.Paso.BALANZA, "cum_alba": Mision.Paso.CASA, "cum_fin": Mision.Paso.CASA, "cum_herrero": Mision.Paso.FORJA}.get(a[1], Mision.Paso.COLOSO)
+		Juego.partida.mapa = "cruce" if a[1] in ["cum_fin", "cum_herrero"] else "cumbre"
+		Juego.partida.capitulo = 8
+		Juego.partida.grado = "A" if a[1] == "cum_herrero" else "SR"
+		Juego.partida.promesas = Guardado.PUEBLOS.keys()
+		Juego.partida.conocidos = Heroes.ORDEN.filter(func(h): return h != quien)
+		for i in 4: Juego.partida.oficio.ascender()
 	Juego.directo = not menu
 	j = load("res://nucleo/juego.tscn").instantiate()
 	root.add_child(j)
@@ -75,6 +83,58 @@ func _initialize() -> void:
 	j.tactil.visible = true
 	var p := j.jugador
 	match a[1]:
+		"cum_llega", "cum_almacen", "cum_pesas", "cum_puente", "cum_duerme", "cum_alba":
+			await calla()
+			var k: CapCumbre = j.cronica.caps[6]
+			var d: Array = {"cum_llega": [0, 45, 0.0, -0.1], "cum_almacen": [0, 24, 0.0, -0.05], "cum_pesas": [2.6, 17, 0.35, 0.0], "cum_puente": [0, 5, 0.0, -0.1], "cum_duerme": [0, -23, 0.0, 0.12], "cum_alba": [3, -21, 0.2, 0.12]}[a[1]]
+			p.position = j._suelo(Vector2(d[0], d[1]))
+			p._firme = p.position
+			p.modelo.rotation.y = d[2] + PI
+			j.camara.giro = d[2]
+			j.camara.inclinacion = d[3]
+			if a[1] in ["cum_pesas", "cum_puente"]:
+				for i in ([0, 1] if a[1] == "cum_pesas" else [0, 1, 3]): k._mover(j.cronica.puntos.filter(func(n): return n.nombre == "Pesa" and n.get_meta("cual") == i)[0])
+			await pasos(230)
+		"cum_barrido", "cum_suelo", "cum_lluvia", "cum_hincado", "cum_encierra":
+			await calla()
+			var k: CapCumbre = j.cronica.caps[6]
+			var e: Coloso = j.cronica.jefe
+			p.position = j._suelo(Vector2(1.5, -25))
+			p._firme = p.position
+			j.camara.giro = 0.15
+			j.camara.inclinacion = 0.1
+			j.camara.distancia = 6.5
+			k._jurar()
+			e._t = 4.0
+			await pasos(80)
+			match a[1]:
+				"cum_hincado": e.hincar()
+				"cum_encierra":
+					e.fase = 2
+					k._encerrar()
+					j.camara.giro = 1.35
+				_:
+					e._golpe = Coloso.GOLPES[a[1].trim_prefix("cum_")]
+					e._pega = false
+					e._haz("golpea", e._golpe["clip"])
+					e.estado = Enemigo.Estado.ATACA
+					if e._golpe["radio"] > 0.0: e._aviso.mesh = Arte.tender(e.get_world_3d(), e._donde(), e._golpe["radio"])
+			for i in {"cum_barrido": 70, "cum_suelo": 118, "cum_lluvia": 118, "cum_hincado": 100, "cum_encierra": 70}[a[1]]:
+				p.vida.curar(99)
+				await pasos(1)
+		"cum_fin":
+			await calla()
+			junto(j.maestro, 2.0, -0.7)
+			j._terminar(Guardado.FINAL + [Guardado.HEROES[quien]["fin"]])
+			for i in 400:
+				await process_frame
+				if paused: break
+		"cum_herrero":
+			await calla()
+			junto(j.herrero, 2.0, -0.6)
+			await pasos(60)
+			j.mandos.hablar.emit()
+			await pasos(110)
 		"umb_llega", "umb_sala", "umb_arcas", "umb_canto", "umb_losas", "umb_puerta", "umb_cima", "umb_prado", "umb_armadura":
 			await calla()
 			var k: CapUmbral = j.cronica.caps[5]

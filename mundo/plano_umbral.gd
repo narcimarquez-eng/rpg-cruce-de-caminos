@@ -27,6 +27,12 @@ const SALAS := {
 	"puerta": [Vector2(0, -16), 8.0, 10.0], "color": [Vector2(33, -16), 10.0, 8.0], "hora": [Vector2(33, 16), 10.0, 6.0],
 	"armeria": [Vector2(0, -27.5), 4.0, 10.0], "cima": [Vector2(0, -49), 10.5, 14.0],
 }
+## Cómo se cierra cada sala: con muros altos hacia fuera, con estantes, sin columnas o con ellas rotas.
+const ALTAS := ["deuda", "canto", "color", "hora"]
+const ESTANTES := []
+const SIN_COLUMNAS := ["armeria"]
+const ROTAS := ["cima"]
+const EJES := [17.0, -16.0]                    ## por dónde va el eje de los pasos que cruzan, al sur y al norte
 ## Por dónde se abre cada sala: hacia qué punto y con cuánto hueco.
 const HUECOS := {
 	"entrada": [[Vector2(0, 30), 3.4], [Vector2(0, 60), 2.6]], "doce": [[Vector2(0, 40), 3.4], [Vector2(0, -10), 3.4], [Vector2(-30, 17), 3.4], [Vector2(30, 17), 3.4]],
