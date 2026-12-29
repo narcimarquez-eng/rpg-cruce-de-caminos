@@ -22,7 +22,7 @@
 | Empedrado `suelo_t06` | Lámina «Texturas de suelo con piedras» (T-06), generada con Gemini por el autor del proyecto; copia en `Mundos-2.0` | Imagen propia generada con IA |
 | Fortaleza, casas, pozo, carro, leña, abrevadero, cercas, tapia, dibujos de ventanas y enredadera | Creador de Pueblos propio (`Mundos-2.0`), exportado con `herramientas/exportar_pueblo.mjs` | Repositorio propio, sin licencia declarada |
 | Taberna y poste | Generados con `herramientas/construir_casas.mjs` | Del proyecto |
-| Cabaña y farol | `Mundos-2.0` (`glb/pueblo`) | **Procedencia por confirmar** |
-| Abeto (`pinsapo`) y liquidámbar | `Mundos-2.0` (`glb/arboles`) | **Procedencia por confirmar** |
+| Cabaña y farol | `Mundos-2.0` (`glb/pueblo`) | Modelos propios generados con IA a partir de imágenes de Gemini |
+| Abeto (`pinsapo`) y liquidámbar | `Mundos-2.0` (`glb/arboles`) | Modelos propios generados con IA a partir de imágenes de Gemini |
 | Muros, revoco, madera y tejados: `stone_wall`, `clay_plaster`, `rough_wood`, `roof_slates_02`, `reed_roof_04` | Poly Haven | CC0 1.0 |
 | `wine_barrel_01`, `wooden_crate_01`, `rock_moss_set_01` | Poly Haven | CC0 1.0 |
