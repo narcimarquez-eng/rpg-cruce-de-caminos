@@ -15,6 +15,15 @@ func _initialize() -> void:
 	await pasos(60)
 	p = j.jugador
 	var h: Dictionary = p.heroe
+	# Todas sus armaduras se mueven igual que su ropa de casa
+	var ropa: Array = [quien] + Heroes.CLAVES.values().map(func(k): return h[k]["modelo"])
+	var tarda := ropa.map(func(r):
+		var m: Node3D = load("res://assets/modelos/heroes/%s.glb" % r).instantiate()
+		var ap: AnimationPlayer = m.find_children("*", "AnimationPlayer", true, false)[0]
+		var l := ["Idle", "Walk", "run", "jump", "dodge", "Hit"].map(func(c): return snappedf(ap.get_animation(c).length, 0.05))
+		m.free()
+		return l)
+	ver("las armaduras no cambian los gestos", tarda.all(func(l): return l == tarda[0]), "" if tarda.all(func(l): return l == tarda[0]) else str(ropa, tarda))
 	ver("llega por su camino", Vector2(p.position.x, p.position.z).distance_to(h["camino"]) < 1.5 and p.is_on_floor(), str(p.position))
 	ver("cuenta su llegada", j.interfaz.hablando() and not j.interfaz._quien.visible, j.interfaz._texto.text)
 	await leer()
