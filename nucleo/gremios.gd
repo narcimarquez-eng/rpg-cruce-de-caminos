@@ -48,10 +48,12 @@ const TRABAJOS := [
 ]
 const ESPERA := ["El trabajo sigue ahí fuera. Yo no me muevo de aquí."]
 const LIBRE := ["El valle no se queda limpio solo. Hay trabajo para quien tiene oficio."]
-const AVISO_RONDA := "Limpia el camino que te ha señalado tu gremio"
 ## Trabajos que se repiten cuando ya se es maestro.
 const RONDAS := [
-	{"donde": Vector2(10.4, 37), "exp": 50, "quien": [["lobo", -1.6, 0.0], ["lobo", 1.6, 0.4], ["lobo", 0.0, -2.4]]},
-	{"donde": Vector2(-39, 11.8), "exp": 60, "quien": [["saqueador", 0.0, 1.8], ["saqueador", 0.0, -1.8], ["lobo", 2.4, 0.0]]},
-	{"donde": Vector2(-17.6, -37.2), "exp": 70, "quien": [["chaman", 0.0, 0.0], ["lobo", 2.0, 2.0], ["lobo", -2.0, 2.0]]},
+	{"meta": "Limpia de lobos el camino del sur", "donde": Vector2(10.4, 37), "exp": 50, "quien": [["lobo", -1.6, 0.0], ["lobo", 1.6, 0.4], ["lobo", 0.0, -2.4]]},
+	{"meta": "Limpia el camino del oeste", "donde": Vector2(-39, 11.8), "exp": 60, "quien": [["saqueador", 0.0, 1.8], ["saqueador", 0.0, -1.8], ["lobo", 2.4, 0.0]]},
+	{"meta": "Un chamán ha vuelto al bosque: échalo", "donde": Vector2(-17.6, -37.2), "exp": 70, "quien": [["chaman", 0.0, 0.0], ["lobo", 2.0, 2.0], ["lobo", -2.0, 2.0]]},
+	# Los de Calallave salen cuando el pueblo ya es amigo (capítulo II hecho)
+	{"mapa": "calallave", "meta": "Hay ratas en la playa de Calallave", "donde": Vector2(20, 19.5), "exp": 90, "quien": [["rata", 0.0, 0.0], ["rata", 2.8, 0.6], ["rata", -2.8, 0.4], ["cobradora", 0.0, -3.0]]},
+	{"mapa": "calallave", "meta": "Los ahogados han vuelto a la cala de Calallave", "donde": Vector2(-44, 20), "exp": 110, "quien": [["ahogado", 0.0, 0.0], ["ahogado", 3.2, 0.4], ["ahogado", -3.2, 0.6]]},
 ]

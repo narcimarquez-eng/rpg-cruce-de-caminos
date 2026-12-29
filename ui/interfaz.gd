@@ -18,6 +18,7 @@ var _boton_oficio := Button.new()
 var _avisos: Array = []        ## los que esperan su turno
 var _nombre := rotulo("", 21)
 var _meta := rotulo("", 21)
+var _recados := rotulo("", 18)
 var _aviso := Tema.titular("", 46)
 var fps := rotulo("", 17)
 var marca := Marca.new()
@@ -50,6 +51,9 @@ func _ready() -> void:
 	add_child(_nivel)
 	_meta.position = Vector2(22, 84)
 	add_child(_meta)
+	_recados.position = Vector2(22, 114)
+	_recados.modulate.a = 0.85
+	add_child(_recados)
 	add_child(marca)
 	_boton_pausa()
 	fps.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -124,6 +128,10 @@ func objetivo(t: String) -> void:
 	_meta.text = t
 	_meta.modulate = Color(1.6, 1.4, 0.9)
 	create_tween().tween_property(_meta, "modulate", Color.WHITE, 1.5)
+
+## Los recados a medias, debajo del objetivo.
+func recados(l: Array) -> void:
+	_recados.text = "\n".join(l.map(func(t: String): return "·  " + t))
 
 func aviso(t: String, dura := 2.0) -> void:
 	_avisos.append([t, dura])
@@ -220,7 +228,7 @@ func ayuda() -> void:
 			if DisplayServer.is_touchscreen_available() else \
 			"WASD: moverte   ·   Clic o J: atacar   ·   Q, R, T: habilidades   ·   O: oficio   ·   C: esquivar   ·   Espacio: saltar   ·   E: hablar   ·   Arrastra: mirar", 21)
 	l.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	l.offset_top = 124
+	l.offset_top = 124 if _recados.text == "" else 196
 	l.offset_left = 24
 	l.offset_right = -24
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -29,9 +29,9 @@ def curva(p, n=14):
         for t in np.arange(n) / n: o.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
     return np.array(o + [p[-2]])
 CURVAS = [curva(c) for c in CAMINOS]
-def distancia(x, z):
+def distancia(x, z, curvas=None):
     d = np.full(x.shape, 1e9)
-    for c in CURVAS:
+    for c in curvas or CURVAS:
         for a, b in zip(c, c[1:]):
             v = b - a; t = np.clip(((x - a[0]) * v[0] + (z - a[1]) * v[1]) / (v @ v), 0, 1); d = np.minimum(d, np.hypot(x - a[0] - t * v[0], z - a[1] - t * v[1]))
     return d

@@ -1,11 +1,12 @@
 shader_type spatial;
-// Terreno: 4 capas PBR fundidas por altura. Capas: 0 hierba, 1 tierra, 2 roca, 3 empedrado.
+// Terreno: 4 capas PBR fundidas por altura. Capas: 0 hierba, 1 tierra (o arena, la 4), 2 roca, 3 empedrado.
 // El relieve se aplica en el vértice desde un mapa de alturas (una sola malla repetida por trozos).
 
 uniform sampler2DArray color_altura : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray nra : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform highp sampler2D alturas : filter_nearest, repeat_disable;
-uniform sampler2D control : filter_linear, repeat_disable;      // R distancia al camino/6 m, G roca, B bosque, A aldea
+uniform sampler2D control : filter_linear, repeat_disable;      // R distancia al camino/6 m, G roca, B bosque, A aldea o playa
+uniform float arena = 0.0;        // 1: costa, con arena en vez de tierra
 uniform sampler2D ruido : filter_linear_mipmap, repeat_enable;
 uniform float celda = 0.5;        // metros entre muestras del mapa de alturas
 uniform float hueco = 0.0;        // la malla lejana se hunde bajo la cercana
@@ -36,6 +37,7 @@ void vertex() {
 
 // Dos lecturas con desplazamientos al azar según una zona de ruido: la textura deja de formar rejilla.
 void capa(int i, vec2 xz, float zona, out vec4 a, out vec4 b) {
+	float lam = i == 1 && arena > 0.5 ? 4.0 : float(i);
 	vec2 uv = xz / tamano_m[i];
 	vec2 dx = dFdx(uv), dy = dFdy(uv);
 	float l = zona * 9.0;
@@ -45,12 +47,12 @@ void capa(int i, vec2 xz, float zona, out vec4 a, out vec4 b) {
 	float f = abs(l - par);
 	vec2 o1 = sin(vec2(3.0, 7.0) * (par + float(i) * 5.0));
 	vec2 o2 = sin(vec2(3.0, 7.0) * (impar + float(i) * 5.0));
-	vec4 a1 = textureGrad(color_altura, vec3(uv + o1, float(i)), dx, dy);
-	vec4 a2 = textureGrad(color_altura, vec3(uv + o2, float(i)), dx, dy);
+	vec4 a1 = textureGrad(color_altura, vec3(uv + o1, lam), dx, dy);
+	vec4 a2 = textureGrad(color_altura, vec3(uv + o2, lam), dx, dy);
 	float m = i == 3 ? 0.12 : 0.2;      // en el empedrado, franja estrecha: no parte los cantos
 	f = smoothstep(0.5 - m, 0.5 + m, f + (i == 3 ? 0.22 : 0.28) * (a2.a - a1.a));
 	a = mix(a1, a2, f);
-	b = mix(textureGrad(nra, vec3(uv + o1, float(i)), dx, dy), textureGrad(nra, vec3(uv + o2, float(i)), dx, dy), f);
+	b = mix(textureGrad(nra, vec3(uv + o1, lam), dx, dy), textureGrad(nra, vec3(uv + o2, lam), dx, dy), f);
 }
 
 void fragment() {
@@ -68,6 +70,7 @@ void fragment() {
 	w.w = (1.0 - smoothstep(0.9, 2.0, d)) * mix(0.35, 1.0, smoothstep(0.12, 0.42, medio.r + 0.3 * (fino.g - 0.5) + 0.06));
 	w.y = max(1.0 - smoothstep(1.5, 2.9, d), 0.62 * smoothstep(0.80, 1.0, medio.b + 0.3 * (fino.a - 0.5)));
 	w.y = max(w.y, 0.55 * c.a * smoothstep(0.35, 0.7, fino.r));
+	w.y = mix(w.y, max(w.y, smoothstep(0.25, 0.75, c.a + (fino.r - 0.5) * 0.5)), arena);
 	w.z = smoothstep(0.25, 0.75, c.g + (fino.a - 0.5) * 0.5);
 	w.x = clamp(1.0 - max(w.y * 0.9, w.z), 0.0, 1.0);
 	w.y *= 1.0 - 0.85 * w.w;
@@ -92,7 +95,8 @@ void fragment() {
 
 	// Tono por capa y zona de bosque
 	col[0].rgb *= mix(vec3(0.58, 0.70, 0.44), vec3(0.56, 0.52, 0.36), c.b * 0.8);
-	col[1].rgb = mix(vec3(dot(col[1].rgb, vec3(0.33))), col[1].rgb, 0.5) * vec3(0.92, 0.88, 0.78);
+	col[1].rgb = arena > 0.5 ? col[1].rgb * vec3(0.98, 0.93, 0.86)
+			: mix(vec3(dot(col[1].rgb, vec3(0.33))), col[1].rgb, 0.5) * vec3(0.92, 0.88, 0.78);
 	col[2].rgb = mix(vec3(dot(col[2].rgb, vec3(0.33))), col[2].rgb, 0.7) * 0.72;
 	col[3].rgb *= vec3(0.76, 0.735, 0.69);
 	vec3 alb = col[0].rgb * p.x + col[1].rgb * p.y + col[2].rgb * p.z + col[3].rgb * p.w;
@@ -102,6 +106,10 @@ void fragment() {
 	// Variación grande: rompe la uniformidad vista de lejos
 	alb *= mix(0.74, 1.2, macro.r) * mix(0.88, 1.1, medio.r);
 	alb = mix(alb, alb * vec3(1.16, 1.0, 0.72), p.x * smoothstep(0.45, 0.95, macro.g));
+
+	// Lo que moja la ola queda oscuro y brilla
+	float mojado = arena * (1.0 - smoothstep(0.02, 0.24 + 0.16 * medio.g, pos.y));
+	alb *= mix(1.0, 0.56, mojado);
 
 	// De lejos el detalle ya no se distingue y solo produciría destellos
 	float cerca = 1.0 - smoothstep(18.0, 75.0, length(VERTEX));
@@ -113,7 +121,8 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(nm, 0.0)).xyz);
 	ALBEDO = alb;
 	ROUGHNESS = clamp(n.b + (macro.b - 0.5) * 0.14, 0.6, 1.0);
-	SPECULAR = 0.12 * cerca;
+	ROUGHNESS = mix(ROUGHNESS, 0.28, mojado);
+	SPECULAR = mix(0.12 * cerca, 0.45, mojado);
 	AO = n.a;
 	AO_LIGHT_AFFECT = 0.25;
 }

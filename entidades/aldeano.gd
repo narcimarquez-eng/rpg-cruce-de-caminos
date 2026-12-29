@@ -30,7 +30,8 @@ func _init(modelo := "herrero", como := "Herrero", clips := {}, escala := 1.0) -
 	add_child(m)
 	for g: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
 		g.visibility_range_end = VISIBLE
-	_ap = m.find_children("*", "AnimationPlayer", true, false)[0]
+	var ap := m.find_children("*", "AnimationPlayer", true, false)
+	_ap = ap[0] if ap else Gestos.crear(m)
 	for n in ["idle", "talk"]:
 		_ap.get_animation(_clips[n]).loop_mode = Animation.LOOP_LINEAR
 

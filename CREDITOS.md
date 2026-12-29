@@ -1,9 +1,16 @@
 # Créditos y licencias
 | Recurso | Origen | Licencia |
 |---|---|---|
-| Darian, Aelis, Zuri, Lyra y sus armaduras de grado D | *Crónicas del Umbral Roto* (`Mundos-2.0`), hechos en el estudio propio `Armaduras-glb` | Repositorio propio, sin licencia declarada |
+| Darian, Aelis, Zuri, Lyra y sus armaduras de grado D y C | *Crónicas del Umbral Roto* (`Mundos-2.0`), hechos en el estudio propio `Armaduras-glb` | Repositorio propio, sin licencia declarada |
 | Historia, nombres y habilidades | *Crónicas del Umbral Roto*, del autor del proyecto | Del autor |
 | Saqueador, chamán, maestros de los gremios y animaciones de las habilidades | *Crónicas del Umbral Roto* (`Mundos-2.0`), hechos en `Armaduras-glb` | Repositorio propio, sin licencia declarada |
+| Varn, cobradora, rata de la Caja y deudor ahogado | *Crónicas del Umbral Roto* (`Mundos-2.0`), hechos en `Enemigos-juveniles-` | Repositorio propio, sin licencia declarada |
+| Marina, Rocío, Ginés y Telmo; pino y palmera | `Mundos-2.0` | Repositorio propio, sin licencia declarada |
+| Cáusticas y espuma del mar (`agua_t01`, `agua_t07`) | Láminas de agua del autor del proyecto, en `Mundos-2.0` | Imagen propia generada con IA |
+| Ondas del agua (`waternormals.jpg`) | three.js | MIT |
+| Oleaje | Sintetizado por `herramientas/preparar_sonidos.py` | Del proyecto |
+| Faro, muelle, barcas, avisos, arca y secadero de redes | Generados con `herramientas/construir_casas.mjs` | Del proyecto |
+| Arena y tejas: `sand_01`, `clay_roof_tiles_02` | Poly Haven | CC0 1.0 |
 | Aldric (`esqueleto_guerrero`) y su mandoble | *Crónicas del Umbral Roto* (`Mundos-2.0`), de Salón 3D | Del autor |
 | Lobo del Umbral | Salón 3D propio, de *Crónicas del Umbral Roto* | Del autor |
 | Orco de guerra (`drogath`) | Kit propio `Enemigos-juveniles-` (`kit-web`) | Repositorio propio, sin licencia declarada |

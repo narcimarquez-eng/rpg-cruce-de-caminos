@@ -1,6 +1,6 @@
 class_name Terreno
 extends Node3D
-## Terreno del cruce: 128 m jugables en trozos de 16 m, colinas lejanas y colisión.
+## Terreno de un mapa: 128 m jugables en trozos de 16 m, colinas lejanas y colisión.
 ## Los datos los genera herramientas/generar_terreno.py.
 
 const LADO := 128.0
@@ -8,17 +8,23 @@ const N := 257
 const CELDA := 0.5
 const TROZO := 16.0
 
+static var mar := -INF          ## nivel del agua; sin mar, ninguno
+
+@export_dir var carpeta := "res://assets/terreno"
+@export var arena := false      ## el canal alfa de la máscara es playa, y hay mar en y = 0
 var alturas: ImageTexture
+var alturas_lejos: ImageTexture
 var datos: PackedFloat32Array
 var _lejos: PackedFloat32Array
 var _control: Image
 
 func _ready() -> void:
+	mar = 0.0 if arena else -INF
 	datos = _leer("altura_cerca.bin")
 	_lejos = _leer("altura_lejos.bin")
-	_control = (load("res://assets/terreno/control.png") as Texture2D).get_image()
+	_control = (load(carpeta + "/control.png") as Texture2D).get_image()
 	alturas = _textura(datos, N)
-	var mat := GestorMateriales.terreno(alturas, CELDA, 0.0)
+	var mat := GestorMateriales.terreno(self, alturas, CELDA, 0.0)
 	var malla := PlaneMesh.new()
 	malla.size = Vector2(TROZO, TROZO)
 	malla.subdivide_width = int(TROZO / CELDA) - 1
@@ -29,11 +35,12 @@ func _ready() -> void:
 		for i in n:
 			var c := Vector3((i + 0.5) * TROZO - LADO / 2, 0, (j + 0.5) * TROZO - LADO / 2)
 			_malla(malla, c, _caja(c))
+	alturas_lejos = _textura(_lejos, 129)
 	var lejos := PlaneMesh.new()
 	lejos.size = Vector2(512, 512)
 	lejos.subdivide_width = 127
 	lejos.subdivide_depth = 127
-	lejos.material = GestorMateriales.terreno(_textura(_lejos, 129), 4.0, LADO / 2)
+	lejos.material = GestorMateriales.terreno(self, alturas_lejos, 4.0, LADO / 2)
 	_malla(lejos, Vector3.ZERO, AABB(Vector3(-256, -20, -256), Vector3(512, 90, 512)))
 	_colision()
 
@@ -62,8 +69,13 @@ func altura_mundo(x: float, z: float) -> float:
 func zona(x: float, z: float) -> Color:
 	return _control.get_pixel(clampi(int((x + 128) * 4), 0, 1023), clampi(int((z + 128) * 4), 0, 1023))
 
+## Cómo suenan los pasos ahí.
+func suena(x: float, z: float) -> String:
+	var c := zona(x, z)
+	return "piedra" if c.r * 6.0 < 1.3 or (c.a > 0.5 and not arena) else "hierba"
+
 func _leer(nombre: String) -> PackedFloat32Array:
-	return FileAccess.get_file_as_bytes("res://assets/terreno/" + nombre).to_float32_array()
+	return FileAccess.get_file_as_bytes(carpeta + "/" + nombre).to_float32_array()
 
 func _textura(d: PackedFloat32Array, lado: int) -> ImageTexture:
 	return ImageTexture.create_from_image(Image.create_from_data(lado, lado, false, Image.FORMAT_RF, d.to_byte_array()))

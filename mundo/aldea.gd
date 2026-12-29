@@ -1,64 +1,30 @@
 class_name Aldea
 extends Node3D
-## Coloca la aldea, la cabaña del leñador y el poste del cruce. Casas: Creador de Pueblos (herramientas/exportar_pueblo.mjs).
+## Coloca las casas, las piezas y las cercas de un mapa. Casas: Creador de Pueblos (herramientas/exportar_pueblo.mjs).
 
 const RUTA := "res://assets/modelos/aldea/"
+const PROPIOS := ["taberna", "poste", "faro", "muelle", "barca", "aviso", "arca", "secadero"]      ## sus UV van en metros
 const CAPA_MUNDO := 1         ## frena a todos, también a la cámara
 const CAPA_ESTORBO := 4       ## frena a los personajes, pero no acerca la cámara
 
-# modelo, x, z, giro en grados (0 = fachada al sur), cajas de choque propias [x, z, medio ancho, medio fondo, alto]
-const CASAS := [
-	["taberna", 33, -48.5, 0, [[0, 0, 4.15, 4.95, 9.0]]],
-	["casa_entramado", 46.5, -39, -90, []],
-	["casa_buhardilla", 20.5, -36, 90, []],
-	["casa_en_ele", 22.5, -23.5, 130, []],
-	["casa_paja", 45.5, -25, -122, []],
-	["casa_piedra", 20, -49, 42, []],
-	["cabana", 0, -36.5, -28, [[0, -0.6, 4.2, 3.2, 5.0]]],
-]
-# Referencia en el horizonte: queda fuera de la zona jugable, sin choque ni sombra propia
-const FORTALEZA := ["fortaleza", 100, -140, -20, []]
-const PIEZAS := [
-	["pozo", 33, -35.5, 20, [[0, 0, 1.0, 1.0, 1.1]]],
-	["carro", 27.3, -42.0, 150, [[0, 0, 0.9, 1.4, 1.2]]],
-	["abrevadero", 39.2, -31.0, -35, [[0, 0, 1.1, 0.45, 0.8]]],
-	["lena", 6.6, -34.0, -28, [[0, 0, 1.2, 0.4, 1.2]]],
-	["barril", 37.6, -43.0, 0, [[0, 0, 0.4, 0.4, 0.9]]],
-	["barril", 38.4, -42.7, 70, [[0, 0, 0.4, 0.4, 0.9]]],
-	["barril", 37.9, -42.2, 200, []],
-	["caja", 28.7, -43.4, 12, []],
-	["caja", 28.9, -42.9, 80, []],
-	["farol", 29.9, -23.6, 0, [[0, 0, 0.4, 0.4, 2.0]]],
-	["farol", 38.6, -37.6, 0, [[0, 0, 0.4, 0.4, 2.0]]],
-	["farol", -4.6, -30.6, 0, [[0, 0, 0.4, 0.4, 2.0]]],
-	["poste", -2.3, -2.6, 0, [[0, 0, 0.15, 0.15, 2.5]]],
-]
-# Cercas: modelo y recorrido. Se reparten en tramos de unos 4 m que siguen la cuesta.
-const CERCAS := [
-	["cerca", [[49.5, -19.5], [54, -23], [54.5, -31], [50.5, -32.5]]],
-	["cerca", [[13.5, -20], [14.5, -29], [19, -30]]],
-	["cerca", [[13.5, -20], [18, -16.5]]],
-	["tapia", [[30, -20.5], [27, -18.2]]],
-	["tapia", [[37.2, -20.5], [41, -20.8], [44, -19.4]]],
-	["cerca", [[7, -5.0], [7, -10.5], [15, -12.5], [23, -14]]],
-	["cerca", [[-5.5, -10], [-8.5, -4.5], [-14, -1.5]]],
-]
-const RUMBOS := [["Aldea", 2.35, 72], ["Camino real", 2.0, 165], ["Las lomas", 1.65, 262], ["Bosque", 1.3, 340]]
-
+@export var plano: GDScript           ## qué casas, piezas y cercas lleva (PlanoCruce, PlanoCalallave)
 @export var terreno: Terreno
 var _cajas := {}
+var _p := {}
 
 func _ready() -> void:
+	_p = plano.get_script_constant_map()
 	_cajas = JSON.parse_string(FileAccess.get_file_as_string(RUTA + "indice.json"))
-	for c in CASAS:
+	for c in _p["CASAS"]:
 		var casa := _poner(c, CAPA_MUNDO, 0.0)
 		if c[0] == "cabana":
 			_tenir(casa, {"madera": Color(0.55, 0.45, 0.36), "piedra": Color(0.6, 0.58, 0.55), "tejado": Color(0.62, 0.58, 0.52)})
-	var f := _poner(FORTALEZA, CAPA_MUNDO, 0.0)
-	f.position.y = terreno.altura_mundo(FORTALEZA[1], FORTALEZA[2])
-	for g: GeometryInstance3D in f.find_children("*", "GeometryInstance3D", true, false):
-		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for p in PIEZAS:
+	for l in _p.get("LEJOS", []):
+		var f := _poner(l, CAPA_MUNDO, 0.0)
+		f.position.y = terreno.altura_mundo(l[1], l[2])
+		for g: GeometryInstance3D in f.find_children("*", "GeometryInstance3D", true, false):
+			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for p in _p["PIEZAS"]:
 		var n := _poner(p, CAPA_ESTORBO, 75.0)
 		if p[0] == "farol":
 			n.scale = Vector3.ONE * 0.85
@@ -66,13 +32,13 @@ func _ready() -> void:
 			_luz(n)
 		elif p[0] == "poste":
 			_rotular(n)
-	for c in CERCAS:
+	for c in _p["CERCAS"]:
 		_cerca(c[0], c[1])
 
 func _modelo(nombre: String) -> Node3D:
 	var n: Node3D = load(RUTA + nombre + ".glb").instantiate()
 	if not nombre in ["cabana", "farol", "barril", "caja"]:     # estos traen sus propios materiales
-		GestorMateriales.vestir(n, nombre in ["taberna", "poste"])
+		GestorMateriales.vestir(n, nombre in PROPIOS, _p.get("CAMBIOS", {}))
 	return n
 
 func _poner(d: Array, capa: int, alcance: float) -> Node3D:
@@ -156,7 +122,7 @@ func _luz(n: Node3D) -> void:
 	n.add_child(l)
 
 func _rotular(n: Node3D) -> void:
-	for r in RUMBOS:
+	for r in _p["RUMBOS"]:
 		var a := deg_to_rad(r[2])
 		var u := Vector3(sin(a), 0, -cos(a))
 		for cara in [1.0, -1.0]:

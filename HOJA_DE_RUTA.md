@@ -8,9 +8,9 @@ La idea: un cruce tiene cuatro caminos y la historia, cuatro héroes. Cada uno l
 | 1–6 | Valle, aldea, bosque, combate, encargo, sonido y menús | Hecho |
 | 7 | Cuatro héroes con su arma, llegada, lobos, esquirla con la primera habilidad, armadura de grado D y partida guardada | Hecho |
 | 8 | El oficio: gremio, experiencia, niveles, dotes, cuatro ascensos y las tres habilidades de cada héroe. Saqueadores, chamán y Aldric | Hecho |
-| 9 | Calallave, el pueblo de Zuri: la costa, el prólogo y el Fiador | Pendiente |
-| 10 | Altaguarda, Cantalba y Claraluz, con su prólogo y su jefe | Pendiente |
-| 11 | Los tres Sellos y sus jefes. En cada uno se une otro héroe. Armaduras de grado C y B | Pendiente |
+| 9 | Calallave, la costa: viaje entre mapas, prólogo de Zuri, capítulo II para los cuatro con Varn el Fiador, un aliado que pelea contigo, armaduras de grado C y recados entre los dos pueblos | Hecho |
+| 10 | Altaguarda, Cantalba y Claraluz, con el prólogo de su héroe, su jefe y un capítulo para los cuatro | Pendiente |
+| 11 | Los tres Sellos y sus jefes. En cada uno se une otro héroe. Armaduras de grado B | Pendiente |
 | 12 | Mazmorra, grado A y los cuatro juntos | Pendiente |
 | 13 | Quinto ascenso, a Guardián; grado SR y el Guardián Colosal | Pendiente |
 
@@ -20,7 +20,17 @@ Los Doce Guardianes empezaron de aprendices en los gremios, y el héroe sigue su
 - Cada rango tiene un nivel máximo: para seguir creciendo hay que ascender con un trabajo del gremio.
 - La segunda habilidad llega con el segundo rango; la tercera, al ser maestro. Después hay trabajos que se repiten.
 
+## Cómo se enlaza todo
+- Cada pueblo es el origen de un héroe y un capítulo para los otros tres: el mismo mapa, contado desde fuera o desde dentro.
+- Varn guarda una prenda de cada héroe. Al recuperarla se abre la pista del pueblo siguiente.
+- Los recados empiezan en un pueblo y acaban en otro; los trabajos del gremio también llevan a los dos.
+- Quien se une a ti te acompaña en todos los mapas.
+
 ## Dónde se toca cada cosa
+- Mapas, puertas y vecinos: `nucleo/mapas.gd`. Qué casas y piezas lleva cada uno: `mundo/plano_*.gd`.
+- Capítulo II y prólogo de Zuri: textos y peleas en `nucleo/calallave.gd`; lo que pasa, en `nucleo/cronica.gd`. Recados: `nucleo/recados.gd`.
+- Los pasos de `Mision.Paso` se guardan por su número: los nuevos van siempre al final.
+- Terreno de la costa: `herramientas/generar_calallave.py`.
 - Héroes, armas, habilidades, textos de llegada y armaduras: `nucleo/heroes.gd`.
 - Niveles, dotes, rangos y sus topes: `nucleo/oficio.gd`. Maestros y trabajos: `nucleo/gremios.gd`.
 - Enemigos: `entidades/bestiario.gd`.

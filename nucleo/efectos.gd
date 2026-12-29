@@ -30,8 +30,7 @@ func _estalla(donde: Vector3, fuerte: bool, color: Color) -> void:
 	_j.camara.sacudir(0.14 if fuerte else 0.04)
 
 func _suelo(p: Vector3) -> String:
-	var z := _j.terreno.zona(p.x, p.z)
-	return "piedra" if z.r * 6.0 < 1.3 or z.a > 0.5 else "hierba"
+	return _j.terreno.suena(p.x, p.z)
 
 func _heroe(que: String) -> void:
 	var p := _j.jugador.global_position

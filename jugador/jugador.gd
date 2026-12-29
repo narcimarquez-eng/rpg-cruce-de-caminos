@@ -46,7 +46,8 @@ var _dir_esquiva := Vector3.FORWARD
 var _quiere_ataque := 0.0
 var _quiere_habilidad := 0.0
 var _cual := 0                 ## qué habilidad ha pedido
-var _armado := false
+var _grado := ""
+var _firme := Vector3.ZERO     ## último sitio donde hacía pie, por si acaba en el mar
 var _golpe := 0
 var _g: Dictionary              ## el golpe en curso
 var _dados := 0                ## cuántos de sus impactos han salido ya
@@ -65,22 +66,22 @@ func vestir(quien: String, grado := "") -> void:
 		modelo.free()
 	heroe = Heroes.DATOS[quien]
 	arma = Heroes.ARMAS[heroe["arma"]]
-	modelo = load(Heroes.RUTA % (heroe["armadura"]["modelo"] if grado else quien)).instantiate()
+	modelo = load(Heroes.RUTA % (heroe[Heroes.CLAVES[grado]]["modelo"] if grado else quien)).instantiate()
 	modelo.scale = Vector3.ONE * heroe["alto"]
 	modelo.rotation.y = giro
 	add_child(modelo)
 	animador.preparar(modelo)
-	_armado = grado != ""
+	_grado = grado
 	mejorar()
 	vida.curar(vida.tope)
 
 ## Aplica lo que dan la armadura y el oficio. La vida que gana el tope se la lleva puesta.
 func mejorar() -> void:
 	var antes := vida.tope
-	vida.tope = heroe["vida"] + (15.0 if _armado else 0.0) + oficio.vida()
+	vida.tope = heroe["vida"] + Heroes.GRADOS[_grado][0] + oficio.vida()
 	vida.curar(maxf(vida.tope - antes, 0.0))
-	filo = (1.3 if _armado else 1.0) * oficio.dano()
-	coraza = (0.85 if _armado else 1.0) * oficio.aguante()
+	filo = Heroes.GRADOS[_grado][1] * oficio.dano()
+	coraza = Heroes.GRADOS[_grado][2] * oficio.aguante()
 
 ## Las habilidades que corresponden a su rango en el oficio.
 func aprender() -> void:
@@ -162,6 +163,12 @@ func _physics_process(d: float) -> void:
 	move_and_slide()
 	position.x = clampf(position.x, -LIMITE, LIMITE)
 	position.z = clampf(position.z, -LIMITE, LIMITE)
+	if position.y < Terreno.mar - 0.75:        # el agua cubre: vuelve a donde hacía pie
+		position = _firme
+		velocity = Vector3.ZERO
+		reset_physics_interpolation()
+	elif is_on_floor() and position.y > Terreno.mar - 0.65:
+		_firme = position
 
 func _andar(deseo: Vector3, d: float, control: float) -> void:
 	var fuerza := deseo.length()
@@ -378,6 +385,7 @@ func recibir(dano: float, desde: Vector3) -> void:
 func revivir(donde: Vector3) -> void:
 	position = donde
 	velocity = Vector3.ZERO
+	_firme = donde
 	reset_physics_interpolation()
 	vida.curar(vida.tope)
 	_pasar(Estado.SUELO)

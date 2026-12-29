@@ -21,6 +21,7 @@ var _aviso := AudioStreamPlayer.new()
 var _calma := AudioStreamPlayer.new()
 var _lucha := AudioStreamPlayer.new()
 var _ambiente := AudioStreamPlayer.new()
+var _olas := AudioStreamPlayer.new()
 var _mezcla: Tween
 
 func _init() -> void:
@@ -41,7 +42,7 @@ func _init() -> void:
 		_voces.append(v)
 	_aviso.bus = "Efectos"
 	add_child(_aviso)
-	for m in [[_calma, "musica_calma", "Musica"], [_lucha, "musica_lucha", "Musica"], [_ambiente, "ambiente", "Efectos"]]:
+	for m in [[_calma, "musica_calma", "Musica"], [_lucha, "musica_lucha", "Musica"], [_ambiente, "ambiente", "Efectos"], [_olas, "olas", "Efectos"]]:
 		m[0].stream = load(RUTA % m[1])
 		m[0].stream.loop = true
 		m[0].bus = m[2]
@@ -60,6 +61,14 @@ func empezar() -> void:
 		_ambiente.play()
 	combate(false)
 	create_tween().tween_property(_ambiente, "volume_db", -9.0, 2.0)
+
+## El mar, de 0 (no se oye) a 1 (en la orilla).
+func olas(cerca: float) -> void:
+	if cerca > 0.0 and not _olas.playing:
+		_olas.play()
+	elif cerca <= 0.0 and _olas.playing:
+		_olas.stop()
+	_olas.volume_db = linear_to_db(maxf(0.55 * cerca * cerca, 0.0001))
 
 func combate(si: bool) -> void:
 	if _mezcla:

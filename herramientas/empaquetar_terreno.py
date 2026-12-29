@@ -1,4 +1,4 @@
-"""Une los mapas de cada capa en dos láminas 2x2 (Texture2DArray en Godot).
+"""Une los mapas de cada capa en dos tiras de cinco (Texture2DArray en Godot): hierba, tierra, roca, empedrado y arena.
   color_altura: RGB = albedo (sRGB) · A = altura
   nra:          RG = normal OpenGL (Y+) · B = rugosidad · A = oclusión   (lineal; el suelo no es metálico)
 Uso: python3 empaquetar_terreno.py <carpeta de Poly Haven>"""
@@ -23,9 +23,9 @@ def derivada(p):      # solo hay color: altura desde la luminosidad, y de ella n
     dx, dy = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / 2, (np.roll(h, -1, 0) - np.roll(h, 1, 0)) / 2
     n = np.dstack([-dx * 13, dy * 13, np.ones_like(h)]); n /= np.linalg.norm(n, axis=2, keepdims=True)
     return c, h, n[..., :2] * .5 + .5, .93 - .22 * h, np.clip(.45 + .75 * norma(h - gauss(h, 14) + .3 * h), 0, 1)
-capas = [polyhaven("leafy_grass"), polyhaven("brown_mud_leaves_01"), polyhaven("mossy_rock"), derivada(raiz / "assets/origen/suelo_t06.jpg")]
+capas = [polyhaven("leafy_grass"), polyhaven("brown_mud_leaves_01"), polyhaven("mossy_rock"), derivada(raiz / "assets/origen/suelo_t06.jpg"), polyhaven("sand_01")]
 def lamina(f, sal):
-    q = [np.dstack(f(c)) for c in capas]; im = np.vstack([np.hstack(q[:2]), np.hstack(q[2:])])
+    im = np.vstack([np.dstack(f(c)) for c in capas])
     Image.fromarray((np.clip(im, 0, 1) * 255 + .5).astype("uint8"), "RGBA").save(raiz / "assets/terreno" / sal)
 lamina(lambda c: (c[0], c[1]), "color_altura.png"); lamina(lambda c: (c[2], c[3], c[4]), "nra.png")
 for i, c in enumerate(capas):

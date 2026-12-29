@@ -3,15 +3,17 @@ extends Node3D
 ## Arranque: une mundo, jugador, cámara, mandos, encargo e interfaz, y lleva la portada y la pausa.
 
 const SALIDA := Vector2(3, 10)               ## llega por el camino del sur
-const PUESTO_HERRERO := Vector2(29.6, -38.2)
-const PUESTO_TABERNERO := Vector2(34.7, -41.7)       ## a la puerta de su taberna
 const PUESTO_MAESTRO := Vector2(30.6, -33.4)         ## junto al pozo
 const PUESTO_ORCO := Vector2(-21.6, -43.0)
 
 static var directo := false                  ## pruebas y «Volver a empezar»: sin portada
 static var partida: Partida                  ## la que se está jugando
 
-@onready var terreno: Terreno = $Cruce/Terreno
+static var viene_de := ""                    ## de qué mapa se llega, al viajar
+
+var mapa := "cruce"
+var mundo: Node3D
+var terreno: Terreno
 @onready var jugador: Jugador = $Jugador
 var mandos := Mandos.new()
 var camara := CamaraTercera.new()
@@ -26,9 +28,12 @@ var efectos := Efectos.new()
 var calidad := Calidad.new()
 var portada := CamaraPortada.new()
 var jugando := false
+var _empezada := false
 var mision := Mision.new()
-var herrero := Aldeano.new("herrero", "Herrero")
-var tabernero := Aldeano.new("tabernero", "Tabernero")
+var cronica := Cronica.new()
+var vecinos: Array[Aldeano] = []
+var herrero: Aldeano
+var tabernero: Aldeano
 var maestro: Aldeano          ## el de su gremio; llega cuando el herrero le da la armadura
 var orco: Enemigo
 var cuadrilla: Array[Enemigo] = []       ## los del trabajo en marcha
@@ -39,11 +44,17 @@ var esquirla: Esquirla
 var eleccion: Eleccion
 var _rivales: Array[Enemigo] = []
 var _tras_charla := Callable()
-var _con: Aldeano              ## con quién se está hablando
+var _tras_pelea := Callable()  ## qué pasa cuando cae el último de la cuadrilla
+var _con: Node3D               ## con quién se está hablando
 
 func _ready() -> void:
 	if directo and partida == null:
 		partida = Partida.nueva("darian", Mision.Paso.INICIO, false)
+	mapa = partida.mapa if directo else "cruce"
+	mundo = load(Mapas.TODOS[mapa]["escena"]).instantiate()
+	add_child(mundo)
+	move_child(mundo, 0)
+	terreno = mundo.get_node("Terreno")
 	jugador.vestir(partida.heroe if directo else "darian", partida.grado if directo else "")
 	jugador.position = _suelo(SALIDA)
 	jugador.reset_physics_interpolation()
@@ -51,9 +62,9 @@ func _ready() -> void:
 	add_child(camara)
 	jugador.conectar(mandos, camara)
 	camara.seguir(jugador, mandos)
-	$Cruce/Pasto.pisa = jugador
-	calidad.pasto = $Cruce/Pasto
-	for n in [mision, ajustes, sonido, particulas, efectos]:
+	calidad.pasto = mundo.get_node("Pasto")
+	calidad.pasto.pisa = jugador
+	for n in [mision, cronica, ajustes, sonido, particulas, efectos]:
 		add_child(n)
 	_interfaz()
 	_poblar()
@@ -61,7 +72,7 @@ func _ready() -> void:
 	_menu()
 	_oficio()
 	efectos.unir(self)
-	efectos.enemigo(orco)
+	cronica.unir(self)
 	get_window().size_changed.connect(_escalar)
 	_escalar()
 	mandos.bloqueado = true
@@ -69,10 +80,13 @@ func _ready() -> void:
 	add_child(velo)
 	velo.listo.connect(_listo)
 	# Lo que aún no está en escena pasa también por delante de la cámara, para dejarlo compilado
-	var muestra: Node3D = load("res://assets/modelos/entidades/lobo.glb").instantiate()
+	var muestra: Node3D = load("res://assets/modelos/entidades/%s.glb" % Mapas.TODOS[mapa]["muestra"]).instantiate()
 	add_child(muestra)
 	velo.listo.connect(muestra.queue_free)
-	velo.preparar(terreno, [jugador.modelo, orco.modelo, muestra], func(p: Vector3):
+	var gente: Array = [jugador.modelo, muestra]
+	if orco:
+		gente.append(orco.modelo)
+	velo.preparar(terreno, Mapas.TODOS[mapa]["paradas"], gente, func(p: Vector3):
 		muestra.position = p
 		for q in Proyectil.CLASES:
 			var t := Proyectil.new(q, Color.WHITE, Vector3.DOWN)
@@ -117,6 +131,10 @@ func _elegir() -> void:
 
 ## Coloca al héroe de la partida donde la dejó y echa a andar.
 func _empezar() -> void:
+	if partida.mapa != mapa:            # se guardó en otro mapa: se vuelve a montar el juego allí
+		directo = true
+		get_tree().reload_current_scene()
+		return
 	menu.cerrar()
 	eleccion.cerrar()
 	portada.queue_free()
@@ -125,19 +143,27 @@ func _empezar() -> void:
 	jugador.vestir(partida.heroe, partida.grado)
 	partida.oficio.cambia.connect(_al_dia)
 	partida.oficio.sube.connect(_subir)
-	if partida.paso >= Mision.Paso.INICIO:
+	if not Mision.sin_esquirla(partida.paso):
 		jugador.aprender()
 	jugador.position = _suelo(_entrada())
 	var al_cruce := -_entrada()
+	if mapa != "cruce":
+		al_cruce = Vector2(2, -4) - _entrada()
 	jugador.modelo.rotation.y = atan2(al_cruce.x, al_cruce.y)
 	camara.giro = atan2(-al_cruce.x, -al_cruce.y)
 	jugador.reset_physics_interpolation()
 	mision.gremio = jugador.heroe["gremio"]
 	_al_dia()
-	if partida.paso >= Mision.Paso.VUELVE:
+	if mapa != "cruce":
+		_leer(["rata", "ahogado", "varn", "cobradora"])
+	elif partida.paso >= Mision.Paso.VUELVE:
 		_venir()
+	mision.capitulo = partida.capitulo
+	mision.ronda = ronda()["meta"]
+	_empezada = true
 	mision.poner(partida.paso)
-	if partida.paso > Mision.Paso.CAZA:
+	cronica.empezar()
+	if orco and partida.paso > Mision.Paso.CAZA:
 		orco.queue_free()
 	camara.make_current()
 	interfaz.visible = true
@@ -150,17 +176,38 @@ func _empezar() -> void:
 		Mision.Paso.ESQUIRLA:
 			_soltar_esquirla(_suelo(jugador.heroe["lobos"]))
 			mandos.bloqueado = false
+		Mision.Paso.PRO_MADRE:
+			_contar("", Calallave.PRO_LLEGA, interfaz.ayuda)
+		Mision.Paso.MARINA:
+			_contar("", Calallave.HEROES[partida.heroe]["llega"], func(): pass)
 		_:
 			if mision.en_trabajo():
 				_reunir(Gremios.TRABAJOS[mision.trabajo()])
 			elif mision.paso == Mision.Paso.RONDA:
 				_ronda()
-			interfaz.ayuda()
+			if viene_de == "":
+				interfaz.ayuda()
 			mandos.bloqueado = false
+	viene_de = ""
 
-## Al llegar se entra por el camino de cada héroe; después, por el cruce.
+## Al llegar se entra por el camino de cada héroe; al viajar, por el del otro mapa; si no, por el centro.
 func _entrada() -> Vector2:
-	return jugador.heroe["camino"] if partida.paso <= Mision.Paso.ESQUIRLA else SALIDA
+	if mapa == "cruce" and partida.paso <= Mision.Paso.ESQUIRLA:
+		return jugador.heroe["camino"]
+	for f in Mapas.TODOS[mapa]["puertas"]:
+		if f["a"] == viene_de:
+			return f["llega"]
+	return Mapas.TODOS[mapa]["salida"]
+
+## El trabajo que toca de los que se repiten.
+func ronda() -> Dictionary:
+	return Gremios.RONDAS[partida.oficio.rondas % Gremios.RONDAS.size()]
+
+func vecino(nombre: String) -> Aldeano:
+	for v in vecinos:
+		if v.nombre == nombre:
+			return v
+	return null
 
 func _anotar() -> void:
 	partida.paso = mision.paso
@@ -185,7 +232,7 @@ func _pausar() -> void:
 func _reiniciar() -> void:
 	await menu.fundido(func():
 		get_tree().paused = false
-		partida = Partida.nueva(partida.heroe, Mision.Paso.LLEGADA, partida.guarda)
+		partida = Partida.comienzo(partida.heroe, partida.guarda)
 		directo = true
 		get_tree().reload_current_scene())
 
@@ -209,7 +256,7 @@ func _menu() -> void:
 	eleccion.toque.connect(func(): sonido.aviso("toque"))
 	eleccion.vuelve.connect(func(): menu.fundido(_portada))
 	eleccion.elegido.connect(func(quien: String):
-		partida = Partida.nueva(quien)
+		partida = Partida.comienzo(quien)
 		menu.fundido(_empezar))
 	menu.jugar.connect(func(): menu.fundido(_elegir))
 	menu.seguir.connect(func():
@@ -226,26 +273,31 @@ func _suelo(p: Vector2) -> Vector3:
 	return Vector3(p.x, terreno.altura(p.x, p.y) + 0.05, p.y)
 
 func _poblar() -> void:
-	_vecino(herrero, PUESTO_HERRERO, 0.5)
-	_vecino(tabernero, PUESTO_TABERNERO, -0.2)
+	for v in Mapas.TODOS[mapa]["vecinos"]:
+		_vecino(Aldeano.new(v[0], v[1]), v[2], v[3])
+	herrero = vecino("Herrero")
+	tabernero = vecino("Tabernero")
 	mandos.hablar.connect(_hablar)
 	interfaz.dialogo_cerrado.connect(_cierra_dialogo)
-	_orco()
+	if mapa == "cruce":
+		_orco()
 
 func _vecino(v: Aldeano, donde: Vector2, rumbo: float) -> void:
 	v.objetivo = jugador
 	v.position = _suelo(donde)
 	v.rotation.y = rumbo
 	add_child(v)
+	vecinos.append(v)
 
-func _cercano() -> Aldeano:
-	for v: Aldeano in [herrero, tabernero, maestro]:
-		if v and v.al_alcance():
+func _cercano() -> Node3D:
+	for v in vecinos + cronica.otros():
+		if v.al_alcance():
 			return v
 	return null
 
 func _orco() -> void:
 	orco = _enemigo("orco", PUESTO_ORCO, 0.35)
+	efectos.enemigo(orco)
 	orco.cae.connect(func():
 		interfaz.aviso("Enemigo derrotado", 1.4)
 		mision.orco_caido())
@@ -311,7 +363,14 @@ func _hablar() -> void:
 	if interfaz.hablando() or _con == null or not jugador.vida.viva():
 		return
 	_con.hablando = true
-	_contar(_con.nombre, mision.lineas(_con.nombre), _despedida)
+	var c := cronica.charla(_con)
+	if c.is_empty():
+		_contar(_con.nombre, mision.lineas(_con.nombre), _despedida)
+	else:
+		_contar("" if _con is Punto and _con.nombre in ["Aviso", "El arca"] else _con.nombre, c[0], func():
+			_con.hablando = false
+			if c[1].is_valid():
+				c[1].call())
 
 ## Abre el cuadro de texto, para los mandos y al cerrarse sigue con `luego`.
 func _contar(quien: String, lineas: Array, luego: Callable) -> void:
@@ -327,15 +386,17 @@ func _despedida() -> void:
 		_trato()
 		return
 	if _con == herrero and mision.conversado():
-		partida.grado = "D"
-		_anotar()
 		_venir()
-		jugador.vestir(partida.heroe, "D")
-		var p := jugador.global_position + Vector3.UP
-		particulas.fulgor(p, jugador.heroe["color"], true)
-		particulas.polvo(p, 1.2, jugador.heroe["color"].lightened(0.5))
-		interfaz.aviso("Armadura de grado D: " + jugador.heroe["armadura"]["nombre"], 3.6)
-		sonido.aviso("logro")
+		cronica.senalar()
+		armar("D")
+
+## Se pone la armadura de un grado.
+func armar(grado: String) -> void:
+	partida.grado = grado
+	_anotar()
+	jugador.vestir(partida.heroe, grado)
+	interfaz.aviso("Armadura de grado %s: %s" % [grado, jugador.heroe[Heroes.CLAVES[grado]]["nombre"]], 3.6)
+	_celebrar()
 
 func _oficio() -> void:
 	add_child(hoja)
@@ -382,7 +443,10 @@ func _venir() -> void:
 	var m: Dictionary = Gremios.MAESTROS[mision.gremio]
 	maestro = Aldeano.new(m["modelo"], m["nombre"], {"idle": "Idle", "talk": "Idle", "arms_crossed": "victory"}, 0.92)
 	_vecino(maestro, PUESTO_MAESTRO, 0.9)
-	for n in ["saqueador", "chaman", "aldric", "mandoble_hueso", "lobo"]:
+	_leer(["saqueador", "chaman", "aldric", "mandoble_hueso", "lobo"])
+
+func _leer(modelos: Array) -> void:
+	for n in modelos:
 		_previos.append(load("res://assets/modelos/entidades/%s.glb" % n))
 
 ## Lo que pasa al terminar de hablar con el maestro: entrar en el gremio, ascender o recibir trabajo.
@@ -402,24 +466,31 @@ func _trato() -> void:
 			if mision.en_trabajo():
 				_reunir(Gremios.TRABAJOS[mision.trabajo()])
 		Mision.Paso.MAESTRIA:
+			mision.ronda = ronda()["meta"]
 			mision.poner(Mision.Paso.RONDA)
 			_ronda()
 
 func _ronda() -> void:
 	var n := partida.oficio.rondas
-	_reunir(Gremios.RONDAS[n % Gremios.RONDAS.size()], 1.4 + 0.1 * mini(n, 12))
+	if ronda().get("mapa", "cruce") == mapa:
+		_reunir(ronda(), 1.4 + 0.1 * mini(n, 12))
 
 ## Coloca a los enemigos de un trabajo.
-func _reunir(t: Dictionary, dureza := 1.0) -> void:
+func _reunir(t: Dictionary, dureza := 1.0, luego := _acabado) -> void:
 	cuadrilla.clear()
+	_tras_pelea = luego.bind(t)
 	var c: Vector2 = t["donde"]
 	for q in t["quien"]:
-		var e := _enemigo(q[0], c + Vector2(q[1], q[2]), atan2(-c.x, -c.y) + randf_range(-0.6, 0.6), dureza)
+		var e := _enemigo(q[0], c + Vector2(q[1], q[2]), atan2(-c.x, -c.y) + randf_range(-0.6, 0.6), dureza * (q[3] if q.size() > 3 else 1.0))
 		efectos.enemigo(e)
 		cuadrilla.append(e)
-		e.cae.connect(func():
-			if cuadrilla.all(func(o): return not is_instance_valid(o) or not o.vivo()):
-				_acabado(t))
+		e.cae.connect(_cuenta_bajas)
+
+func _cuenta_bajas() -> void:
+	if _tras_pelea.is_valid() and cuadrilla.all(func(o): return not is_instance_valid(o) or not o.vivo()):
+		var luego := _tras_pelea
+		_tras_pelea = Callable()
+		luego.call()
 
 func _acabado(t: Dictionary) -> void:
 	if mision.paso == Mision.Paso.RONDA:
@@ -451,19 +522,20 @@ func _meta() -> Node3D:
 			return herrero
 		Mision.Paso.HECHA, Mision.Paso.VUELTA_1, Mision.Paso.VUELTA_2, Mision.Paso.VUELTA_3:
 			return maestro
-		Mision.Paso.TRABAJO_1, Mision.Paso.TRABAJO_2, Mision.Paso.TRABAJO_3, Mision.Paso.RONDA:
-			for e in cuadrilla:
-				if is_instance_valid(e) and e.vivo():
-					return e
-	return null
+	if cronica.destino() == mapa:
+		for e in cuadrilla:
+			if is_instance_valid(e) and e.vivo():
+				return e
+	return cronica.meta()
 
 func _process(_d: float) -> void:
-	interfaz.marca.destino = _meta() if _rivales.is_empty() else null
+	interfaz.marca.destino = _meta() if jugando and _rivales.is_empty() else null
 	var p := jugador.global_position
 	var arboles := 0.0            # el camino no cuenta como bosque: se mira a los lados
 	for l: Vector2 in [Vector2(7, 0), Vector2(-7, 0), Vector2(0, 7), Vector2(0, -7)]:
 		arboles = maxf(arboles, terreno.zona(p.x + l.x, p.z + l.y).b)
-	particulas.hojas(p, arboles if jugando else 0.0)
+	particulas.hojas(p, arboles if jugando and mapa == "cruce" else 0.0)
+	sonido.olas(1.0 - clampf((18.0 - p.z) / 55.0, 0.0, 1.0) if Terreno.mar > -INF else 0.0)
 	tactil.hay_quien = _cercano() != null and jugador.vida.viva()
 
 ## En vertical o pantalla dividida, botones y letra conservan el tamaño del dedo.
@@ -481,4 +553,7 @@ func _interfaz() -> void:
 	interfaz.frase.connect(func(): sonido.aviso("hablar", -12.0))
 	mision.objetivo.connect(func(t: String):
 		interfaz.objetivo(t)
-		_anotar())
+		if _empezada:
+			_anotar()
+			if jugando:
+				cronica.montar())

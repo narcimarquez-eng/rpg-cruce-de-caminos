@@ -93,3 +93,13 @@ for i, k in enumerate((1, 1.08, .93), 1):
     efecto(f'magia_{i}', suma(.6 * tono(520 * k, 1240 * k, .42, 8, ((1, 1), (1.5, .5), (2.01, .3))), .35 * soplo(.45, 2500, 9000, 9, 9 + i)), .6)
 efecto('poder_1', suma(tono(110, 330, .8, 4, ((1, 1), (2, .5), (3.01, .4), (4.5, .2))), .5 * soplo(.9, 300, 6000, 5, 21)), .75)
 efecto('esquirla_1', suma(*[np.concatenate([np.zeros(int(j * .11 * SR)), tono(f, f, 1.6, 3.2, ((1, 1), (2.76, .3), (5.4, .1)))]) for j, f in enumerate((659, 831, 988, 1319))]), .6, .3)
+
+# El mar: tres trenes de olas que rompen y se retiran, en un bucle de 24 s
+def olas(n=24):
+    N = n * SR; t = np.arange(N) / SR; r = np.random.default_rng(5); o = np.zeros(N); q = np.fft.rfftfreq(N, 1 / SR)
+    def banda(lo, hi): X = np.fft.rfft(r.normal(size=N)) * np.exp(-((np.log(np.maximum(q, 1)) - np.log((lo * hi) ** .5)) / np.log(hi / lo) * 2) ** 2); a = np.fft.irfft(X, N); return a / a.std()
+    for periodo, fase, lo, hi, g in ((8, 0, 180, 1400, 1), (12, .35, 300, 2600, .6), (6, .7, 900, 6000, .28)):
+        f = (t / periodo + fase) % 1; e = np.minimum(f / .22, 1) ** 2 * np.exp(-np.maximum(f - .22, 0) * 4.2); o += g * e * banda(lo, hi)
+    return o + .22 * banda(60, 400)
+guardar('olas', nivel(olas(), .09), 2, 32000)
+

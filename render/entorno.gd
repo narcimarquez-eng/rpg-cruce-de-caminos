@@ -6,6 +6,9 @@ const HDRI := "res://assets/hdri/kloppenheim_06_puresky.hdr"
 @export var sol_u := 0.613              ## posición horizontal del sol en el HDRI (0-1)
 @export var sol_elevacion := 24.0     ## algo más alto que en la foto: sombras largas pero legibles
 
+@export var giro := 0.0                ## grados que se gira el cielo entero, sol incluido
+@export var sombra := 1.0              ## cuánta luz del cielo llega a lo que está en sombra
+
 func _ready() -> void:
 	var p := PanoramaSkyMaterial.new()
 	p.panorama = load(HDRI)
@@ -14,10 +17,11 @@ func _ready() -> void:
 	e.sky = Sky.new()
 	e.sky.sky_material = p
 	e.sky.radiance_size = Sky.RADIANCE_SIZE_256
+	e.sky_rotation.y = deg_to_rad(giro)
 	e.background_mode = Environment.BG_SKY
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	e.ambient_light_energy = 1.55
+	e.ambient_light_energy = 1.55 * sombra
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES
 	# Con ajustes activos, Godot aplica el tono siempre al final. Sin ellos lo hace en cada material
 	# mientras la resolución es 1.0, y al bajarla (Calidad) cambiaría la luz y recompilaría todo.
@@ -40,7 +44,7 @@ func _ready() -> void:
 
 	var a := sol_u * TAU
 	var el := deg_to_rad(sol_elevacion)
-	var hacia_sol := Vector3(sin(a) * cos(el), sin(el), -cos(a) * cos(el))
+	var hacia_sol := Vector3(sin(a) * cos(el), sin(el), -cos(a) * cos(el)).rotated(Vector3.UP, deg_to_rad(giro))
 	var sol := DirectionalLight3D.new()
 	add_child(sol)
 	sol.look_at_from_position(hacia_sol, Vector3.ZERO)

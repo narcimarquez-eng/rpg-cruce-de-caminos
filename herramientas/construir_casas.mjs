@@ -1,4 +1,4 @@
-// Construye la taberna y el poste del cruce (las demás casas salen de exportar_pueblo.mjs): paredes con huecos, vigas biseladas y tejado por hiladas.
+// Construye la taberna, el poste del cruce y las piezas de la costa (las demás casas salen de exportar_pueblo.mjs): paredes con huecos, vigas biseladas y tejado por hiladas.
 // Las UV van en metros; los materiales se asignan en Godot por nombre.   node construir_casas.mjs <carpeta de salida>
 import { Document, NodeIO } from '@gltf-transform/core';
 const add = (a, b, k = 1) => a.map((v, i) => v + b[i] * k), sub = (a, b) => add(a, b, -1), mul = (a, k) => a.map(v => v * k), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -127,3 +127,47 @@ viga([0, -.5, 0], [.03, 2.75, .02], .17, .17, [0, 0, 1], 'madera', .03); pieza('
 [[2.35, 72, 1], [2.0, 165, 1], [1.65, 262, 1], [1.3, 340, 1]].forEach(([y, g]) => { const a = g * Math.PI / 180, u = [Math.sin(a), 0, -Math.cos(a)], n = [u[2], 0, -u[0]]; viga(add([0, y, 0], u, -.22), add([0, y + .02, 0], u, 1.0), .25, .045, n, 'madera', .012); });
 for (let i = 0; i < 7; i++) { const a = i * .9; pieza('piedra', [Math.cos(a) * .27, .02, Math.sin(a) * .27], [az(.2, .32), az(.18, .32), az(.2, .3)], [[Math.cos(a), 0, Math.sin(a)], Y, [-Math.sin(a), 0, Math.cos(a)]], .06); }
 await guardar('poste');
+
+// --- La costa de Calallave: faro, muelle, barca, tablón, arca y secadero ---
+// Superficie de revolución; perfil = [[radio, y]…] de abajo arriba
+function torno(m, perfil, n = 24, k = 1) {
+  let largo = 0; for (let j = 0; j < perfil.length - 1; j++) { const [r0, y0] = perfil[j], [r1, y1] = perfil[j + 1], l = Math.hypot(r1 - r0, y1 - y0), R = Math.max(r0, r1);
+    for (let i = 0; i < n; i++) { const A = [i, i + 1].map(q => q / n * 2 * Math.PI), P = (a, r, y) => [Math.cos(a) * r, y, Math.sin(a) * r], g = mat(m), N = a => uni([Math.cos(a) * (y1 - y0) / l, (r0 - r1) / l, Math.sin(a) * (y1 - y0) / l]), b = [[A[1], r0, y0, largo], [A[0], r0, y0, largo], [A[0], r1, y1, largo + l], [A[1], r1, y1, largo + l]];
+      const id = b.map(q => vert(m, P(q[0], q[1], q[2]), N(q[0]), [q[0] * R, q[3]], k)); g.i.push(id[0], id[1], id[2], id[0], id[2], id[3]); } largo += l; }
+}
+M = {}; semilla = 11; alero = 0;      // faro: 15 m, encalado, con basa de sillares
+torno('piedra', [[2.9, -1.5], [2.75, .9], [2.55, 1.0], [2.4, 1.0]], 20);
+for (let f = 0; f < 3; f++) for (let i = 0; i < 14; i++) { const a = (i + f % 2 / 2) / 14 * 2 * Math.PI; if (Math.abs(a - Math.PI / 2) < .3 && f < 3) continue; pieza('piedra', [Math.cos(a) * 2.72, .1 + f * .36, Math.sin(a) * 2.72], [.4, .35, 1.18], [[Math.cos(a), 0, Math.sin(a)], Y, [-Math.sin(a), 0, Math.cos(a)]], .04); }
+torno('cal', [[2.35, 1.0], [2.05, 4.5], [1.8, 8], [1.62, 11.2]], 28); torno('teja', [[2.12, 4.9], [2.06, 5.6]], 28, .9); torno('teja', [[1.93, 7.6], [1.87, 8.3]], 28, .9);
+torno('piedra', [[1.62, 11.0], [2.3, 11.45], [2.3, 11.65], [1.1, 11.68]], 24);
+for (let i = 0; i < 12; i++) { const a = i / 12 * 2 * Math.PI, b = (i + 1) / 12 * 2 * Math.PI, P = (q, y, r = 2.15) => [Math.cos(q) * r, y, Math.sin(q) * r]; viga(P(a, 11.6), P(a, 12.6), .07, .07, [Math.cos(a), 0, Math.sin(a)], 'hierro', .01); for (const y of [12.1, 12.58]) viga(P(a, y), P(b, y), .05, .05, Y, 'hierro', .01); }
+torno('luz_faro', [[.05, 11.7], [.62, 11.9], [.7, 12.6], [.62, 13.3], [.05, 13.5]], 16);
+for (let i = 0; i < 8; i++) { const a = i / 8 * 2 * Math.PI; viga([Math.cos(a) * 1.15, 11.6, Math.sin(a) * 1.15], [Math.cos(a) * 1.15, 13.8, Math.sin(a) * 1.15], .1, .1, [Math.cos(a), 0, Math.sin(a)], 'hierro', .015); }
+torno('teja', [[1.5, 13.72], [1.0, 14.35], [.18, 15.0], [.12, 15.3], [0, 15.45]], 20, .85); torno('hierro', [[1.5, 13.72], [1.05, 13.7]], 20);
+{ const z = 2.28; pieza('madera', [0, 1.0, z + .1], [1.05, 2.1, .12], undefined, .03); for (const s of [-1, 1]) pieza('piedra', [s * .72, 1.0, z + .05], [.34, 2.3, .6], undefined, .04); pieza('piedra', [0, 2.3, z + .02], [1.9, .36, .62], undefined, .05); pieza('piedra', [0, -.08, z + .7], [1.9, .3, 1.0], undefined, .05); viga([.35, .95, z + .18], [.35, 1.15, z + .18], .04, .05, [0, 0, 1], 'hierro'); }
+for (const [a, y, r] of [[Math.PI / 2, 6.6, 1.9], [2.6, 3.4, 2.15], [.2, 9.4, 1.72]]) { const u = [Math.cos(a), 0, Math.sin(a)], t = [-u[2], 0, u[0]], c = add([0, y, 0], u, r - .02); pieza('piedra', c, [.75, 1.05, .16], [t, Y, u], .04); pieza('hierro', add(c, u, .05), [.4, .7, .1], [t, Y, u], .02); }
+await guardar('faro');
+M = {}; semilla = 31;      // tramo de muelle: 4 m a lo largo de z, tablero en y = 0
+for (let i = 0; i < 17; i++) pieza('madera', [az(-.05, .05), -.05 + az(-.012, .012), -2 + (i + .5) * 4 / 17], [2.6, .07, 4 / 17 - .018], [[0, 0, 1], [1, 0, 0], Y].map((v, i) => [[1, 0, 0], Y, [0, 0, 1]][i]), .012, az(.7, 1.05));
+for (const x of [-1, 1]) { viga([x * .95, -.2, -2.02], [x * .95, -.2, 2.02], .18, .2, [x, 0, 0]); for (const z of [-1.9]) { torno('madera', [], 8); const c = mat('madera'); viga([x * 1.22, -5.2, z], [x * 1.22, x > 0 ? .75 : .35, z], .24, .24, [x, 0, 0], 'madera', .07); viga([x * 1.22, -.55, z + .1], [x * .1, -1.9, z + .1], .1, .08, [0, 0, 1]); } }
+viga([-1.35, -.32, -1.9], [1.35, -.32, -1.9], .2, .2, [0, 0, 1]);
+await guardar('muelle');
+M = {}; semilla = 77;      // barca de 4,6 m, proa hacia +z
+{ const L = 2.3, sec = z => { const t = z / L, w = .82 * Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(t), t > 0 ? 2.4 : 5))) + .02, b = .02 + .34 * Math.pow(Math.max(0, t), 2.5), h = .62 + .3 * t * t * (t > 0 ? 1 : .45); return [[0, b], [w * .55, b + .05], [w * .86, b + (h - b) * .4], [w, b + (h - b) * .75], [w * 1.03, h]]; }, N = 14;
+  for (const s of [-1, 1]) for (let i = 0; i < N; i++) { const z0 = -L + i * 2 * L / N, z1 = z0 + 2 * L / N, a = sec(z0), b = sec(z1); for (let j = 0; j < 4; j++) for (const d of [1, -1]) { const g = d > 0 ? 0 : -.045, P = (q, z) => [s * Math.max(0, q[0] + g), q[1] - g * .6, z], v = [P(a[j], z0), P(b[j], z1), P(b[j + 1], z1), P(a[j + 1], z0)]; if (s * d < 0) v.reverse(); const n = uni(cruz(sub(v[1], v[0]), sub(v[3], v[0]))); if (!isFinite(n[0])) continue; const m = d > 0 ? (j == 3 ? 'pintura' : 'casco') : 'madera', V = v.map(p => [p[2], p[1] * 1.3 + j]); cara(m, ...v, V, { k: (.85 + .12 * (j % 2)) * (d > 0 ? 1.25 : 1.1) }); } viga([s * a[4][0], a[4][1] + .01, z0], [s * b[4][0], b[4][1] + .01, z1], .09, .06, Y); }
+  for (const z of [-1.5, -.4, .8]) { const q = sec(z); pieza('madera', [0, .42, z], [q[3][0] * 1.9, .05, .26], undefined, .01); } viga([0, -.03, -L], [0, .34, L * .99], .08, .1, Y); viga([0, .3, L * .97], [0, 1.02, L + .12], .1, .12, [0, 0, 1]);
+  for (const s of [-1, 1]) { viga([s * .35, .52, -1.6], [s * .5, .56, 1.3], .06, .06, Y); pieza('madera', [s * .5, .56, 1.55], [.16, .03, .6], undefined, .01); } }
+await guardar('barca');
+M = {}; semilla = 13;      // tablón con el aviso del Fiador
+for (const x of [-.55, .55]) viga([x, -.5, 0], [x, 1.95, 0], .12, .12, [0, 0, 1]); for (let i = 0; i < 4; i++) viga([-.72, 1.0 + i * .22, .07], [.72, 1.0 + i * .22, .07], .2, .04, [0, 0, 1]); viga([-.85, 1.98, .02], [.85, 1.98, .02], .3, .07, Y);
+cara('papel', [-.3, .98, .105], [.3, 1.0, .1], [.28, 1.76, .1], [-.31, 1.74, .105], [[0, 0], [1, 0], [1, 1], [0, 1]], { k: 1.3 }); for (let i = 0; i < 7; i++) viga([-.22, 1.62 - i * .08, .109], [.2 - az(0, .2), 1.62 - i * .08, .109], .016, .004, [0, 0, 1], 'hierro', .001);
+await guardar('aviso');
+M = {}; semilla = 19;      // el arca de las prendas
+for (const z of [-.36, .36]) for (let i = 0; i < 3; i++) viga([-.62, .12 + i * .2, z], [.62, .12 + i * .2, z], .19, .06, [0, 0, z]); for (const x of [-.6, .6]) for (let i = 0; i < 3; i++) viga([x, .12 + i * .2, -.34], [x, .12 + i * .2, .34], .19, .06, [x, 0, 0]);
+for (let i = 0; i < 5; i++) { const a = (i + .5) / 5 * Math.PI, u = [0, Math.sin(a), Math.cos(a)]; viga([-.66, .62 + u[1] * .3, u[2] * .36], [.66, .62 + u[1] * .3, u[2] * .36], .25, .06, u); }
+for (const x of [-.42, .42]) { for (const z of [-1, 1]) viga([x, .02, z * .4], [x, .64, z * .4], .08, .03, [0, 0, z], 'hierro', .006); for (let i = 0; i < 5; i++) { const q = t => [x, .62 + Math.sin(t) * .34, Math.cos(t) * .4], a = i / 5 * Math.PI, b = (i + 1) / 5 * Math.PI, m = (a + b) / 2; viga(q(a), q(b), .08, .03, [0, Math.sin(m), Math.cos(m)], 'hierro', .006); } }
+pieza('brillo', [0, .58, .43], [.2, .24, .05], undefined, .02); await guardar('arca');
+M = {}; semilla = 41;      // secadero de redes
+for (const x of [-1.5, 1.5]) { viga([x, -.4, -.35], [x, 1.9, .02], .09, .09, [1, 0, 0]); viga([x, -.4, .35], [x, 1.9, -.02], .09, .09, [1, 0, 0]); } viga([-1.75, 1.88, 0], [1.75, 1.88, 0], .09, .09, Y);
+for (const s of [-1, 1]) { const N = 8, H = i => 1.9, P = (i, v) => [-1.45 + i * 2.9 / N, 1.92 - v * (1.35 + .16 * Math.sin(i * 2.1 + s)), s * (.05 + v * .3 + .05 * Math.sin(i * 1.7 + v * 2))]; for (let i = 0; i < N; i++) { const q = [P(i, 1), P(i + 1, 1), P(i + 1, 0), P(i, 0)], t = [[i, 1], [i + 1, 1], [i + 1, 0], [i, 0]].map(([a, b]) => [a * .36, b * 1.4]); if (s < 0) { q.reverse(); t.reverse(); } cara('red', ...q, t, { ny: 3 }); } }
+for (let i = 0; i < 7; i++) pieza('casco', [-1.4 + i * .46, .5 + az(-.05, .05), .4], [.11, .11, .11], undefined, .04, 1.2); await guardar('secadero');

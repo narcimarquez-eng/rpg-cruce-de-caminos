@@ -5,7 +5,10 @@ extends Node
 signal objetivo(texto: String)
 
 enum Paso { LLEGADA, ESQUIRLA, INICIO, CAZA, VUELVE, HECHA,
-	TRABAJO_1, VUELTA_1, TRABAJO_2, VUELTA_2, TRABAJO_3, VUELTA_3, MAESTRIA, RONDA }
+	TRABAJO_1, VUELTA_1, TRABAJO_2, VUELTA_2, TRABAJO_3, VUELTA_3, MAESTRIA, RONDA,
+	# Capítulo II (Calallave) y prólogo de Zuri. Se guardan por su número: los nuevos, siempre al final
+	VIAJE, MARINA, AVISOS, COBRADORAS, ALIADO, AHOGADOS, FIADOR, PRENDAS, VOZ, REGRESO,
+	PRO_MADRE, PRO_AVISOS, PRO_PELEA, PRO_SALIDA }
 
 const HERRERO := {
 	Paso.LLEGADA: ["¿Has oído eso? Lobos, y a pleno día. Desde que se abrió la grieta no hay camino seguro."],
@@ -27,8 +30,7 @@ const METAS := {
 	Paso.CAZA: "Derrota al orco del camino del bosque",
 	Paso.VUELVE: "Vuelve con el herrero",
 	Paso.HECHA: "Habla con %s, junto al pozo",
-	Paso.MAESTRIA: "Pide trabajo en tu gremio o explora el valle",
-	Paso.RONDA: Gremios.AVISO_RONDA,
+	Paso.MAESTRIA: "Pide trabajo en tu gremio, haz recados o viaja a Calallave",
 }
 const TABERNERO := {
 	false: ["Pasa, pasa. La sopa está caliente, aunque sin leña no sé cuánto durará.", "Si buscas trabajo, el herrero anda preguntando por alguien que sepa pelear."],
@@ -36,8 +38,22 @@ const TABERNERO := {
 }
 var paso := Paso.INICIO
 var gremio := ""
+var capitulo := 1
+var ronda := ""                ## qué pide el trabajo que se repite
 const SIGUE := ["He oído lo tuyo con el gremio. Los Doce compraban aquí los clavos, ¿sabes?"]
 var _cayo_antes := false
+
+## Si el héroe todavía no tiene su esquirla.
+static func sin_esquirla(p: int) -> bool:
+	return p <= Paso.ESQUIRLA or p >= Paso.PRO_MADRE
+
+## Con quién hay que hablar para seguir la historia del cruce, si es con alguien.
+func espera_a() -> String:
+	if paso in [Paso.INICIO, Paso.VUELVE]:
+		return "Herrero"
+	if paso in [Paso.HECHA, Paso.VUELTA_1, Paso.VUELTA_2, Paso.VUELTA_3]:
+		return Gremios.MAESTROS[gremio]["nombre"]
+	return ""
 
 ## Qué trabajo del gremio toca: 0, 1 o 2; -1 si ninguno.
 func trabajo() -> int:
@@ -83,9 +99,13 @@ func conversado() -> bool:
 
 func poner(p: Paso) -> void:
 	paso = p
-	var t: String = METAS.get(p, "Vuelve con tu gremio, junto al pozo")
-	if en_trabajo():
+	var t: String = METAS.get(p, Calallave.METAS.get(p, "Vuelve con tu gremio, junto al pozo"))
+	if p == Paso.RONDA:
+		t = ronda
+	elif en_trabajo():
 		t = Gremios.TRABAJOS[trabajo()]["meta"]
+	elif p == Paso.MAESTRIA and capitulo == 1:
+		t = "Ha llegado una carta: habla con tu gremio"
 	elif p == Paso.HECHA:
 		t = t % Gremios.MAESTROS[gremio]["nombre"].get_slice(",", 0)
 	objetivo.emit(t)

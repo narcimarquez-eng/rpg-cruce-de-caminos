@@ -4,16 +4,17 @@ class_name GestorMateriales
 const RUTA := "res://assets/terreno/"
 static var _sombreador: Shader
 
-static func terreno(alturas: Texture2D, celda: float, hueco: float) -> ShaderMaterial:
+static func terreno(suelo: Terreno, alturas: Texture2D, celda: float, hueco: float) -> ShaderMaterial:
 	if _sombreador == null:
 		_sombreador = load("res://materiales/terreno.gdshader")
 	var m := ShaderMaterial.new()
 	m.shader = _sombreador
 	m.set_shader_parameter("color_altura", load(RUTA + "color_altura.png"))
 	m.set_shader_parameter("nra", load(RUTA + "nra.png"))
-	m.set_shader_parameter("control", load(RUTA + "control.png"))
+	m.set_shader_parameter("control", load(suelo.carpeta + "/control.png"))
 	m.set_shader_parameter("ruido", load(RUTA + "ruido.png"))
 	m.set_shader_parameter("alturas", alturas)
+	m.set_shader_parameter("arena", 1.0 if suelo.arena else 0.0)
 	m.set_shader_parameter("celda", celda)
 	m.set_shader_parameter("hueco", hueco)
 	return m
@@ -30,6 +31,8 @@ const _SUPERFICIES := {
 	"pizarra": ["pizarra", 0.75, Color(0.66, 0.70, 0.78)], "tejado": ["pizarra", 0.75, Color(0.8, 0.75, 0.72)],
 	"mMuro": ["piedra", 1.0, Color(0.47, 0.46, 0.46)], "mTrim": ["piedra", 1.0, Color(0.60, 0.57, 0.53)],
 	"mTeja": ["pizarra", 0.75, Color(0.50, 0.46, 0.46)], "mMadera": ["madera", 1.0, Color(0.70, 0.55, 0.42)],
+	"cal": ["revoco", 1.0, Color(0.93, 0.90, 0.84)], "teja": ["teja", 0.6, Color(0.95, 0.80, 0.70)],
+	"casco": ["madera", 2.0, Color(1.7, 1.55, 1.35)], "pintura": ["madera", 2.0, Color(0.45, 0.85, 1.1)],
 	"cTeja2": ["paja", 0.9, Color(1.0, 0.92, 0.78)],
 }
 const _MAPAS := "res://assets/materiales/"
@@ -84,6 +87,20 @@ static func _crear(nombre: String, metros: bool) -> Material:
 			m.emission_enabled = true
 			m.emission = Color(1.0, 0.6, 0.25)
 			m.emission_energy_multiplier = 1.2
+		"papel":
+			m.albedo_color = Color(0.86, 0.80, 0.66)
+		"red":
+			m.albedo_texture = load(_MAPAS + "red.png")
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			m.alpha_scissor_threshold = 0.35
+			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		"luz_faro":
+			m.vertex_color_use_as_albedo = false
+			m.albedo_color = Color(0.55, 0.60, 0.60)
+			m.roughness = 0.12
+			m.emission_enabled = true
+			m.emission = Color(1.0, 0.86, 0.55)
+			m.emission_energy_multiplier = 0.0
 		"hierro", "mHierro":
 			m.albedo_color = Color(0.05, 0.05, 0.055)
 			m.roughness = 0.5
@@ -91,7 +108,9 @@ static func _crear(nombre: String, metros: bool) -> Material:
 	return m
 
 ## Cambia los materiales de un modelo importado por los compartidos.
-static func vestir(nodo: Node, metros := false) -> void:
+## `cambios`: superficies que en este pueblo son otras (las tejas, por ejemplo).
+static func vestir(nodo: Node, metros := false, cambios := {}) -> void:
 	for mi: MeshInstance3D in nodo.find_children("*", "MeshInstance3D", true, false):
 		for i in mi.mesh.get_surface_count():
-			mi.set_surface_override_material(i, superficie(mi.mesh.surface_get_material(i).resource_name, metros))
+			var n := mi.mesh.surface_get_material(i).resource_name
+			mi.set_surface_override_material(i, superficie(cambios.get(n, n), metros))

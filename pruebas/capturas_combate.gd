@@ -13,6 +13,14 @@ func _initialize() -> void:
 		var o := Juego.partida.oficio
 		o.ganar(120)
 		for i in (3 if a[1] == "hoja" else 4): o.ascender()
+	if a[1].begins_with("cal_"):          # Calallave: cal_llega, cal_marina, cal_vecinos, cal_cobradoras, cal_aliado, cal_ahogados, cal_varn, cal_voz
+		Juego.partida.paso = {"cal_marina": Mision.Paso.MARINA, "cal_cobradoras": Mision.Paso.COBRADORAS, "cal_aliado": Mision.Paso.ALIADO, "cal_ahogados": Mision.Paso.AHOGADOS,
+			"cal_varn": Mision.Paso.FIADOR, "cal_voz": Mision.Paso.VOZ}.get(a[1], Mision.Paso.AVISOS)
+		Juego.partida.mapa = "calallave"
+		Juego.partida.capitulo = 2
+		Juego.partida.grado = "C" if a[1] == "cal_voz" else "D"
+		Juego.partida.aliado = ("aelis" if quien == "zuri" else "zuri") if Juego.partida.paso > Mision.Paso.ALIADO else ""
+		for i in 4: Juego.partida.oficio.ascender()
 	Juego.directo = not menu
 	j = load("res://nucleo/juego.tscn").instantiate()
 	root.add_child(j)
@@ -77,6 +85,23 @@ func _initialize() -> void:
 			j._con = j.herrero
 			j._despedida()
 			await pasos(50)
+		"cal_marina", "cal_aliado", "cal_voz", "cal_vecinos":
+			while j.interfaz.hablando():
+				j.interfaz._siguiente()
+				await pasos(2)
+			var v: Node3D = j.cronica.aliado if a[1] == "cal_aliado" else j.vecino({"cal_vecinos": "Rocío"}.get(a[1], "Marina"))
+			junto(v, 1.9, -0.6)
+			await pasos(60)
+			if a[1] != "cal_voz": j.mandos.hablar.emit()
+			await pasos(110)
+		"cal_cobradoras", "cal_ahogados", "cal_varn":
+			var e := j.cuadrilla[0]
+			junto(e, 5.0, 0.6)
+			j.camara.distancia = 4.6
+			if a[1] == "cal_varn": e._alzarse()
+			while e.estado != Enemigo.Estado.ATACA or e._t < e._a["impacto"] * 0.9 or (a[1] == "cal_varn") != ("area" in e._a):
+				p.vida.curar(99)
+				await pasos(1)
 		"ajustes": j.menu._ajustes()
 		"creditos": j.menu._creditos()
 		"pausa": j._pausar()
@@ -110,7 +135,7 @@ func _initialize() -> void:
 	quit()
 
 func junto(quien: Node3D, dist: float, lado: float) -> void:
-	var f: Vector3 = quien.global_basis.z if quien is Aldeano or quien is Esquirla else quien.modelo.global_basis.z
+	var f: Vector3 = quien.global_basis.z if quien is Aldeano or quien is Esquirla or quien is Punto else quien.modelo.global_basis.z
 	var q := quien.global_position + f * dist
 	j.jugador.position = Vector3(q.x, j.terreno.altura(q.x, q.z) + 0.05, q.z)
 	j.jugador.modelo.rotation.y = atan2(-f.x, -f.z)

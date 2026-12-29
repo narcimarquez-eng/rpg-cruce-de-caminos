@@ -1,0 +1,16 @@
+class_name Mapas
+## Los mapas del reino y por dónde se pasa de uno a otro. Solo datos.
+
+## `salida`: dónde se aparece al seguir una partida o al caer. `paradas`: lo que recorre el velo de carga, [posición, giro en grados].
+## `vecinos`: modelo, nombre, sitio, hacia dónde mira. `puertas`: dónde está, a qué mapa lleva y dónde se aparece al venir de él.
+const TODOS := {
+	"cruce": {"nombre": "El cruce", "escena": "res://mundo/cruce.tscn", "salida": Vector2(3, 10), "muestra": "lobo",
+		"paradas": [[Vector2(3, 10), 0], [Vector2(3, 10), 180], [Vector2(33, -33), 0], [Vector2(33, -33), 180], [Vector2(-18, -34), 20], [Vector2(-18, -34), 200]],
+		"vecinos": [["herrero", "Herrero", Vector2(29.6, -38.2), 0.5], ["tabernero", "Tabernero", Vector2(34.7, -41.7), -0.2]],
+		"puertas": [{"a": "calallave", "en": Vector2(19.0, 60.0), "llega": Vector2(18.2, 53.5)}]},
+	"calallave": {"nombre": "Calallave", "escena": "res://mundo/calallave.tscn", "salida": Vector2(2.4, -16), "muestra": "rata",
+		"paradas": [[Vector2(3, -40), 180], [Vector2(2, -12), 180], [Vector2(2, -12), 0], [Vector2(8, 17), 190], [Vector2(34, 10), 230], [Vector2(-34, 9), 170]],
+		"vecinos": [["marina", "Marina", Vector2(-7.4, -13.6), 1.4], ["rocio", "Rocío", Vector2(9.6, -15.6), -1.5],
+			["gines", "Ginés", Vector2(11.4, 18.6), 2.6], ["telmo", "Telmo", Vector2(42.6, 18.2), -1.9]],
+		"puertas": [{"a": "cruce", "en": Vector2(2.6, -60.5), "llega": Vector2(1.6, -53)}]},
+}

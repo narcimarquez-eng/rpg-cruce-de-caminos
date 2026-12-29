@@ -11,6 +11,7 @@ uniform highp vec2 centro;            // centro de la rejilla, por delante de la
 uniform highp vec3 pie;               // el jugador aplasta la hierba
 uniform highp sampler2D alturas : filter_nearest, repeat_disable;
 uniform sampler2D control : filter_linear, repeat_disable;
+uniform float arena = 0.0;            // 1: el alfa de la máscara es playa
 uniform sampler2D ruido : filter_linear_mipmap, repeat_enable;
 uniform sampler2DArray color_altura : source_color, filter_linear_mipmap, repeat_enable;
 
@@ -44,6 +45,7 @@ void vertex() {
 	float d = c.r * 6.0 + (medio.g - 0.5) * 1.5 + (fino.a - 0.5) * 1.1;
 	float tierra = max(1.0 - smoothstep(1.5, 2.9, d), 0.62 * smoothstep(0.80, 1.0, medio.b + 0.3 * (fino.a - 0.5)));
 	tierra = max(tierra, 0.55 * c.a * smoothstep(0.35, 0.7, fino.r));
+	tierra = mix(tierra, max(tierra, smoothstep(0.1, 0.6, c.a)), arena);
 	float roca = smoothstep(0.25, 0.75, c.g + (fino.a - 0.5) * 0.5);
 	float hierba = clamp(1.0 - max(tierra * 1.1, roca * 1.3), 0.0, 1.0);
 
@@ -58,7 +60,7 @@ void vertex() {
 		talla = step(r + 0.02, hierba * corro * (1.0 - 0.8 * c.b)) * mix(0.7, 1.2, azar(id, 4.0));
 	} else {
 		float orilla = smoothstep(3.6, 2.2, d) * smoothstep(0.5, 1.4, d);
-		talla = step(r + 0.02, max(orilla * 0.8, max(roca * 0.6, tierra * 0.35))) * mix(0.35, 1.5, pow(azar(id, 4.0), 3.0));
+		talla = step(r + 0.02, max(orilla * 0.8, max(roca * mix(0.6, 0.08, arena), tierra * mix(0.35, 0.04, arena)))) * mix(0.35, 1.5, pow(azar(id, 4.0), 3.0));
 	}
 	vec2 orla = abs(p - centro) / (lado * 0.5);
 	talla *= smoothstep(1.0, 0.75, max(orla.x, orla.y)) * step(max(abs(p.x), abs(p.y)), 63.0);

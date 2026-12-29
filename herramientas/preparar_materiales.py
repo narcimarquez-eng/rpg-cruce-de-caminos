@@ -2,7 +2,7 @@
 import sys, pathlib, numpy as np
 from PIL import Image
 ph = pathlib.Path(sys.argv[1]); sal = pathlib.Path(__file__).parent.parent / "assets/materiales"; sal.mkdir(parents=True, exist_ok=True)
-for corto, n, pn in (("piedra", "stone_wall", 1024), ("revoco", "clay_plaster", 512), ("madera", "rough_wood", 1024), ("pizarra", "roof_slates_02", 1024), ("paja", "reed_roof_04", 512)):
+for corto, n, pn in (("piedra", "stone_wall", 1024), ("revoco", "clay_plaster", 512), ("madera", "rough_wood", 1024), ("pizarra", "roof_slates_02", 1024), ("paja", "reed_roof_04", 512), ("teja", "clay_roof_tiles_02", 1024)):
     for m, px in (("diff", 1024), ("nor", pn), ("arm", 512)):
         im = Image.open(ph / f"{n}_{m}.jpg").convert("RGB")
         if corto == "paja":             # la foto trae hierba arriba: se recorta y se vuelve a cerrar en vertical

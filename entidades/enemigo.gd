@@ -215,7 +215,10 @@ func _physics_process(d: float) -> void:
 		meta *= 0.5
 	h = meta if estado == Estado.HERIDO else h.move_toward(meta, 14.0 * d)
 	velocity = Vector3(h.x, maxf(velocity.y - 18.0 * d, -30.0), h.z)
+	var antes := position
 	move_and_slide()
+	if position.y < Terreno.mar - 0.7 and position.y < antes.y:       # no se mete donde cubre
+		position = antes
 
 func _lanzar() -> void:
 	var desde := global_position + Vector3.UP * 1.5 + _frente() * 0.8

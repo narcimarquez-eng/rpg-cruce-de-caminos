@@ -20,7 +20,9 @@ func _ready() -> void:
 		m.set_shader_parameter("casillas", d[1])
 		m.set_shader_parameter("paso", d[2])
 		m.set_shader_parameter("alturas", terreno.alturas)
-		for t in ["control", "ruido", "color_altura"]:
+		m.set_shader_parameter("arena", 1.0 if terreno.arena else 0.0)
+		m.set_shader_parameter("control", load(terreno.carpeta + "/control.png"))
+		for t in ["ruido", "color_altura"]:
 			m.set_shader_parameter(t, load(GestorMateriales.RUTA + t + ".png"))
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D

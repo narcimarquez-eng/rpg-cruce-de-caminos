@@ -1,0 +1,4 @@
+[{"nombre":"casa_cal_1","estilo":"andaluz","semilla":12,"plantas":2,"casa":{"id":"k1","w":7.6,"d":7.0,"zona":"plaza"}},
+{"nombre":"casa_cal_2","estilo":"andaluz","semilla":27,"plantas":2,"casa":{"id":"k2","w":8.4,"d":7.4,"zona":"centro"}},
+{"nombre":"casa_cal_3","estilo":"andaluz","semilla":44,"plantas":1,"casa":{"id":"k3","w":7.2,"d":6.6,"zona":"afueras"}},
+{"nombre":"casa_cal_4","estilo":"andaluz","semilla":61,"plantas":2,"casa":{"id":"k4","w":7.0,"d":7.6,"zona":"centro"}}]

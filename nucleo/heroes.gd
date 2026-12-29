@@ -66,6 +66,10 @@ const HABILIDADES := {
 			"dice": "estallas en luz y dañas a todos los que te rodean"}],
 }
 
+## Lo que da cada grado de armadura: vida, daño que hace y daño que recibe.
+const GRADOS := {"": [0.0, 1.0, 1.0], "D": [15.0, 1.3, 0.85], "C": [32.0, 1.5, 0.76]}
+const CLAVES := {"D": "armadura", "C": "armadura_c"}
+
 ## `camino`: por dónde llega al cruce. `lobos`: dónde le esperan.
 const DATOS := {
 	"darian": {"nombre": "Darian", "de": "de Altaguarda", "arma": "espada", "gremio": "Yunque", "alto": 0.92, "voz": 1.0, "vida": 110.0,
@@ -73,6 +77,7 @@ const DATOS := {
 		"desc": "Una camisa remendada y la espada de su padre. Su antepasado abrió la grieta; él viene a cerrarla.",
 		"estilo": "Espada. Golpes equilibrados y algo más de vida.",
 		"armadura": {"modelo": "centinela", "nombre": "Centinela de Hierro"},
+		"armadura_c": {"modelo": "legionario", "nombre": "Legionario de Bronce"},
 		"llega": ["El arco del este da al camino de la aldea. Sobre la cumbre, el cielo sigue abierto.",
 			"«Ahí la tienes, Vharek. La herida que dejaste. Vamos a terminar esto.»"],
 		"esquirla": ["Entre la hierba arde un trozo de cristal. Está caliente. Y late.",
@@ -82,6 +87,7 @@ const DATOS := {
 		"desc": "Cazadora de un pueblo donde callaron todos los pájaros. Quiere saber qué los asustó.",
 		"estilo": "Arco. Dispara de lejos; de cerca es frágil.",
 		"armadura": {"modelo": "lobo", "nombre": "Rastreador del Lobo"},
+		"armadura_c": {"modelo": "vibora", "nombre": "Víbora"},
 		"llega": ["Aelis ha bajado del bosque dando un rodeo: un orco enorme guarda el camino alto.",
 			"«Un bosque no se calla porque sí. Lo de Cantalba ha salido de esa grieta.»"],
 		"esquirla": ["Al levantar el cristal, la hierba entera parece sonar.",
@@ -91,6 +97,7 @@ const DATOS := {
 		"desc": "Robó para pagar una deuda que no acababa nunca. Ahora sabe qué puerta hay que cerrar.",
 		"estilo": "Hojas gemelas. La más rápida; por la espalda hace casi el doble.",
 		"armadura": {"modelo": "corsario", "nombre": "Corsario"},
+		"armadura_c": {"modelo": "escorpion", "nombre": "Escorpión"},
 		"llega": ["El camino del sur sube desde la cala. Zuri lo conoce bien: por aquí venía a cobrar.",
 			"«Sé por dónde van a entrar. Se lo dije yo. Vamos a llegar antes que ellos.»"],
 		"esquirla": ["Es la misma pieza que robó una vez, sin preguntar qué era.",
@@ -100,6 +107,7 @@ const DATOS := {
 		"desc": "Teje vidrieras en un pueblo que se queda sin color. Falta el que los une a todos.",
 		"estilo": "Bastón. Su magia salta de un enemigo a otro.",
 		"armadura": {"modelo": "herbolario", "nombre": "Herbolario"},
+		"armadura_c": {"modelo": "escriba", "nombre": "Escriba Rúnico"},
 		"llega": ["El camino del oeste baja de la vega. Aquí el sol cae al suelo hecho pedazos, y nadie los recoge.",
 			"«Así que era esto. El color no se lo bebía el lago: se lo está bebiendo el cielo.»"],
 		"esquirla": ["Una esquirla violeta, tibia como una lámpara recién apagada.",

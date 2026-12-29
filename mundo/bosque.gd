@@ -7,13 +7,16 @@ const RUTA := "res://assets/modelos/bosque/"
 const ESPECIES := {
 	"abeto": {"tamano": Vector2(11.03, 18.4), "tinte": Color(0.92, 1.0, 0.72), "fuste": 0.42},
 	"liquidambar": {"tamano": Vector2(11.77, 17.34), "tinte": Color(0.86, 0.80, 0.50), "fuste": 0.36},
+	"pino": {"tamano": Vector2(17.86, 13.8), "tinte": Color(0.90, 1.0, 0.70), "fuste": 0.36},
 }
+const REPARTO := {"cruce": ["liquidambar", "abeto"], "costa": ["pino", "pino"]}      ## [en los bordes, dentro]
 const CERCA := Vector2(9, 13)        ## metros en que se funde el primer nivel con el segundo
 const LEJOS := Vector2(42, 50)
 const SOMBRA := 60.0
 const MARGEN := 1.5
 
 @export var terreno: Terreno
+@export_enum("cruce", "costa") var reparto := "cruce"
 var _grupos := []
 var _ultima := Vector3.INF
 
@@ -22,10 +25,12 @@ func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var r := RandomNumberGenerator.new()
 	r.seed = 20
-	var sitios := {"abeto": [], "liquidambar": []}
+	var sitios := {}
+	for e in REPARTO[reparto]:
+		sitios[e] = []
 	_sembrar(r, sitios, 4.7, 0.0, 62.0)
 	_sembrar(r, sitios, 6.2, 62.0, 124.0)
-	for e in ESPECIES:
+	for e in sitios:
 		_especie(e, sitios[e])
 	_troncos(sitios)
 	_rocas(r)
@@ -50,7 +55,9 @@ func _sembrar(r: RandomNumberGenerator, sitios: Dictionary, paso: float, desde: 
 			if azar > densidad or c.r * 6.0 < 3.4 or c.a > 0.12 or c.g > 0.5:
 				continue
 			var borde := c.b < 0.75
-			var e := "liquidambar" if otono < (0.4 if borde else 0.1) else "abeto"
+			if terreno.arena and (terreno.altura_mundo(x, z) < 1.0 or Vector2(x, z).distance_to(Vector2(2, -13)) < 23.0):
+				continue
+			var e: String = REPARTO[reparto][0 if otono < (0.4 if borde else 0.1) else 1]
 			var b := Basis(Vector3.UP, giro).scaled(Vector3(esc, esc * r.randf_range(0.92, 1.1), esc))
 			sitios[e].append([Transform3D(b, Vector3(x, terreno.altura_mundo(x, z) - 0.12, z)), Color(claro, claro, claro * r.randf_range(0.85, 1.0))])
 
@@ -170,6 +177,8 @@ func _rocas(r: RandomNumberGenerator) -> void:
 		var orilla := c.r * 6.0 > 2.9 and c.r * 6.0 < 4.2
 		if c.a > 0.1 or c.r * 6.0 < 2.9 or r.randf() > 0.06 + 0.7 * float(c.g > 0.15) + 0.2 * c.b + 0.22 * float(orilla):
 			continue
+		if terreno.arena and absf(terreno.altura(x + 1.0, z) - terreno.altura(x - 1.0, z)) + absf(terreno.altura(x, z + 1.0) - terreno.altura(x, z - 1.0)) > 1.0:
+			continue               # en los cortados no se sostienen
 		var k := r.randf_range(0.3, 0.75) if orilla else r.randf_range(0.5, 1.5)
 		var m: Array = mallas[r.randi() % mallas.size()]
 		var o := MeshInstance3D.new()
