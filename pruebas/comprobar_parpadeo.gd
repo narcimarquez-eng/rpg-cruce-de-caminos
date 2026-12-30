@@ -14,7 +14,10 @@ func _initialize() -> void:
 	var hojas: Shader = load("res://materiales/follaje.gdshader")
 	hojas.code = hojas.code.replace("TIME", "0.0")
 	var mal := 0
-	for n in ["Castillo", "Camino al bosque"]:
+	var sitios := ["Castillo", "Camino al bosque"]
+	if OS.get_environment("SITIO") != "":      # SITIO=1 mira solo el segundo: así se pueden repartir
+		sitios = [sitios[int(OS.get_environment("SITIO"))]]
+	for n in sitios:
 		v.ver(n)
 		await _esperar(12)
 		for paso in 3:
@@ -35,8 +38,11 @@ func _initialize() -> void:
 	quit(1 if mal else 0)
 
 func _esperar(n: int) -> void:
+	RenderingServer.render_loop_enabled = false      # mientras se espera no hace falta pintar
 	for i in n:
 		await physics_frame
+		await process_frame
+	RenderingServer.render_loop_enabled = true
 
 func _cambio(a: Image, b: Image) -> float:
 	var c := 0
