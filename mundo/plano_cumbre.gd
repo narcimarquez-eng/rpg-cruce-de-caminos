@@ -42,7 +42,7 @@ const VIENTO := [99.0, 56.5]
 const ABRIGOS := [Vector2(1.3, 90.0), Vector2(-1.3, 79.5), Vector2(1.3, 69.0), Vector2(-1.0, 59.5)]
 ## Las ventanas: a qué pueblo dan y dónde están. Y las cosas que hay que devolver: pieza, tamaño, sitio y de dónde es.
 const VENTANAS := [["altaguarda", Vector2(-37.4, -18.2)], ["claraluz", Vector2(-29.0, -18.8)], ["calallave", Vector2(29.0, -18.8)], ["cantalba", Vector2(37.4, -18.2)]]
-const COSAS := [["Hogaza", "hogaza", 1.7, Vector2(-31.4, 11.0), "altaguarda"], ["Pincel", "pincel", 1.0, Vector2(31.4, 11.0), "claraluz"], ["Caracola", "caracola", 1.0, Vector2(37.6, -11.0), "calallave"], ["Nido pequeño", "nidito", 1.0, Vector2(-37.6, -11.0), "cantalba"]]
+const COSAS := [["Hogaza", "hogaza", 1.7, Vector2(-31.4, 11.0), "altaguarda"], ["Pincel", "pincel", 1.0, Vector2(31.4, 11.0), "claraluz"], ["Caracola", "caracola", 0.65, Vector2(37.6, -11.0), "calallave"], ["Nido pequeño", "nidito", 1.0, Vector2(-37.6, -11.0), "cantalba"]]
 ## Por dónde se cose la grieta: las cinco piedras y los ocho hilos. Es una casa, y solo sale empezando por abajo.
 const NUDOS := [Vector2(-5.6, -15.4), Vector2(5.6, -15.4), Vector2(-5.6, -23.6), Vector2(5.6, -23.6), Vector2(0, -29.0)]
 const HILOS := [[0, 1], [0, 2], [1, 3], [2, 3], [0, 3], [1, 2], [2, 4], [3, 4]]

@@ -48,14 +48,22 @@ elif CUAL == "nudo":                       # piedra redonda con un ojal en medio
     tira("bronce", [(.34 * math.cos(i / 20 * tau), .34 * math.sin(i / 20 * tau), .03) for i in range(20)], rect(.06, .04), True, (0, 0, 1))
     for i in range(6): a = i / 6 * tau; runa((math.cos(a) * .6, math.sin(a) * .6, .024), (-math.sin(a), math.cos(a), 0), (math.cos(a), math.sin(a), 0), .1, .014)
     TOPE = 900
-elif CUAL == "caracola":                   # 45 cm, con la boca abierta hacia el frente
-    V, C, n, m = [], [], 78, 12
+elif CUAL == "caracola":                   # tumbada, con las vueltas marcadas, puntas en el hombro y la boca abierta hacia el frente
+    V, C, F, n, m, vu = [], [], [], 150, 16, 5.2; g0 = 1.62
     for i in range(n + 1):
-        u = i / n; a = u * tau * 4.2; R = .012 + .15 * u ** 2.1; q = .010 + .125 * u ** 2.2; e = .42 * (1 - u ** 1.25)
-        for k in range(m): b = k / m * tau; w = q * (1 + .10 * max(0, math.sin(b * 1)) * (1 if i % 6 < 3 else .3)); V.append((math.cos(a) * (R + w * math.cos(b)), math.sin(a) * (R + w * math.cos(b)), .16 + e + w * 1.15 * math.sin(b)))
+        a = i / n * vu * tau; g = g0 ** (a / tau - vu); R, q = .15 * g, .155 * g; z = .60 * (1 - g); ab = max(0, i / n - .93) / .07; pico = max(0, math.cos(a * 4)) ** 6 * (1 if i / n > .35 else 0)
+        for k in range(m):
+            b = k / m * tau; w = q * (1 + .16 * ab * (math.cos(b) > -.3) + .42 * pico * max(0, math.cos(b - .75)) ** 6 + .02 * math.sin(b * 7)); V.append((math.cos(a) * (R + w * math.cos(b)), math.sin(a) * (R + w * math.cos(b)), z + w * (1.12 if math.sin(b) > 0 else 1.45 + .5 * ab) * math.sin(b)))
     for i in range(n):
-        for k in range(m): C.append((i * m + k, i * m + (k + 1) % m, (i + 1) * m + (k + 1) % m, (i + 1) * m + k))
-    C.append(tuple(range(m))); P.append(objeto("caracola", "sal", V, C)); c = [V[n * m + k] for k in range(m)]; tira("vaso_rojo", [(x * 1.02, y, z) for x, y, z in c], rect(.016, .016), True); TOPE = 1700
+        for k in range(m): C.append((i * m + k, (i + 1) * m + k, (i + 1) * m + (k + 1) % m, i * m + (k + 1) % m))
+    P.append(objeto("caracola", "miga", V, C)); L = [Vector(V[n * m + k]) for k in range(m)]; o = sum(L, Vector()) / m
+    d = Vector((-math.sin(vu * tau), math.cos(vu * tau), 0)); W = [o + (p - o) * s + d * h for s, h in ((1.10, -.004), (1.0, .012), (.80, -.02), (.5, -.09)) for p in L]
+    P.append(objeto("boca", "carne_caracola", W, [(s * m + k, (s + 1) * m + k, (s + 1) * m + (k + 1) % m, s * m + (k + 1) % m) for s in range(3) for k in range(m)] + [tuple(3 * m + k for k in reversed(range(m)))]))
+    c = [];
+    for i in range(24, n + 1, 2): a = i / n * vu * tau; g = g0 ** (a / tau - vu); R, q = .15 * g, .155 * g; b = 1.35; c.append((math.cos(a) * (R + q * 1.02 * math.cos(b)), math.sin(a) * (R + q * 1.02 * math.cos(b)), .60 * (1 - g) + q * 1.14 * math.sin(b)))
+    tira("corteza_pan", c, rect(.007, .005))
+    for o in P: girar(o, -vu * tau - pi, 'Z'); girar(o, -1.25, 'X'); girar(o, -1.0, 'Z'); mover(o, (0, 0, .26))
+    TOPE = 2600
 elif CUAL == "nidito":                     # nido de un palmo con tres huevos
     for i in range(46):
         a0 = r.random() * tau; R = r.uniform(.17, .25); z = .04 + (R - .17) * 1.5 + r.uniform(-.01, .04); L = r.uniform(.8, 1.9)
@@ -66,7 +74,7 @@ elif CUAL == "nidito":                     # nido de un palmo con tres huevos
         for p in o.data.polygons: p.use_smooth = True
     TOPE = 2300
 elif CUAL == "pincel":                     # de medio metro, de pie, con la punta cargada de granate
-    P.append(torno("casco", [(.006, 0), (.017, .02), (.026, .16), (.030, .30), (.024, .36)], 14)); P.append(torno("bronce", [(.025, .35), (.031, .36), (.029, .385), (.032, .40), (.036, .46), (.033, .465)], 16))
+    P.append(torno("madera", [(.006, 0), (.017, .02), (.026, .16), (.030, .30), (.024, .36)], 14)); P.append(torno("bronce", [(.025, .35), (.031, .36), (.029, .385), (.032, .40), (.036, .46), (.033, .465)], 16))
     P.append(torno("tela_roja", curva([(.031, .455), (.050, .52), (.046, .58), (.022, .645), (.002, .69)], 3), 16))
     for i in range(9): a = i / 9 * tau; tira("tela_roja", [((.036 + .016 * math.sin(k / 5 * pi)) * math.cos(a) * (1 - k / 6), (.036 + .016 * math.sin(k / 5 * pi)) * math.sin(a) * (1 - k / 6), .46 + k * .042) for k in range(6)], rect(.004, .004))
     TOPE = 800
