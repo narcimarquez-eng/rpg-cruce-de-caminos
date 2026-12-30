@@ -29,6 +29,12 @@ func _ready() -> void:
 	_pasarela()
 	_levantar_ermita()
 	_plantas()
+	var e: Array = PlanoClaraluz.EMBARCADERO                    # el de Casto, hacia el oeste
+	for i in e[2]:
+		var n := _pieza("muelle")
+		n.position = Vector3(e[0] - 2.0 - i * 4.0, 0.62, e[1])
+		n.rotation.y = PI / 2
+	_solido(Vector3(e[0] - e[2] * 2.0, 0.42, e[1]), Vector3(e[2] * 4.0, 0.4, 2.7))
 	for b in PlanoClaraluz.FLOTAN:
 		var n := _pieza("barca")
 		n.position = Vector3(b[0], -0.12, b[1])
@@ -62,15 +68,16 @@ func _agua() -> void:
 		m.set_shader_parameter("alturas_lejos", terreno.alturas_lejos)
 		m.set_shader_parameter("lejano", 1.0 if lejano else 0.0)
 		m.set_shader_parameter("calma", 1.0)
-		m.set_shader_parameter("cerca", Vector4(-64, -64, 32, 32))
+		m.set_shader_parameter("media", terreno.media)
+		m.set_shader_parameter("cerca", Vector4(-88, -96, 40, 40))
 		var p := PlaneMesh.new()
-		p.size = Vector2(230, 230) if lejano else Vector2(96, 96)
+		p.size = Vector2(360, 360) if lejano else Vector2(128, 136)
 		p.subdivide_width = 23 if lejano else 47
 		p.subdivide_depth = p.subdivide_width
 		p.material = m
 		var o := MeshInstance3D.new()
 		o.mesh = p
-		o.position = Vector3(-40, 0, -60) if lejano else Vector3(-16, 0, -16)
+		o.position = Vector3(0, 0, 0) if lejano else Vector3(-24, 0, -28)
 		o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(o)
 
@@ -267,16 +274,16 @@ func _plantas() -> void:
 	r.seed = 12
 	var juncos: Array[Transform3D] = []
 	var hojas: Array[Transform3D] = []
-	for i in 5200:
-		var p := Vector2(r.randf_range(-62, 30), r.randf_range(-62, 34))
+	for i in 17000:
+		var p := Vector2(r.randf_range(-84, 62), r.randf_range(-92, 95))
 		var h := terreno.altura(p.x, p.y)
-		if h > 0.1 or h < -1.5 or absf(p.x + 8.0) < 3.6 or p.distance_to(Vector2(-40, -13)) < 15.0:
+		if h > 0.1 or h < -1.5 or absf(p.x + 8.0) < 3.6 or p.distance_to(Vector2(-40, -13)) < 15.0 or p.distance_to(PlanoClaraluz.BARCA) < 9.0 or (absf(p.x - PlanoClaraluz.LAGUNA.x) < 6.0 and p.y > 48.0 and p.y < PlanoClaraluz.LAGUNA.y):
 			continue
 		var mancha := sin(p.x * 0.31 + 1.0) * sin(p.y * 0.27) + 0.5 * sin(p.x * 0.13 - p.y * 0.17)      # crecen a manchas
 		var b := Basis(Vector3.UP, r.randf() * TAU)
-		if h > -0.6 and mancha > 0.05 and juncos.size() < 260:
+		if h > -0.6 and mancha > 0.05 and juncos.size() < 420:
 			juncos.append(Transform3D(b.scaled(Vector3.ONE * r.randf_range(0.75, 1.25)), Vector3(p.x, h, p.y)))
-		elif h < -0.5 and mancha < -0.15 and hojas.size() < 70:
+		elif h < -0.5 and mancha < -0.15 and hojas.size() < 110:
 			hojas.append(Transform3D(b.scaled(Vector3.ONE * r.randf_range(0.9, 1.6)), Vector3(p.x, 0.03, p.y)))
 	_sembrar("juncos", juncos, 60.0)
 	_sembrar("nenufar", hojas, 48.0)

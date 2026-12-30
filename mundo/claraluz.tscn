@@ -10,6 +10,7 @@
 [node name="Terreno" type="Node3D" parent="."]
 script = ExtResource("1")
 carpeta = "res://assets/terreno/claraluz"
+lado = 256.0
 arena = true
 [node name="Entorno" type="Node3D" parent="."]
 script = ExtResource("2")

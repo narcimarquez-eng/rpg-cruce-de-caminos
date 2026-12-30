@@ -30,7 +30,9 @@ enum Paso { LLEGADA, ESQUIRLA, INICIO, CAZA, VUELVE, HECHA,
 	# Altaguarda ampliada: lo mismo con el prólogo de Darian y el capítulo III. ESTELAS solo queda para las partidas viejas
 	DA_ESPADA, DA_BARRERA, SONAMBULOS, LLAMA, ORDEN,
 	# Cantalba ampliada: lo mismo con el prólogo de Aelis y el capítulo IV. JAULAS solo queda para las partidas viejas
-	AE_REDES, AE_ADIOS, POLLUELOS, ESPESURA, URRACA }
+	AE_REDES, AE_ADIOS, POLLUELOS, ESPESURA, URRACA,
+	# Claraluz ampliada: lo mismo con el prólogo de Lyra y el capítulo V. CRISTALES y LY_CRISTALES solo quedan para las partidas viejas
+	LY_HORNO, LY_LUCES, LY_CEBO, LY_ADIOS, TINTES, BARCA, NENUFARES }
 
 const ULTIMO_CAPITULO := 8
 
@@ -69,7 +71,7 @@ var _cayo_antes := false
 
 ## Si el héroe todavía no tiene su esquirla.
 static func sin_esquirla(p: int) -> bool:
-	return p <= Paso.ESQUIRLA or p in [Paso.DA_ESPADA, Paso.DA_BARRERA, Paso.AE_REDES, Paso.AE_ADIOS] or (p >= Paso.PRO_PAGA and p <= Paso.PRO_ADIOS) or (p >= Paso.PRO_MADRE and p <= Paso.PRO_SALIDA) or (p >= Paso.DA_PADRE and p <= Paso.DA_SALIDA) or (p >= Paso.AE_ORIANA and p <= Paso.AE_SALIDA) or (p >= Paso.LY_VIOLANTE and p <= Paso.LY_SALIDA)
+	return p <= Paso.ESQUIRLA or p in [Paso.DA_ESPADA, Paso.DA_BARRERA, Paso.AE_REDES, Paso.AE_ADIOS, Paso.LY_HORNO, Paso.LY_LUCES, Paso.LY_CEBO, Paso.LY_ADIOS] or (p >= Paso.PRO_PAGA and p <= Paso.PRO_ADIOS) or (p >= Paso.PRO_MADRE and p <= Paso.PRO_SALIDA) or (p >= Paso.DA_PADRE and p <= Paso.DA_SALIDA) or (p >= Paso.AE_ORIANA and p <= Paso.AE_SALIDA) or (p >= Paso.LY_VIOLANTE and p <= Paso.LY_SALIDA)
 
 ## Con quién hay que hablar para seguir la historia del cruce, si es con alguien.
 func espera_a() -> String:

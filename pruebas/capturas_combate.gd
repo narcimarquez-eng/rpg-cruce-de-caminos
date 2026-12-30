@@ -39,7 +39,7 @@ func _initialize() -> void:
 		Juego.partida.conocidos = [Juego.partida.aliado]
 		for i in 4: Juego.partida.oficio.ascender()
 	if a[1].begins_with("cla_"):          # Claraluz: cla_violante, cla_agueda, cla_casto, cla_mencia, cla_vidrio, cla_orilla, cla_aliado, cla_espejos, cla_polillas, cla_nerthul, cla_roseton, cla_luz, cla_pueblo
-		Juego.partida.paso = {"cla_violante": Mision.Paso.VIOLANTE, "cla_vidrio": Mision.Paso.CRISTALES, "cla_verde": Mision.Paso.CRISTALES, "cla_orilla": Mision.Paso.ORILLA, "cla_aliado": Mision.Paso.PASARELA, "cla_espejos": Mision.Paso.ESPEJOS,
+		Juego.partida.paso = {"cla_violante": Mision.Paso.VIOLANTE, "cla_vidrio": Mision.Paso.NENUFARES, "cla_verde": Mision.Paso.BARCA, "cla_orilla": Mision.Paso.ORILLA, "cla_aliado": Mision.Paso.PASARELA, "cla_espejos": Mision.Paso.ESPEJOS,
 			"cla_polillas": Mision.Paso.ESPEJOS, "cla_nerthul": Mision.Paso.NERTHUL, "cla_roseton": Mision.Paso.ROSETON, "cla_palido": Mision.Paso.VIOLANTE}.get(a[1], Mision.Paso.PRISMA)
 		Juego.partida.mapa = "claraluz"
 		Juego.partida.capitulo = 5

@@ -5,9 +5,9 @@ func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
 	RenderingServer.render_loop_enabled = false              # necesita --fixed-fps
 	Muestra.quien = a[4]
-	Juego.partida = Muestra.montar({"3": "altaguarda", "4": "cantalba"}.get(a[3], "calallave"))
+	Juego.partida = Muestra.montar({"3": "altaguarda", "4": "cantalba", "5": "claraluz"}.get(a[3], "calallave"))
 	Juego.partida.paso = Mision.Paso[a[2]]
-	Juego.partida.capitulo = 1 if a[2].substr(0, 3) in ["AE_", "DA_", "PRO"] else int(a[3])
+	Juego.partida.capitulo = 1 if a[2].substr(0, 3) in ["AE_", "DA_", "LY_", "PRO"] else int(a[3])
 	Muestra.donde = Vector2(float(a[5].split(",")[0]), float(a[5].split(",")[1]))
 	Juego.directo = true
 	Cine.apagado = true

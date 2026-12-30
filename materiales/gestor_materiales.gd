@@ -114,6 +114,21 @@ static func _crear(nombre: String, metros: bool) -> Material:
 			m.albedo_color = Color(0.20, 0.12, 0.07)
 		"mimbre":
 			m.albedo_color = Color(0.52, 0.36, 0.19)
+		"oro_viejo":
+			m.albedo_color = Color(0.80, 0.56, 0.10)
+		"tinte":
+			m.albedo_color = Color(0.55, 0.53, 0.50)
+			m.roughness = 0.35
+		"hoja_agua":
+			m.albedo_color = Color(0.17, 0.40, 0.13)
+			m.roughness = 0.42
+			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		"nervio":
+			m.albedo_color = Color(0.42, 0.55, 0.24)
+		"vidrio_boya":
+			m.albedo_color = Color(0.30, 0.33, 0.34)
+			m.roughness = 0.12
+			m.metallic = 0.2
 		"pluma_negra":
 			m.albedo_color = Color(0.045, 0.045, 0.06)
 			m.roughness = 0.45

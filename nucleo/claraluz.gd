@@ -1,33 +1,48 @@
 class_name Claraluz
 ## Capítulo V, «El color del agua»: lo que se dice y se pelea en Claraluz, y el prólogo de Lyra. Solo datos.
 
-## Los vidrios caídos del rosetón: sitio, giro, lo que se ve, y qué color se llevan consigo.
-const CRISTALES := [
-	[Vector2(24.6, -8.6), 0.6, "Un vidrio ámbar, clavado junto a las telas. Al sacarlo de la arena, el ámbar se va detrás: las tejas, el pan, la cara de la gente. Todo a la bolsa.", "ambar"],
-	[Vector2(-15.0, 21.4), 2.0, "Un vidrio verde, entre los juncos. Lo coges, y la vega entera se queda como un dibujo sin terminar.", "verde"],
-	[Vector2(-45.6, 21.4), -0.5, "El azul. Es el que guardaba Varn en su arca: volvió solo, con las olas y río arriba. Lo levantas y se apaga el cielo.", "azul"],
-]
+# --- Prólogo ---
+const BANCO := Vector2(36.6, 7.2)              ## el del vidriero
+const CANA := Vector2(37.0, 8.4)               ## y desde dónde se sopla
+## Lo que tarda el vidrio en calentarse y enfriarse, con cada frasco.
+const SOPLOS := [2.8, 2.3, 1.9]
+## Las luces que se han soltado: por dónde andan, su color y su nombre.
+const LUCES := [[Vector2(58, 21), "ambar", "Luz ámbar"], [Vector2(30, 43), "verde", "Luz verde"], [Vector2(-14, 30), "azul", "Luz azul"]]
+const CEBO := Vector2(-38, 24.4)               ## donde se dejan los frascos
+
+# --- Capítulo ---
+const TINAS := [[Vector2(73.6, -36.4), "rojo", "Rojo"], [Vector2(77.4, -35.4), "amarillo", "Amarillo"], [Vector2(81.2, -36.4), "azul", "Azul"]]
+const CALDERO := Vector2(77.4, -31.6)
+const TINTES := {"rojo": Color(0.72, 0.04, 0.03), "amarillo": Color(1.0, 0.80, 0.02), "azul": Color(0.04, 0.16, 0.72),
+	"naranja": Color(0.95, 0.32, 0.03), "verde": Color(0.06, 0.45, 0.10), "morado": Color(0.36, 0.05, 0.50)}
+const MEZCLAS := {"amarillo+rojo": "naranja", "amarillo+azul": "verde", "azul+rojo": "morado"}
+const ENCARGOS := ["naranja", "verde", "morado"]
+const VIDRIO_VERDE := Vector2(-43.6, -63.6)
+const VIDRIO_AZUL := Vector2(38.0, 71.4)
 const PUESTO_ALIADO := Vector2(-10.6, 13.2)
 const LENTE := Vector2(-26.3, -17.8)           ## desde dónde se mira cómo entra la luz
 const ROSETON := Vector2(-17, -28.4)
 
 const PELEAS := {
-	Mision.Paso.ORILLA: {"donde": Vector2(-33, 24.5), "exp": 190, "fin": "Vuelven al agua", "quien": [["nutria", 0.0, 0.0], ["ranita", 3.4, 1.4], ["ranita", -3.4, 1.6]]},
-	Mision.Paso.NERTHUL: {"donde": Vector2(-41, -13), "exp": 460, "fin": "Nerthul se deja caer en la orilla", "quien": [["nerthul", 0.0, 0.0]]},
+	Mision.Paso.ORILLA: {"donde": Vector2(37, 43), "exp": 190, "fin": "Vuelven al agua", "quien": [["nutria", 0.0, 0.0], ["ranita", 3.4, 1.4], ["ranita", -3.4, 1.6]]},
+	Mision.Paso.NERTHUL: {"donde": Vector2(-41, -13), "exp": 460, "fin": "Nerthul se sienta en la orilla", "quien": [["nerthul", 0.0, 0.0]]},
 	Mision.Paso.LY_PELEA: {"donde": Vector2(-33, 24.5), "exp": 0, "fin": "Vuelven al agua", "quien": [["ranita", 1.8, 0.0, 0.15], ["ranita", -1.8, 0.6, 0.15]]},
 }
 ## Lo que acude cada vez que se enciende una vidriera.
 const ACUDEN := [
-	{"grito": "Hacía años que no había una luz. Y no la has visto solo tú", "quien": [["polilla", -2.4, 0.0], ["polilla", 2.4, 1.0]]},
-	{"grito": "Algo sale del agua, detrás del muro", "quien": [["nutria", 0.0, 0.0], ["polilla", 3.4, 1.6], ["ranita", -3.4, 1.6]]},
+	{"grito": "¡Las polillas vienen a la luz!", "quien": [["polilla", -2.4, 0.0], ["polilla", 2.4, 1.0]]},
+	{"grito": "¡Algo sale del agua!", "quien": [["nutria", 0.0, 0.0], ["polilla", 3.4, 1.6], ["ranita", -3.4, 1.6]]},
 ]
 const REFUERZO := [["ranita", 5.0, -2.0, 0.7], ["ranita", -5.0, -2.0, 0.7]]
 
 const METAS := {
 	Mision.Paso.VEGA: "Toma el camino del oeste hasta Claraluz",
 	Mision.Paso.VIOLANTE: "Habla con Violante, junto al horno de vidrio",
-	Mision.Paso.CRISTALES: "Recoge los tres vidrios del rosetón",
-	Mision.Paso.ORILLA: "Defiende los vidrios en la orilla",
+	Mision.Paso.CRISTALES: "Mezcla los tintes que pide Águeda",
+	Mision.Paso.TINTES: "Mezcla los tintes que pide Águeda",
+	Mision.Paso.BARCA: "Cruza el lago en la barca de Casto y trae el vidrio verde",
+	Mision.Paso.NENUFARES: "Salta de hoja en hoja hasta el vidrio azul",
+	Mision.Paso.ORILLA: "¡Defiende los tres vidrios!",
 	Mision.Paso.PASARELA: "Ve a la pasarela de la ermita",
 	Mision.Paso.ESPEJOS: "Gira los espejos y lleva la luz a las tres vidrieras",
 	Mision.Paso.NERTHUL: "Algo ha salido del lago, al oeste de la isla",
@@ -35,83 +50,143 @@ const METAS := {
 	Mision.Paso.PRISMA: "Vuelve con Violante",
 	Mision.Paso.DESPEDIDA: "Vuelve al cruce y cuéntaselo a tu gremio",
 	Mision.Paso.LY_VIOLANTE: "Habla con Violante, tu maestra",
-	Mision.Paso.LY_CRISTALES: "Mira los tres vidrios caídos del rosetón",
-	Mision.Paso.LY_PELEA: "Defiéndete de lo que sale del agua",
-	Mision.Paso.LY_SALIDA: "Sal de Claraluz por el camino del este",
+	Mision.Paso.LY_CRISTALES: "Sopla tres frascos de vidrio",
+	Mision.Paso.LY_HORNO: "Sopla tres frascos de vidrio",
+	Mision.Paso.LY_LUCES: "Atrapa las tres luces de color",
+	Mision.Paso.LY_CEBO: "Deja los frascos a la orilla del lago",
+	Mision.Paso.LY_PELEA: "Defiéndete de las ranas del fondo",
+	Mision.Paso.LY_ADIOS: "Cuéntale a Violante lo que has visto",
+	Mision.Paso.LY_SALIDA: "Ve al cruce por el camino del este",
+}
+## Por qué se hace cada cosa: lo enseña «Mi misión».
+const PORQUES := {
+	Mision.Paso.VEGA: "En Claraluz se están apagando los colores. Es el último de los cuatro pueblos que pidieron ayuda.",
+	Mision.Paso.VIOLANTE: "Violante es la maestra del vidrio. Sabe por qué se van los colores.",
+	Mision.Paso.TINTES: "Águeda tiene el vidrio ámbar. Te lo dará si la ayudas, porque ya no distingue un color de otro.",
+	Mision.Paso.BARCA: "El vidrio verde cayó en el islote del fanal viejo. Solo se llega en barca, y el lago está tan oscuro que hay que ir encendiendo los faroles.",
+	Mision.Paso.NENUFARES: "El vidrio azul volvió solo desde la caja de Varn y cayó en la laguna. Las hojas gigantes aguantan tu peso un momento, y luego se hunden.",
+	Mision.Paso.ORILLA: "Los animales del lago también echan de menos la luz. Han olido los colores que llevas.",
+	Mision.Paso.PASARELA: "Ya tienes los tres vidrios. Su sitio es la ermita, en la isla del lago.",
+	Mision.Paso.ESPEJOS: "Los vidrios necesitan sol para despertar. Los espejos de la ermita lo llevan adonde quieras.",
+	Mision.Paso.NERTHUL: "Es quien se bebe los colores. Ha visto la luz de la ermita y ha subido a por ella.",
+	Mision.Paso.ROSETON: "En el centro del rosetón falta un vidrio violeta. Tu esquirla del Sello es del mismo color.",
+	Mision.Paso.PRISMA: "Los colores han vuelto. Violante tiene algo para ti.",
+	Mision.Paso.DESPEDIDA: "Has ayudado a los cuatro pueblos. Tu gremio te dirá qué falta para cerrar la grieta.",
+	Mision.Paso.LY_VIOLANTE: "Cada mañana el pueblo amanece más pálido. Tu maestra ya no recuerda los nombres de los colores.",
+	Mision.Paso.LY_HORNO: "Los colores se están soltando de las cosas y vuelan como luces. Para guardarlos hacen falta frascos.",
+	Mision.Paso.LY_LUCES: "Con esas tres luces descubrirás quién se lleva los colores: vendrá a por ellas.",
+	Mision.Paso.LY_CEBO: "Los colores siempre se pierden cerca del agua. Quien se los lleva tiene que vivir ahí.",
+	Mision.Paso.LY_PELEA: "Han venido a por los frascos.",
+	Mision.Paso.LY_ADIOS: "Ahora sabes que en el fondo del lago vive algo que se bebe los colores. Tu maestra tiene que saberlo.",
+	Mision.Paso.LY_SALIDA: "Tú sola no puedes con lo del lago. Todo empezó con la grieta del cielo, que se abrió sobre el cruce. Allí empieza tu viaje.",
 }
 
-const CARTA := ["La carta viene de Claraluz, el pueblo de las vidrieras. Mírala bien. ¿De qué color es el sello? … Eso me temía. No lo dice nadie.",
-	"Allí hay una ermita con un rosetón. Una noche se cayeron los vidrios, y desde entonces algo sube del lago y se bebe los colores."]
+const CARTA := ["Ha llegado una carta del lago, de un pueblo que se llama Claraluz. El sello de cera no tiene color.",
+	"«Nuestros colores se apagan. Algo sube del lago por la noche y se los bebe. Ya no sé cómo era el rojo. Ayudadnos»."]
+const FORASTERO := ["¿Vienes del cruce? ¡Menos mal! Soy Violante, y hago vidrio desde hace sesenta años. Esta mañana no me acordaba de cómo era el rojo."]
+const LUZ := "«Había una luz. Cada tarde bajaba hasta el fondo, y yo la miraba. Una noche se apagó. ¿Por qué?»"
 ## Lo que añade el maestro, lo que se cuenta al llegar, lo que se habla con Violante, con Nerthul y ante el rosetón, y lo que dice el gremio al volver.
 const HEROES := {
-	"darian": {"carta": ["Has relevado a una guardia y has despertado a un bosque. Ahora te piden que enciendas una luz. Se te está poniendo cara de farero."],
-		"llega": ["La vega se abre y aparece el lago, con su pueblo de tejas. Tardas un poco en saber qué le pasa: parece un recuerdo.", "«Como la Guarda, cuando nadie subía. Está todo en su sitio y no hay nadie dentro.»"],
-		"violante": ["Tú vienes de piedra, ¿verdad? Se nota en cómo pisas. Entonces entenderás que algo se rompa por estar quieto demasiado tiempo."],
-		"nerthul": ["«Luz. Había una luz, cada tarde. Bajaba hasta mí. La apagasteis».", "«Se cayó. Nadie bajó a decírtelo. Eso también lo conozco.»"],
+	"darian": {"carta": ["Has relevado a una guardia y has despertado a un bosque. Ahora hay que encender una luz. Ve, Darian."],
+		"llega": ["«Está todo en su sitio, pero parece un dibujo sin pintar.»"],
+		"violante": FORASTERO,
+		"nerthul": [LUZ, "«Se rompió la ventana, y nadie bajó a decírtelo. Así estuvieron los míos cien años: esperando.»"],
 		"roseton": ["Te pones de puntillas, con la armadura crujiendo. La esquirla entra en el hueco como una espada en su vaina."],
-		"cierra": ["Doce años llevo mirando ese camino, y esta tarde el oeste tenía otro color. He dicho a todo el mundo que era cosa de mi gremio."]},
-	"aelis": {"carta": ["En tu pueblo faltaba un canto y en este falta un color. Ya sabes cómo termina: alguien, abajo, está más triste que enfadado. Ve con cuidado y ve pronto."],
-		"llega": ["La vega se abre y aparece el lago, con su pueblo de tejas. Hay pájaros, y cantan. Pero lo hacen con los ojos cerrados.", "«Aquí no falta el oído. Falta lo otro. No sé cuál de las dos cosas da más miedo.»"],
-		"violante": ["¿Eres la del bosque que volvió a sonar? Aquí lo oímos. Mencía lloró. Dijo que sonaba verde, y luego no supo explicar qué era verde."],
-		"nerthul": ["«Luz. Había una luz, cada tarde. Bajaba hasta mí. La apagasteis».", "«Silvan robaba para dormir a alguien. Tú robas para no quedarte a oscuras. ¿Es que aquí nadie pide las cosas?»"],
-		"roseton": ["Mides la distancia con un ojo cerrado, por costumbre. No hace falta: la esquirla sabe adónde va."],
-		"cierra": ["Los mirlos de tu pueblo han llegado hasta el cruce esta mañana. Decían que venían a ver el color del agua. Bueno, lo digo yo por ellos."]},
-	"zuri": {"carta": ["El azul que guardaba Varn salió de ese rosetón. Lo soltaste, y ha vuelto a su casa. Ahora hay que volver a ponerlo donde estaba. Eso no es robar. Es lo contrario, y es más difícil."],
-		"llega": ["La vega se abre y aparece el lago, con su pueblo de tejas. Todo del color de la ceniza. Para no llamar la atención, es perfecto.", "«He visto pueblos a los que les robaron todo. A este le han robado cómo se ve.»"],
-		"violante": ["Tú conociste al que compró el azul. Yo conocí a quien lo vendió. Tenía hambre, y yo no le pregunté. Las dos sabemos algo que pesa."],
-		"nerthul": ["«Luz. Había una luz, cada tarde. Bajaba hasta mí. La apagasteis».", "«La vendieron por hambre. Y tú la buscas por lo mismo. Aquí el único que ganó fue Varn.»"],
-		"roseton": ["Trepas por la tracería sin hacer ruido, dejas la esquirla en su hueco y bajas. Es la primera vez que entras en un sitio de noche para dejar algo."],
-		"cierra": ["Me cuentan que alguien trepó a una ermita y no faltaba nada. Al revés: sobraba luz. Voy a tener que cambiar lo que digo de ti."]},
-	"lyra": {"carta": ["Es tu casa. No hace falta que lo diga yo. Violante no ha escrito ella la carta, y eso es lo que me preocupa. Ve."],
-		"llega": ["La vega se abre y aparece el lago. El camino es el mismo, las tejas son las mismas. Tú ya no.", "«He vuelto con el violeta, maestra. Aguantad un poco. Me sé los demás de memoria.»"],
-		"violante": ["¿Lyra? Reconozco los pasos. No te enfades si no digo tu vestido. Era… Tenía un nombre muy bonito, el color de tu vestido."],
-		"nerthul": ["«Luz. Había una luz, cada tarde. Bajaba hasta mí. La apagasteis».", "«La hacíamos para nosotros. Nunca pensamos que abajo hubiera alguien mirando. Lo siento. De verdad.»"],
-		"roseton": ["Has soñado con esto muchas noches. Metes la esquirla con los dedos, como te enseñó ella, sin apretar: el vidrio se coloca, no se empuja."],
-		"cierra": ["Has devuelto el color a quien te enseñó sus nombres. Yo no tengo nada que añadir. Bueno, sí: tienes ámbar en el pelo."]},
+		"cierra": ["Has devuelto los colores a Claraluz. ¡Y ya son cuatro pueblos! Bien hecho, Darian."]},
+	"aelis": {"carta": ["En tu pueblo faltaban las canciones, y en este faltan los colores. Tú ya sabes cómo se arregla. Ve, Aelis."],
+		"llega": ["«Los pájaros cantan con los ojos cerrados. Aquí nadie quiere mirar.»"],
+		"violante": FORASTERO,
+		"nerthul": [LUZ, "«Silvan robaba voces por miedo. Tú robas colores por estar a oscuras. ¿Es que nadie sabe pedir las cosas?»"],
+		"roseton": ["Cierras un ojo para medir la distancia, como con el arco. La esquirla entra a la primera."],
+		"cierra": ["Has devuelto los colores a Claraluz. ¡Y ya son cuatro pueblos! Bien hecho, Aelis."]},
+	"zuri": {"carta": ["En la caja de Varn había un color azul, y tú lo soltaste. Era de ese pueblo. Ahora hay que ponerlo en su sitio. Ve, Zuri."],
+		"llega": ["«He visto pueblos a los que les robaron todo. A este le han robado cómo se ve.»"],
+		"violante": FORASTERO,
+		"nerthul": [LUZ, "«Se rompió, grandullón. Nadie quería dejarte a oscuras. Devuelve lo que te has bebido y la encendemos otra vez.»"],
+		"roseton": ["Trepas por la pared sin hacer ruido y dejas la esquirla en su hueco. Es la primera vez que entras en un sitio de noche para dejar algo."],
+		"cierra": ["Has devuelto los colores a Claraluz. ¡Y ya son cuatro pueblos! Me cuentan que trepaste a una ermita y no faltaba nada. Bien hecho, Zuri."]},
+	"lyra": {"carta": ["Es tu casa, Lyra. Ya sabes usar la esquirla y ya sabes quién vive en el fondo. Esta vez puedes con él."],
+		"llega": ["«He vuelto, maestra. Aguante un poco más. Me sé todos los colores de memoria.»"],
+		"violante": ["¿Lyra? ¡Reconozco tus pasos! Perdona, no sé decirte de qué color es tu vestido. Tenía un nombre muy bonito."],
+		"nerthul": [LUZ, "«Eras tú. La luz de aquella noche, en el agua. Encendíamos el rosetón para nosotros. Nunca pensamos que alguien lo miraba desde abajo. Lo siento.»"],
+		"roseton": ["Has soñado con esto muchas noches. Pones la esquirla con dos dedos, sin apretar, como te enseñó tu maestra."],
+		"cierra": ["Has devuelto los colores a tu casa. ¡Y ya son cuatro pueblos! Bien hecho, Lyra."]},
 }
-const ENCARGO := ["Soy Violante. Hago vidrio desde hace sesenta años y esta mañana no me acordaba de cómo era el rojo. Se me ha olvidado como se olvida un nombre.",
-	"Los vidrios del rosetón cayeron por la orilla: uno junto a las telas, uno en los juncos y uno al final de la senda. Hay que traerlos. Los tres.",
-	"Un aviso: el color se pega a quien lo lleva. Mientras los tengas tú, los demás no lo verán. Ni tú tampoco. Fíate de lo que recuerdes."]
-const ENCARGO_LYRA := ["Los vidrios del rosetón siguen donde cayeron: junto a las telas, en los juncos y al final de la senda. Aquel día no los cogiste. Hiciste bien: no tenías con qué llevarlos.",
-	"Ahora sí. Cuando los levantes, el color se irá contigo, y no lo verá nadie. Ni tú. Fíate de lo que recuerdes."]
+const AYUDA := ["Todo empezó con la grieta del cielo. Esa noche tembló la ermita del lago, y su gran ventana redonda, el rosetón, se rompió.",
+	"Cayeron tres vidrios: el ámbar, el verde y el azul. Cada uno guarda un color. Desde entonces los colores se apagan, y algo sube del lago a beberse lo que queda.",
+	"Hay que juntar los tres vidrios y ponerlos en su sitio. Pero cuidado: cuando cojas uno, su color se irá contigo. No lo verá nadie hasta que el vidrio vuelva a brillar.",
+	"El ámbar lo tiene Águeda, en la tintorería. Está al noreste, por el camino del cruce. Dile que vas de mi parte."]
+const AGUEDA := ["¿El vidrio ámbar? Lo tengo yo. Te lo cambio por un favor, porque estoy desesperada.",
+	"Tengo que teñir tres telas: una naranja, una verde y una morada. ¡Y ya no distingo un color de otro!",
+	"Solo hay tres tinas: rojo, amarillo y azul. Echa dos en el caldero y saldrá otro color. Empieza por el naranja, por favor."]
+const PIDE := {"naranja": "Primero, una tela NARANJA", "verde": "Ahora, una tela VERDE", "morado": "La última: una tela MORADA"}
+const MAL := "Ha salido %s. Esa no era. ¡Otra vez!"
+const TENIDAS := ["¡Tres de tres! Yo no lo veo, pero huelen bien. Naranja huele a fruta, verde a hierba y morado a domingo.",
+	"Un trato es un trato. Toma el vidrio ámbar. … Uy. Ahora sí que lo veo todo raro.",
+	"El verde cayó en el islote, al otro lado del lago. Habla con Casto, en el embarcadero. Es el único que tiene barca."]
+const CASTO := ["¿Al islote del fanal? De noche no voy, y ahora siempre parece de noche. Pero te dejo la barca.",
+	"En el agua hay cuatro faroles, para no perderse. Pasa cerca de cada uno y se encenderá. Luego desembarca en el islote.",
+	"Una cosa. Debajo de la barca suele ir una luz. No hace nada. Solo mira. Tú no la mires a ella."]
+const BARCA_AYUDA := "Lleva la barca con la palanca"
+const FALTAN := "Está demasiado oscuro. Enciende antes los cuatro faroles del agua."
+const VERDE := ["Entre las piedras del fanal brilla un vidrio verde. Lo coges, y toda la hierba se vuelve gris.",
+	"El fanal está lleno de dibujos hechos con el dedo mojado: una ventana redonda, muchas veces. Alguien ha subido del agua para dibujarla.",
+	"Falta el azul. Está en la laguna de los nenúfares, al sur del pueblo. Vuelve en la barca."]
+const SALTOS_AYUDA := "Salta de hoja en hoja, sin pararte: se hunden"
+const AL_AGUA := "¡Al agua! Prueba otra vez."
+const AZUL := ["El vidrio azul. Es el que estuvo encerrado en la caja de Varn. Lo coges, y se apaga el cielo.",
+	"Ya tienes los tres. Las hojas se quedan quietas, como si supieran que tienes que volver."]
+const TRAS_ORILLA := ["Los animales vuelven al agua. Desde allí te miran las manos: quieren la luz, como todos.",
+	"Los tres vidrios van en la ermita de la isla. Se llega por la pasarela, al oeste del pueblo."]
 
 ## Quien espera en la pasarela: Lyra, si no es la protagonista ni va ya contigo; si no, otro de los que conoces.
 const ALIADO := {
-	"lyra": ["Lyra ha llegado antes. Está de pie en la pasarela, con la mano en la tabla levantada, sin tocarla.",
-		"«La levanté yo, la noche que me fui. Para que no cruzara nadie. O para que no cruzara nada. Ya no me acuerdo».",
-		"«Dentro hay seis espejos. Mi maestra los usaba para llevar el sol a donde hiciera falta. Ayúdame a bajar esto, y voy contigo»."],
-	"aelis": ["Aelis se ha adelantado. Tiene una flecha puesta, sin tensar, y apunta al agua.",
-		"«Hay algo ahí abajo que sigue la luz de los faroles. No me ha hecho nada. Solo mira. Es peor».",
-		"«Al otro lado hay una ermita con seis espejos. Bajamos la tabla y entramos juntos, ¿vale? No quiero darle la espalda al lago»."],
-	"darian": ["Darian se ha adelantado, y ya ha quitado el óxido a las cadenas de la pasarela. Con la manga.",
-		"«Quien levantó esto sabía lo que hacía. Lo que no sé es si dejaba algo fuera o si lo dejaba dentro».",
-		"«Al otro lado hay una ermita con seis espejos. Empuja tú, que yo aguanto el peso. A la de tres»."],
-	"zuri": ["Zuri se ha adelantado. Está sentada en la tabla levantada, a tres metros del suelo, con los pies colgando.",
-		"«Se ve todo desde aquí. Bueno, se veía. Hay una ermita con seis espejos y ni un candado. Eso es que dentro hay algo peor que un candado».",
-		"«Voy a saltar encima de esto para bajarlo. Aparta un poco. No, más»."],
+	"lyra": ["Lyra está en la pasarela, con la mano en la tabla levantada.",
+		"«La levanté yo la noche que me fui, para que no cruzara nadie. Ahora hay que bajarla».",
+		"«¿Tienes los tres vidrios? Dentro de la ermita hay seis espejos que llevan el sol adonde quieras. Voy contigo»."],
+	"aelis": ["Aelis ha llegado antes. Tiene una flecha preparada y mira el agua.",
+		"«Hay una luz ahí abajo que me sigue. No hace nada. Solo mira. Da más miedo así».",
+		"«En la ermita hay seis espejos para llevar el sol a las ventanas. Bajamos la tabla y voy contigo, ¿vale?»"],
+	"darian": ["Darian ha llegado antes, y ya ha limpiado las cadenas de la pasarela. Con la manga.",
+		"«Quien levantó esta tabla quería proteger al pueblo. Lo entiendo. Pero ya es hora de bajarla».",
+		"«En la ermita hay seis espejos para llevar el sol a las ventanas. Empuja tú, que yo aguanto el peso. Voy contigo»."],
+	"zuri": ["Zuri ha llegado antes. Está sentada en lo alto de la tabla levantada, con los pies colgando.",
+		"«Desde aquí se ve la ermita. Dentro hay seis espejos para llevar el sol a las ventanas. Y ni un candado. Qué raro».",
+		"«Voy a saltar encima de esto para bajarlo, y me voy contigo. Aparta un poco. No, más»."],
 }
-const MIRA_LENTE := "El sol entra por la lente, siempre por el mismo sitio, y rebota en cada espejo que encuentra. Cada toque gira un espejo un cuarto de vuelta. Las tres vidrieras están en el muro del norte: hay que llevarles la luz, de una en una."
-const PREMIO := ["No me digas nada. Rojo. Eso es rojo. Y tu capa es… Espera, no me ayudes. Espera…",
-	"Sesenta años mirando ese rosetón desde dentro, y a nadie se le ocurrió que también se veía desde abajo. Le poníamos luz a un vecino y no lo sabíamos. Desde hoy lo encenderemos a su hora.",
-	"Toma. Lo he soplado esta tarde, con las manos temblando. Es un prisma: parte la luz de lo que haces y guarda un poco para lo que viene después. Tiene una burbuja dentro. Las burbujas son lo que respira."]
-const SELLOS := ["La esquirla no quiere volver a la bolsa. En el agua, donde cae la luz del rosetón, se ven tres sitios que no son Claraluz: un bosque ardiendo, una cascada quieta y una torre.",
-	"Tres luces que se apagan. Son los Sellos."]
+const MIRA_LENTE := "El sol entra por aquí y rebota en los espejos. Cada toque gira un espejo. Lleva la luz a las tres ventanas del fondo, de una en una."
+const SELLOS := ["Los colores vuelven de golpe: el rojo de los tejados, la hierba, el cielo. Y en el fondo del lago, Nerthul mira hacia arriba y sonríe.",
+	"En el agua, donde cae la luz del rosetón, se ven tres sitios lejanos: un bosque ardiendo, una cascada quieta y una torre.",
+	"Son los tres Sellos que cerraban la grieta. Ahora sabes dónde buscar."]
+const PREMIO := ["¡Rojo! ¡Eso es rojo! Y eso es azul, y eso… no me ayudes. ¡Verde!",
+	"Así que Nerthul solo quería ver nuestra ventana. Tantos años dándole luz a un vecino, y no lo sabíamos. Desde hoy la encenderemos cada tarde, a su hora.",
+	"Toma este prisma. Lo he soplado esta tarde, con las manos temblando. Después de usar una habilidad, tus golpes llevarán su luz."]
 
 ## Lo que dice cada vecino: sin colores y con los colores de vuelta.
 const CHARLA := {
-	"Violante": [["He encendido el horno por costumbre. El vidrio sale. No sé de qué color sale, pero sale."], ["Hoy he hecho un rojo. Lo he puesto en la ventana. Que se canse de mirarlo quien quiera, que yo no pienso."]],
-	"Águeda": [["Tiño una tela y sale gris. Tiño otra y sale gris. Lo raro es que se venden.", "Si te salpican las ranas, no te quedes delante: cuando hinchan el papo, van a saltar."], ["¡Mi delantal era granate! ¡Llevo cuatro lunas vestida de granate y no lo sabía!", "He tendido todas las telas a la vez. Que se vean desde el cruce."]],
-	"Casto": [["De noche hay una luz debajo de la barca. Va a donde voy yo. No es la luna, que ya lo he mirado."], ["Anoche pasó por debajo de la barca y siguió. Despacio. Yo diría que contento. Le dejé un farol en la popa, por si acaso."]],
-	"Mencía": [["Me sé los colores de memoria: rojo, azul, verde. Lo que no sé es cuál es cuál.", "Las polillas de la ermita son grandes como yo. Van a por la luz, no a por ti. Pero si estás en medio, les da igual."], ["¡El cielo es azul! ¿Siempre ha sido así de azul y nadie decía nada?", "He hecho una canica para cada uno de vosotros cuatro. La mía está torcida, pero es la más verde del mundo."]],
+	"Violante": [["He encendido el horno por costumbre. El vidrio sale. No sé de qué color, pero sale."], ["Hoy he hecho un vidrio rojo y lo he puesto en la ventana. Y pienso mirarlo toda la tarde."]],
+	"Águeda": [["Tiño una tela y sale gris. Tiño otra y sale gris. Lo raro es que se venden.", "Un consejo: cuando una rana hincha el papo, va a saltar. Apártate."], ["¡Mi delantal era granate! ¡Llevo cuatro meses vestida de granate y no lo sabía!"]],
+	"Casto": [["De noche hay una luz debajo de la barca. Va adonde voy yo. No es la luna, que ya lo he mirado."], ["Anoche pasó por debajo de la barca y siguió, despacio. Yo diría que contento. Coge la barca cuando quieras."]],
+	"Mencía": [["¿Ves ese brillo en medio de la laguna? Cayó del cielo. Yo he llegado hasta la tercera hoja. ¡Hay que saltar rápido!", "Y si ves polillas grandes, no te pongas delante de la luz. Van a por ella, no a por ti."], ["¡El cielo es azul! ¿Siempre ha sido así de azul y nadie decía nada?", "He hecho una canica para cada uno de vosotros. La mía está torcida, pero es la más verde del mundo."]],
 }
 
 # --- Prólogo de Lyra ---
-const PRO_LLEGA := ["En Claraluz se hacía el vidrio de medio mundo. Una noche cayeron los cristales de la ermita, y a la mañana siguiente el pueblo amaneció un poco más pálido.",
-	"«Ayer mi maestra me pidió el frasco azul. Se lo di. Me dio las gracias, y me pidió el frasco azul.»"]
-const PRO_VIOLANTE := ["¿Ya estás despierta? Ven, dime de qué color es esto. … ¿Ámbar? Qué palabra tan bonita. Repítemela.",
-	"Baja a ver los vidrios del rosetón, junto a las telas, en los juncos y al final de la senda. No los cojas: el color se pega a quien lo lleva, y tú aún no tienes dónde guardarlo. Solo míralos. Alguien tiene que acordarse."]
-const PRO_CRISTALES := ["El vidrio ámbar, clavado junto a las telas. Dentro aún se mueve algo, como miel al sol. Te acuerdas de todo lo que era de ese color. Lo dices en voz baja, por orden.",
-	"El verde, entre los juncos. Es más verde que los juncos. Eso no puede ser buena señal.",
-	"Al final de la senda debería estar el azul. Hay un hueco con su forma, y huellas de alguien que se lo llevó llorando. Y en la orilla, otras huellas. Con dedos largos."]
-const PRO_SALE := ["Detrás de las ranas, en lo hondo, se ha encendido una luz pequeña. Te mira. Luego se apaga, y con ella se va un poco más el color de tu manga.",
-	"«Falta el azul, y falta el que los une. Ese no lo hicimos nosotros. Voy a buscarlo, maestra. No se olvide usted de mí, que de eso me ocupo yo.»"]
+const PRO_LLEGA := ["«Ayer mi maestra me pidió el frasco azul. Se lo di. Me dio las gracias… y me pidió el frasco azul.»"]
+const PRO_VIOLANTE := ["Lyra, ven. Dime de qué color es esto. … ¿Ámbar? Qué palabra tan bonita. Ya no me acordaba.",
+	"«Maestra, los colores se están soltando de las cosas. Esta mañana los he visto volar, como luces pequeñas. Y todas van hacia el lago.»",
+	"Entonces alguien los llama. Si guardas unas pocas en un frasco, vendrá a buscarlas, y sabrás quién es.",
+	"El horno está caliente. Sopla tres frascos: tú tienes mejores pulmones que yo."]
+const SOPLA_AYUDA := "Espera a que el vidrio esté AMARILLO y brille. Entonces, sopla."
+const SOPLA_BIEN := ["¡Buen frasco!", "¡Otro!", "¡Y tres!"]
+const SOPLA_FRIO := "Estaba frío. Espera al amarillo."
+const PRO_FRASCOS := ["Tres frascos sin una burbuja. «Mejor que los míos», dice Violante, que nunca dice esas cosas.",
+	"«Ahora, a por las luces. Se asustan y dan saltos, pero se cansan enseguida.»"]
+const LUZ_COGIDA := "%s, al frasco. %d de 3"
+const PRO_LUCES := ["Tres frascos y tres colores. Brillan tanto que calientan las manos.", "«Y ahora, a la orilla. A ver quién viene.»"]
+const PRO_CEBO := ["Dejas los frascos en la arena y te escondes. El agua se queda quieta.", "Primero salen unas ranas. ¡Van derechas a los frascos!"]
+const PRO_SALE := ["Las ranas huyen. Pero los frascos están vacíos: algo se ha bebido los tres colores desde el agua.",
+	"Muy abajo se enciende una luz grande. Te mira. Y se apaga.", "«Ahí vives, entonces. Mi magia no llega tan hondo. Todavía.»"]
+const PRO_ADIOS := ["¿Una luz que mira? Mi abuela contaba algo así: un gigante que vivía en el fondo y nunca hizo daño a nadie.",
+	"«Pues ahora se bebe los colores, maestra. Y yo sola no puedo con él. Necesito ayuda, y un poco más de magia.»",
+	"Todo empezó la noche de la grieta. Dicen que se abrió sobre el cruce de caminos. Ve allí, Lyra.",
+	"«Volveré con los colores. Y si se le olvida cuál es el ámbar, es el del pan recién hecho.»"]

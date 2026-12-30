@@ -23,7 +23,11 @@ const AVISOS_DE_PASO := {
 	Mision.Paso.AE_REDES: "Aún quedan mirlos en las jaulas",
 	Mision.Paso.AE_ADIOS: "Antes, despídete de Oriana",
 	Mision.Paso.LY_VIOLANTE: "Tu maestra te llama desde el horno",
-	Mision.Paso.LY_CRISTALES: "Antes, mira los vidrios. Alguien tiene que acordarse",
+	Mision.Paso.LY_CRISTALES: "Antes, sopla los tres frascos",
+	Mision.Paso.LY_HORNO: "Antes, sopla los tres frascos",
+	Mision.Paso.LY_LUCES: "Aún hay luces sueltas",
+	Mision.Paso.LY_CEBO: "Antes, deja los frascos en la orilla",
+	Mision.Paso.LY_ADIOS: "Antes, despídete de Violante",
 	Mision.Paso.LY_PELEA: "Lo que ha salido del agua no te deja ir",
 }
 ## Dónde esperan, en el cruce, los héroes que se conocen y no van contigo.
