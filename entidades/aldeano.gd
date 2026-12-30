@@ -13,6 +13,17 @@ var hablando := false:
 var _clips := {"idle": "idle", "talk": "talk", "arms_crossed": "arms_crossed"}
 var _ap: AnimationPlayer
 var _rumbo := 0.0
+var parado := false:           ## el tiempo no pasa para él: ni se mueve ni se vuelve
+	set(v):
+		parado = v
+		set_process(not v)
+		if v:
+			_ap.play(_clips["talk"])
+			_ap.seek(_en, true)
+			_ap.pause()
+		else:
+			_animar("idle")
+var _en := 0.6                 ## en qué gesto se quedó
 var _ocio := 4.0
 
 func _init(modelo := "herrero", como := "Herrero", clips := {}, escala := 1.0) -> void:
@@ -37,7 +48,8 @@ func _init(modelo := "herrero", como := "Herrero", clips := {}, escala := 1.0) -
 
 func _ready() -> void:
 	_rumbo = rotation.y
-	_ap.play(_clips["idle"])
+	if not parado:
+		_ap.play(_clips["idle"])
 
 func al_alcance() -> bool:
 	return objetivo != null and global_position.distance_to(objetivo.global_position) < CERCA
@@ -56,4 +68,6 @@ func _process(d: float) -> void:
 		_ocio = randf_range(5.0, 9.0) if cruzado else 2.5
 
 func _animar(n: String) -> void:
+	if parado:
+		return
 	_ap.play(_clips[n], 0.35)

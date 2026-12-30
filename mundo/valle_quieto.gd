@@ -41,6 +41,8 @@ func _ready() -> void:
 	_compuertas()
 	_bosque()
 	_torre()
+	_puente()
+	_avenida()
 
 # --- El agua ---
 
@@ -53,18 +55,19 @@ func _poner_agua() -> void:
 		m.set_shader_parameter("alturas_lejos", terreno.alturas_lejos)
 		m.set_shader_parameter("lejano", 1.0 if lejano else 0.0)
 		m.set_shader_parameter("calma", 1.0)
-		m.set_shader_parameter("cerca", Vector4(-64, -64, 64, 64))
+		m.set_shader_parameter("cerca", Vector4(-124, -122, 126, 122))
+		m.set_shader_parameter("media", terreno.media)
 		m.set_shader_parameter("quieta", 1.0)
-		m.set_shader_parameter("frente", -17.6)
+		m.set_shader_parameter("frente", PlanoValle.POZA.x + 18.4)
 		m.set_shader_parameter("salto", Vector3(PlanoValle.SALTO.x, PlanoValle.SALTO.y, 0.0))
 		for i in 3:
 			var c: Array = PlanoValle.COMPUERTAS[i]
 			m.set_shader_parameter("compuerta_%d" % i, Vector4(c[0], c[1], c[2], 0.0))
 		var p := PlaneMesh.new()
-		p.size = Vector2(80, 60) if lejano else Vector2(122, 52)
-		p.subdivide_width = 7 if lejano else 60
-		p.subdivide_depth = 5 if lejano else 25
-		_malla(p, m, Vector3(104, 0, 0) if lejano else Vector3(3, 0, -4))
+		p.size = Vector2(120, 90) if lejano else Vector2(250, 244)
+		p.subdivide_width = 7 if lejano else 83
+		p.subdivide_depth = 5 if lejano else 81
+		_malla(p, m, Vector3(186, 0, -10) if lejano else Vector3(1, 0, 0))
 		_agua.append(m)
 	var p := Vector3(PlanoValle.POZA.x, -1.0, PlanoValle.POZA.y)
 	_placa = _poste(p, PlanoValle.RADIO, 1.0, Aldea.CAPA_MUNDO)
@@ -76,7 +79,7 @@ func _poner_agua() -> void:
 	m.roughness = 0.05
 	m.emission_enabled = true
 	m.emission = Color(0.03, 0.10, 0.12)
-	_canto = _malla(q, m, Vector3(-17.6, -0.5, -2.0))
+	_canto = _malla(q, m, Vector3(PlanoValle.POZA.x + 18.4, -0.5, -2.0))
 	_canto.rotation.y = PI / 2
 
 func _parametro(nombre: String, v: Variant) -> void:
@@ -146,7 +149,7 @@ func soltar_agua(despacio := false) -> void:
 	_echar(_bruma)
 	if despacio:
 		create_tween().tween_property(_gotas, "position:y", _gotas.position.y - 6.0, 0.7).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD).finished.connect(_gotas.hide)
-		create_tween().tween_method(func(x: float): _parametro("frente", x), -17.6, 140.0, 17.0)
+		create_tween().tween_method(func(x: float): _parametro("frente", x), PlanoValle.POZA.x + 18.4, 140.0, 20.0)
 	else:
 		_gotas.hide()
 		_parametro("frente", 100000.0)
@@ -277,6 +280,83 @@ func _physics_process(d: float) -> void:
 			_golpe = 1.1
 			jugador.recibir(14.0, f[0])
 			return
+
+# --- El puente a medio caer ---
+
+var puente: PuenteRoto
+var aguja: Node3D
+
+func _puente() -> void:
+	var p := PlanoValle.PUENTE
+	var y := maxf(terreno.altura(p.x + 1.4, p.y), terreno.altura(p.x - PlanoValle.LARGO - 1.4, p.y)) + 0.1
+	puente = PuenteRoto.new()
+	puente.position = Vector3(p.x, y, p.y)
+	puente.rotation.y = PI
+	add_child(puente)
+	for s: int in [0, 1]:
+		var e := _pieza("estribo", p)
+		e.position = Vector3(p.x - PlanoValle.LARGO * s, y, p.y)
+		e.rotation.y = PI * (1 - s)
+		var x := p.x + 0.95 - (PlanoValle.LARGO + 1.9) * s
+		_bloque(Vector3(x, y - 0.4, p.y), Vector3(1.9, 0.8, 3.5))
+		var lado := 1.0 - 2.0 * s
+		var r := ConvexPolygonShape3D.new()                 # la rampa hasta el camino
+		var de := []
+		for z in [-1.7, 1.7]:
+			for q in [Vector2(0.9, 0.0), Vector2(2.7, -0.5), Vector2(2.7, -1.2), Vector2(0.9, -1.2)]:
+				de.append(Vector3(q.x * lado, q.y, z))
+		r.points = PackedVector3Array(de)
+		_bloque(Vector3(x, y, p.y), Vector3.ONE).get_child(0).shape = r
+		for z in [-1.55, 1.55]:
+			_bloque(Vector3(p.x + 0.45 - (PlanoValle.LARGO + 0.9) * s, y + 0.8, p.y + z), Vector3(0.7, 1.8, 0.7))
+	var n := _pieza("rueda_hora", PlanoValle.RUEDA)
+	n.rotation.y = 0.5
+	aguja = load(Aldea.RUTA + "aguja.glb").instantiate()
+	GestorMateriales.vestir(aguja, true)
+	aguja.position = Vector3(0, 1.75, 0.10)
+	aguja.scale = Vector3.ONE * 0.42
+	n.add_child(aguja)
+	_poste(n.position, 1.0, 2.6)
+
+func _bloque(donde: Vector3, medidas: Vector3) -> StaticBody3D:
+	var s := StaticBody3D.new()
+	s.collision_layer = Aldea.CAPA_MUNDO
+	s.position = donde
+	var c := CollisionShape3D.new()
+	c.shape = BoxShape3D.new()
+	c.shape.size = medidas
+	s.add_child(c)
+	add_child(s)
+	return s
+
+# --- Los faroles del camino ---
+
+var _faroles: Array[Node3D] = []
+
+func _avenida() -> void:
+	for f in PlanoValle.FAROLES:
+		var n := _pieza("farol_alto", f)
+		_poste(n.position, 0.42, 2.6)
+		_faroles.append(n)
+
+## Cuánta luz da cada farol, de 0 a 1.
+func farol(i: int, cuanta: float) -> void:
+	var n := _faroles[i]
+	if not n.has_meta("luz"):
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(0.9, 0.7, 0.4)
+		m.emission_enabled = true
+		m.emission = Color(1.0, 0.68, 0.30)
+		for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+			for k in mi.mesh.get_surface_count():
+				if mi.mesh.surface_get_material(k).resource_name == "vidrio_boya":
+					mi.set_surface_override_material(k, m)
+		var h := Lucero.halo(Color(1.0, 0.66, 0.28), 4.4)
+		h.position.y = 2.85
+		n.add_child(h)
+		n.set_meta("luz", [m, h])
+	n.get_meta("luz")[0].emission_energy_multiplier = 2.0 * cuanta
+	n.get_meta("luz")[1].scale = Vector3.ONE * maxf(cuanta, 0.02)
 
 # --- La torre ---
 

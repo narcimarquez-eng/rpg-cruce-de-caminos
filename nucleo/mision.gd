@@ -32,7 +32,9 @@ enum Paso { LLEGADA, ESQUIRLA, INICIO, CAZA, VUELVE, HECHA,
 	# Cantalba ampliada: lo mismo con el prólogo de Aelis y el capítulo IV. JAULAS solo queda para las partidas viejas
 	AE_REDES, AE_ADIOS, POLLUELOS, ESPESURA, URRACA,
 	# Claraluz ampliada: lo mismo con el prólogo de Lyra y el capítulo V. CRISTALES y LY_CRISTALES solo quedan para las partidas viejas
-	LY_HORNO, LY_LUCES, LY_CEBO, LY_ADIOS, TINTES, BARCA, NENUFARES }
+	LY_HORNO, LY_LUCES, LY_CEBO, LY_ADIOS, TINTES, BARCA, NENUFARES,
+	# El Valle Quieto ampliado
+	VECINOS, PUENTE, SOMBRAS }
 
 const ULTIMO_CAPITULO := 8
 

@@ -79,7 +79,7 @@ void fragment() {
 	espuma = max(espuma, (1.0 - calma) * 0.5 * viva * smoothstep(0.93, 1.25, texture(agua, p / 23.0 + vec2(0.01, -0.02) * t).g * 0.8 + b.g * 0.55));
 	if (corriente > 0.0) {
 		float hilos = texture(agua, vec2(p.x / 6.5 - t * 0.22, p.y / 1.9 + 0.1 * sin(p.x * 0.5))).g * 0.6 + texture(agua, vec2(p.x / 3.0 - t * 0.38, p.y / 1.3)).g * 0.4;
-		espuma = max(espuma, corriente * smoothstep(-21.0, -15.0, p.x) * smoothstep(0.50, 0.86, hilos) * 0.55 * smoothstep(0.02, 0.25, prof));
+		espuma = max(espuma, corriente * smoothstep(salto.x + 15.0, salto.x + 21.0, p.x) * smoothstep(0.50, 0.86, hilos) * 0.55 * smoothstep(0.02, 0.25, prof));
 		espuma = max(espuma, (1.0 - smoothstep(0.0, 1.6, frente - p.x)) * step(p.x, frente) * 0.8);
 	}
 	float cae = distance(p, salto.xy);

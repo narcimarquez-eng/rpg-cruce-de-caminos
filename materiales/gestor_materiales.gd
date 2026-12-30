@@ -114,6 +114,10 @@ static func _crear(nombre: String, metros: bool) -> Material:
 			m.albedo_color = Color(0.20, 0.12, 0.07)
 		"mimbre":
 			m.albedo_color = Color(0.52, 0.36, 0.19)
+		"corteza_pan":
+			m.albedo_color = Color(0.62, 0.34, 0.12)
+		"miga":
+			m.albedo_color = Color(0.90, 0.76, 0.50)
 		"oro_viejo":
 			m.albedo_color = Color(0.80, 0.56, 0.10)
 		"tinte":

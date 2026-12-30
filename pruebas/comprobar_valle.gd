@@ -1,5 +1,5 @@
 extends "res://pruebas/comprobar_altaguarda.gd"
-## godot --headless --fixed-fps 60 -s pruebas/comprobar_valle.gd -- <héroe> [semilla] [1|2] : el capítulo VI, con los cuatro héroes. 1: hasta el segundo Sello; 2: desde la torre. Sin parte, entero.
+## godot --headless --fixed-fps 60 -s pruebas/comprobar_valle.gd -- <héroe> [semilla] [1|2|3] : el capítulo VI, con los cuatro héroes. 1: hasta el primer Sello; 2: hasta el segundo; 3: desde el camino de la torre. Sin parte, entero.
 
 var parte := 0
 
@@ -20,19 +20,20 @@ func _initialize() -> void:
 	q.oficio.ganar(7200)
 	q.oficio.puntos += 16
 	gasta()
-	if parte == 2:
+	if parte > 1:
 		q.capitulo = 6
-		q.paso = Mision.Paso.TORRE
+		q.paso = Mision.Paso.BOSQUE if parte == 2 else Mision.Paso.SOMBRAS
 		q.mapa = "valle"
-		q.juntos = ["lyra" if quien == "zuri" else "zuri", "lyra" if quien == "aelis" else "aelis"]
+		q.juntos = ["lyra" if quien == "zuri" else "zuri", "lyra" if quien == "aelis" else "aelis"].slice(0, parte - 1)
 		q.oficio.ganar(2600)
 		gasta()
 	Juego.directo = true
 	change_scene_to_file("res://nucleo/juego.tscn")
 	await pasos(90)
 	coge()
-	if parte != 2: await primera()
-	if parte != 1: await segunda()
+	if parte in [0, 1]: await primera()
+	if parte in [0, 2]: await bosque()
+	if parte in [0, 3]: await segunda()
 	print(quien, "  TODO BIEN" if mal == 0 else "  %d FALLOS" % mal)
 	quit(mal)
 
@@ -51,16 +52,17 @@ func primera() -> void:
 	var k: CapValle = j.cronica.caps[4]
 	var v := k.quieto()
 	await habla(j.vecino("Hilario"))
-	ver("Hilario cuenta los Sellos", j.mision.paso == Mision.Paso.CASCADA, j.interfaz._meta.text)
+	ver("Hilario manda a la aldea", j.mision.paso == Mision.Paso.VECINOS, j.interfaz._meta.text)
 	await habla(j.vecino("Hilario"))
+	await aldea(k)
+	await puente(k)
 	# El primer Sello
-	p.position = j._suelo(Vector2(4, 28))
-	await anda([Vector2(-6, 21), Vector2(-16, 16), Vector2(-22, 13.6)])
+	await anda([Vector2(-42, 17), Vector2(-54, 16), Vector2(-62, 14)])
 	ver("el camino llega a la poza", p.position.distance_to(j._meta().global_position) < 4.0, str(p.position))
 	await uno(1)
 	ver("salen los renos", j.mision.paso == Mision.Paso.RENOS and j.cuadrilla.size() == 3 and absf(j.cuadrilla[0].position.y) < 0.3, str(j.cuadrilla[0].position))
-	p.position = j._suelo(Vector2(-27, 11))
-	await anda([Vector2(-31, 6)])
+	p.position = j._suelo(Vector2(-67, 11))
+	await anda([Vector2(-71, 6)])
 	ver("se anda sobre el agua", absf(p.position.y) < 0.15 and p.is_on_floor(), str(p.position))
 	await combate(Mision.Paso.ONDAS, "renos", false)
 	await piedra(0)
@@ -79,10 +81,17 @@ func primera() -> void:
 	await habla(j._meta())
 	ver("cae la cascada", j.mision.paso == Mision.Paso.BOSQUE and v.corre and Terreno.mar == 0.0, j.interfaz._meta.text)
 	await pasos(60)
-	p.position = Vector3(-34, 0.1, 0)
+	p.position = Vector3(-74, 0.1, 0)
 	await pasos(120)
 	ver("y el agua ya no aguanta", p.position.y > 0.2 and Vector2(p.position.x, p.position.z).distance_to(PlanoValle.POZA) > 14.0, str(p.position))
-	# El segundo
+	p.position = j._suelo(Vector2(-46, 17))
+	await anda([Vector2(-38, 17), Vector2(-24, 17)])
+	ver("se vuelve por el puente", p.position.x > -26.0 and p.position.y > 0.8, str(p.position))
+
+# El segundo
+func bosque() -> void:
+	var k: CapValle = j.cronica.caps[4]
+	var v := k.quieto()
 	p.position = j._suelo(Vector2(5, 20))
 	await anda([Vector2(12, 19.6), Vector2(16.6, 19.0)])
 	ver("el camino llega al fuego", p.position.distance_to(j._meta().global_position) < 4.0, str(p.position))
@@ -109,13 +118,16 @@ func primera() -> void:
 	await jefe(Mision.Paso.FRESNO, Mision.Paso.SELLO_2, "Fresno")
 	await habla(j._meta())
 	await pasos(620)
-	ver("el fuego se apaga", j.mision.paso == Mision.Paso.TORRE and not v.arde and v._llamas.visible_instance_count == 0, j.interfaz._meta.text)
+	ver("el fuego se apaga", j.mision.paso == Mision.Paso.SOMBRAS and not v.arde and v._llamas.visible_instance_count == 0, j.interfaz._meta.text)
 
 # El tercer Sello y lo que viene después
 func segunda() -> void:
 	var v: ValleQuieto = j.mundo.get_node("Quieto")
 	p.position = j._suelo(Vector2(5.4, 8))
-	await anda([Vector2(6, 2), Vector2(6, -6), Vector2(5, -14), Vector2(1.5, -22), Vector2(0.2, -26)])
+	await anda([Vector2(6, 2), Vector2(6, -6), Vector2(5, -14), Vector2(4.4, -22)])
+	await leer()
+	await sombras(j.cronica.caps[4])
+	await anda([Vector2(-3, -56), Vector2(-1.6, -66), Vector2(0.2, -71.4)])
 	ver("se cruza el vado y se sube a la torre", p.position.distance_to(j._meta().global_position) < 4.0 and p.position.y > 6.0, str(p.position))
 	await uno(3)
 	ver("van los cuatro", j.partida.juntos.size() == 3 and j.cronica.compania.all(func(a): return a.unido and a.parte < 0.25), str(j.partida.juntos))
@@ -130,10 +142,10 @@ func segunda() -> void:
 	ver("las cuatro losas se encienden", j.mision.paso == Mision.Paso.UMBRAS and j.cuadrilla.size() == 3, j.interfaz._meta.text)
 	await combate(Mision.Paso.VALDEMAR, "umbras")
 	gasta()
-	p.position = j._suelo(Vector2(2, -24))
+	p.position = j._suelo(Vector2(2, -70))
 	await jefe(Mision.Paso.VALDEMAR, Mision.Paso.SELLO_3, "Valdemar")
 	await habla(j._meta())
-	await pasos(400)
+	await pasos(120)
 	ver("se ve la grieta", j.interfaz.hablando() and v._grieta.visible and j.mision.paso == Mision.Paso.SOPA, "")
 	await leer()
 	await habla(j.vecino("Hilario"))
@@ -167,6 +179,93 @@ func segunda() -> void:
 	v = j.mundo.get_node("Quieto")
 	ver("el valle sigue en marcha", v.corre and not v.arde and v._grieta.visible and j.cronica.compania.size() == 1, "")
 	await combate(Mision.Paso.MAESTRIA, "ronda en el claro")
+
+func aldea(k: CapValle) -> void:
+	p.position = j._suelo(Vector2(4, 62))
+	await anda([Vector2(18, 60), Vector2(36, 66), Vector2(44, 64.4)])
+	ver("a la aldea se llega andando", p.position.x > 42.0, str(p.position))
+	ver("están parados", Valle.PARADOS.keys().all(func(n): return j.vecino(n).parado), "")
+	await habla(j.vecino("Alba"))
+	await coge_cosa("hogaza")
+	ver("lleva el pan", k._lleva == "hogaza", "")
+	await habla(j.vecino("Alba"))
+	ver("no es suyo", k._dados.is_empty() and k._lleva == "hogaza", "")
+	await coge_cosa("cometa")
+	ver("cambia una cosa por otra", k._lleva == "cometa", "")
+	await habla(j.vecino("Alba"))
+	ver("la cometa es de Alba", k._dados == (["Alba"] as Array[String]) and k._lleva == "", "")
+	for a in [["hogaza", "Pilar"], ["sombrero", "Ramiro"], ["campanilla", "Blas"]]:
+		await coge_cosa(a[0])
+		await habla(j.vecino(a[1]))
+	await pasos(6)
+	await leer()
+	ver("los cuatro tienen lo suyo", j.mision.paso == Mision.Paso.PUENTE and j._meta().nombre == "Reloj", j.interfaz._meta.text)
+
+func coge_cosa(cual: String) -> void:
+	for n in j.cronica.puntos:
+		if n.nombre == "Algo en el aire" and n.get_meta("cosa") == cual:
+			p.position = j._suelo(Vector2(n.position.x + 0.7, n.position.z + 0.7))
+	await pasos(8)
+	j.mandos.hablar.emit()
+	await pasos(6)
+
+func puente(k: CapValle) -> void:
+	p.position = j._suelo(Vector2(4, 28))
+	await anda([Vector2(-6, 21), Vector2(-16, 17), Vector2(-24, 16)])
+	ver("el camino llega al tajo", p.position.distance_to(j._meta().position) < 4.5, str(p.position))
+	await anda([Vector2(-26, 17), Vector2(-34, 17)])
+	ver("sin puente no se cruza", p.position.x > -29.0 and p.position.y > -0.5, str(p.position))
+	for q in [[Vector2(-26, 40), Vector2(-60, 40)], [Vector2(-28, -8), Vector2(-60, -2)], [Vector2(-24, -60), Vector2(-62, -60)]]:
+		p.position = j._suelo(q[0])
+		await anda([q[1]])
+		ver("ni por otro lado", p.position.x > -47.0, str(p.position))
+	p.position = j._suelo(PlanoValle.RUEDA + Vector2(0.9, 1.7))
+	await pasos(8)
+	j.mandos.hablar.emit()
+	await pasos(4)
+	ver("coge la rueda", k._girando and not p.is_physics_processing(), "")
+	var q := k.quieto().puente
+	for i in 3:
+		var n := 0
+		while q.van == i and n < 1500:
+			var falta: float = PuenteRoto.TRAMOS[i][0] - q.hora
+			j.mandos.tactil = Vector2(clampf(falta * 8.0 - PuenteRoto.TRAMOS[i][2] / PuenteRoto.GIRA, -1.0, 1.0), 0)
+			await pasos(1)
+			n += 1
+		ver("tramo %d" % (i + 1), q.van == i + 1, "en %.1f s" % (n / 60.0))
+	j.mandos.tactil = Vector2.ZERO
+	await pasos(10)
+	ver("suelta la rueda", not k._girando and p.is_physics_processing() and j.mision.paso == Mision.Paso.CASCADA, j.interfaz._meta.text)
+	await anda([Vector2(-24.6, 17), Vector2(-30, 17)])
+	ver("se pisa el puente", p.position.y > 0.8 and p.position.x < -28.0, str(p.position))
+
+func sombras(k: CapValle) -> void:
+	ver("hay sombras", k._acechan.size() == 4 and j.mision.paso == Mision.Paso.SOMBRAS, j.interfaz._meta.text)
+	p.position = j._suelo(Vector2(4.4, -24))
+	var a: Acecho = k._acechan[0]
+	j.camara.giro = atan2(p.position.x - a.position.x, p.position.z - a.position.z)
+	await pasos(20)
+	var era := a.position
+	await pasos(60)
+	ver("mirándola no se mueve", a.vista and a.position.is_equal_approx(era), "")
+	j.camara.giro += PI
+	await pasos(60)
+	ver("sin mirarla, sí", a.position.distance_to(era) > 1.5, "%.1f m" % a.position.distance_to(era))
+	var vida := p.vida.actual
+	await pasos(600)
+	ver("y si llega, toca", p.vida.actual < vida, "%d de %d" % [p.vida.actual, vida])
+	var toques := [0]
+	for b in k._acechan: b.toca.connect(func(): toques[0] += 1)
+	for i in 3:
+		await anda([PlanoValle.FAROLES[i] + Vector2(1.2, 1.2)])
+		var n := 0
+		while k._van == i and n < 3000:                # da vueltas a la cámara, como haría cualquiera
+			j.camara.giro += 0.055
+			await pasos(1)
+			n += 1
+		ver("farol %d" % (i + 1), k._van == i + 1, "en %.1f s, %d toques" % [n / 60.0, toques[0]])
+	await pasos(20)
+	ver("la luz las deshace", j.mision.paso == Mision.Paso.TORRE and k._acechan.is_empty(), j.interfaz._meta.text)
 
 func uno(cuantos: int) -> void:
 	var a := j.cronica.quien_espera()

@@ -11,6 +11,7 @@
 [node name="Terreno" type="Node3D" parent="."]
 script = ExtResource("1")
 carpeta = "res://assets/terreno/valle"
+lado = 256.0
 arena = true
 [node name="Entorno" type="Node3D" parent="."]
 script = ExtResource("2")
@@ -21,7 +22,7 @@ sol_energia = 1.9
 sol_color = Color(1, 0.68, 0.40, 1)
 cielo = 0.60
 niebla = Color(0.70, 0.58, 0.60, 1)
-niebla_densidad = 0.0062
+niebla_densidad = 0.0058
 [node name="Aldea" type="Node3D" parent="." node_paths=PackedStringArray("terreno")]
 script = ExtResource("3")
 plano = ExtResource("6")
@@ -39,6 +40,6 @@ terreno = NodePath("../Terreno")
 [node name="Arco" type="Node3D" parent="." node_paths=PackedStringArray("terreno")]
 script = ExtResource("8")
 terreno = NodePath("../Terreno")
-sitio = Vector2(1, 45)
+sitio = Vector2(2, 104)
 giro = 4.0
 abierto = true
