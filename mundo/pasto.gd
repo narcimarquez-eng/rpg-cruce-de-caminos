@@ -21,6 +21,7 @@ func _ready() -> void:
 		m.set_shader_parameter("casillas", d[1])
 		m.set_shader_parameter("paso", d[2])
 		m.set_shader_parameter("alturas", terreno.alturas)
+		m.set_shader_parameter("media", terreno.media)
 		m.set_shader_parameter("arena", 1.0 if terreno.arena else 0.0)
 		m.set_shader_parameter("mustio", terreno.mustio)
 		m.set_shader_parameter("rodadas", 1.0 if terreno.rodadas else 0.0)
@@ -37,7 +38,7 @@ func _ready() -> void:
 			mm.set_instance_transform(i, Transform3D.IDENTITY)
 		o.multimesh = mm
 		o.material_override = m
-		o.custom_aabb = AABB(Vector3(-64, -10, -64), Vector3(128, 40, 128))
+		o.custom_aabb = AABB(Vector3(-terreno.media, -10, -terreno.media), Vector3(terreno.lado, 60, terreno.lado))
 		o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(o)
 		_capas.append([mm, m, d[1] * d[2]])

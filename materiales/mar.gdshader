@@ -16,6 +16,7 @@ uniform vec4 compuerta_1 = vec4(0.0);
 uniform vec4 compuerta_2 = vec4(0.0);
 uniform vec3 salto = vec3(0.0);         // x, z donde cae la cascada, y cuánta espuma
 uniform float corriente = 0.0;
+uniform float media = 64.0;             // medio lado del mapa
 uniform vec4 cerca = vec4(-64.0, 0.0, 64.0, 64.0);
 varying highp vec2 p;
 varying float viva;
@@ -28,7 +29,7 @@ float lee(highp sampler2D t, highp vec2 u, float n) {
 			mix(texelFetch(t, i + ivec2(0, 1), 0).r, texelFetch(t, i + ivec2(1, 1), 0).r, f.x), f.y);
 }
 float hondura(highp vec2 q) {
-	return -(max(abs(q.x), abs(q.y)) < 63.9 ? lee(alturas, (q + 64.0) * 2.0, 257.0) : lee(alturas_lejos, q / 4.0 + 64.0, 129.0));
+	return -(max(abs(q.x), abs(q.y)) < media - 0.1 ? lee(alturas, (q + media) * 2.0, media * 4.0 + 1.0) : lee(alturas_lejos, q * 16.0 / media + 64.0, 129.0));
 }
 
 void vertex() {

@@ -27,6 +27,7 @@ var particulas := Particulas.new()
 var efectos := Efectos.new()
 var calidad := Calidad.new()
 var portada := CamaraPortada.new()
+var cine := Cine.new()
 var jugando := false
 var _empezada := false
 var mision := Mision.new()
@@ -64,7 +65,7 @@ func _ready() -> void:
 	camara.seguir(jugador, mandos)
 	calidad.pasto = mundo.get_node("Pasto")
 	calidad.pasto.pisa = jugador
-	for n in [mision, cronica, ajustes, sonido, particulas, efectos]:
+	for n in [mision, cronica, ajustes, sonido, particulas, efectos, cine]:
 		add_child(n)
 	_interfaz()
 	_poblar()
@@ -178,6 +179,8 @@ func _empezar() -> void:
 			_soltar_esquirla(_suelo(jugador.heroe["lobos"]))
 			mandos.bloqueado = false
 		_ when cronica.llegada():
+			viene_de = ""
+			await rodar(cronica._ahora().escena(partida.paso))
 			_contar("", cronica.llegada(), interfaz.ayuda if Mision.sin_esquirla(partida.paso) else func(): pass)
 		_:
 			if mision.en_trabajo():
@@ -227,6 +230,9 @@ func _pausar() -> void:
 	if hoja.visible:
 		_ver_oficio()
 		return
+	if cine.rodando:
+		cine.saltar()
+		return
 	if not jugando or interfaz.hablando():
 		return
 	var si := not get_tree().paused
@@ -234,6 +240,7 @@ func _pausar() -> void:
 	tactil.soltar()
 	interfaz.visible = not si
 	if si:
+		_al_corriente()
 		menu.pausa()
 	else:
 		ajustes.guardar()
@@ -251,6 +258,40 @@ func _notification(que: int) -> void:
 			_pausar()
 		elif not menu.atras():
 			get_tree().quit()
+
+## Una escena, con los mandos quietos y sin nada más en pantalla.
+func rodar(planos: Array) -> void:
+	if planos.is_empty() or Cine.apagado:
+		await cine.rodar(planos)
+		return
+	mandos.bloqueado = true
+	tactil.soltar()
+	interfaz.visible = false
+	for l in get_tree().get_nodes_in_group("senas"): l.modulate.a = 0.0
+	await cine.rodar(planos)
+	for l in get_tree().get_nodes_in_group("senas"): l.modulate.a = 1.0
+	interfaz.visible = true
+	mandos.bloqueado = false
+
+## La introducción, antes de empezar una partida.
+func _presentar() -> void:
+	menu.cerrar()
+	eleccion.cerrar()
+	await cine.rodar(Historia.INTRO)
+	_empezar()
+
+## Lo que enseña «Mi misión».
+func _al_corriente() -> void:
+	var k := cronica._ahora()
+	menu.mision = {"heroe": partida.heroe, "capitulo": partida.capitulo, "ahora": interfaz._meta.text, "descansa": mision.paso in [Mision.Paso.MAESTRIA, Mision.Paso.RONDA] and partida.capitulo > 1,
+		"prologo": k != null and k.en_prologo(mision.paso), "acabada": cronica._acabada(), "recados": cronica.pendientes(),
+		"porque": Historia.porque(mision.paso, k.porque(mision.paso) if k else "", partida.capitulo)}
+
+func _ver_mision() -> void:
+	if not jugando or interfaz.hablando() or menu.visible or cine.rodando:
+		return
+	_pausar()
+	menu._mision()
 
 func _reiniciar() -> void:
 	await menu.fundido(func():
@@ -303,12 +344,17 @@ func _menu() -> void:
 	eleccion.vuelve.connect(func(): menu.fundido(_portada))
 	eleccion.elegido.connect(func(quien: String):
 		partida = Partida.comienzo(quien)
-		menu.fundido(_empezar))
+		menu.fundido(_presentar))
 	menu.jugar.connect(func(): menu.fundido(_elegir))
 	menu.seguir.connect(func():
 		partida = menu.guardada
 		menu.fundido(_empezar))
 	menu.salir.connect(_salir)
+	menu.intro.connect(func():
+		menu.visible = false
+		await cine.rodar(Historia.INTRO)
+		menu.visible = true)
+	interfaz.mision.connect(_ver_mision)
 	menu.continuar.connect(_pausar)
 	menu.reiniciar.connect(_reiniciar)
 	menu.toque.connect(func(): sonido.aviso("toque"))
@@ -566,7 +612,8 @@ func _cierra_dialogo() -> void:
 	_tras_charla.call()
 	# El toque que cierra el diálogo no debe contar también como ataque
 	await get_tree().process_frame
-	mandos.bloqueado = false
+	if not cine.rodando and not interfaz.hablando():
+		mandos.bloqueado = false
 
 func _meta() -> Node3D:
 	match mision.paso:
@@ -602,7 +649,7 @@ func _process(_d: float) -> void:
 		sonido.olas(0.5 * (1.0 - smoothstep(0.3, 2.6, p.y)) if mapa == "claraluz" else 1.0 - clampf((18.0 - p.z) / 55.0, 0.0, 1.0) if Terreno.mar > -INF and not mapa in ["umbral", "cumbre"] else 0.0)
 	var cerca := _cercano()
 	tactil.hay_quien = cerca != null and jugador.vida.viva()
-	tactil.toca = cerca is Punto and cerca.nombre in ["Campana", "Espejo", "Piedra", "Compuerta", "Losa", "Arca", "Prisma", "Prisión", "Pesa"]
+	tactil.toca = cerca is Punto and cerca.nombre in ["Campana", "Espejo", "Piedra", "Compuerta", "Losa", "Arca", "Rueda", "Mapa", "Hoguera", "Montón de sal", "Prisma", "Prisión", "Pesa"]
 
 ## En vertical o pantalla dividida, botones y letra conservan el tamaño del dedo.
 func _escalar() -> void:

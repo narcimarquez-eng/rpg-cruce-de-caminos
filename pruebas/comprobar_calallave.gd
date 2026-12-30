@@ -27,17 +27,40 @@ func _initialize() -> void:
 	ver("y lo cuenta", j.interfaz.hablando(), "")
 	await leer()
 	await habla(j.vecino("Marina"))
-	ver("Marina señala los avisos", j.mision.paso == Mision.Paso.AVISOS, j.interfaz._meta.text)
-	await avisos()
-	ver("leídos los tres", j.mision.paso == Mision.Paso.COBRADORAS and j.cuadrilla.size() == 3, j.interfaz._meta.text)
+	ver("Marina explica las tres llaves", j.mision.paso == Mision.Paso.HUELLAS and "1 de 3" in j.interfaz._meta.text, j.interfaz._meta.text)
+	for n in j.cronica.puntos.duplicate():
+		if n.nombre == "Aviso": await habla(n, 1.5)
+	ver("los avisos se leen sin que pase nada", j.mision.paso == Mision.Paso.HUELLAS, "")
+	ver("la flecha lleva a las salinas", j._meta() != null and j._meta().position.distance_to(j._suelo(Calallave.HUELLAS[0])) < 1.0, "")
+	for q in Calallave.HUELLAS:
+		p.position = j._suelo(q)
+		await pasos(4)
+	ver("las huellas llegan al montón", j.cronica.caps[0]._pisada == Calallave.HUELLAS.size() - 1 and p.position.distance_to(punto("Montón de sal").position) < 2.9, "")
+	await habla(punto("Montón de sal"), 1.6)
+	ver("la llave de la sal, y las cobradoras", j.mision.paso == Mision.Paso.COBRADORAS and j.cuadrilla.size() == 3, j.interfaz._meta.text)
 	await combate(Mision.Paso.ALIADO, "cobradoras")
 	ver("alguien espera", j.cronica.quien_espera() != null and j._meta() == j.cronica.quien_espera(), "")
 	await habla(j.cronica.quien_espera())
-	ver("y se une", j.cronica.aliado.unido and j.partida.aliado == ("aelis" if quien == "zuri" else "zuri") and j.mision.paso == Mision.Paso.AHOGADOS, j.cronica.aliado.nombre)
-	p.position = j._suelo(Vector2(14, 12))
-	await pasos(200)
+	ver("y se une", j.cronica.aliado.unido and j.partida.aliado == ("aelis" if quien == "zuri" else "zuri") and j.mision.paso == Mision.Paso.TALLER, j.cronica.aliado.nombre)
+	p.position = j._suelo(Vector2(-52, -62))
+	await pasos(240)
 	ver("sigue al jugador", j.cronica.aliado.global_position.distance_to(p.position) < 5.0, "%.1f m" % j.cronica.aliado.global_position.distance_to(p.position))
-	await combate(Mision.Paso.FIADOR, "ahogados")
+	await habla(punto("Inscripción"), 1.6)
+	var a: Afueras = j.mundo.get_node("Afueras")
+	ver("el taller está cerrado", not a.acertada() and a._tope.collision_layer != 0, str(a.ruedas))
+	for r in j.cronica.puntos.filter(func(n): return n.nombre == "Rueda"):
+		while a.ruedas[r.get_meta("rueda")] != Afueras.CLAVE[r.get_meta("rueda")]:
+			p.position = j._suelo(Vector2(r.position.x, r.position.z)) + (r.position - a.taller(Vector3.ZERO)).normalized() * 0.6
+			await pasos(3)
+			if j._cercano() != r: ver("alcanza la rueda", false, str(p.position))
+			j.mandos.hablar.emit()
+			await pasos(30)
+	await pasos(140)
+	await leer()
+	ver("sol, gaviota y llave abren el taller", j.mision.paso == Mision.Paso.AHOGADOS and a._tope.collision_layer == 0, j.interfaz._meta.text)
+	await habla(punto("Hoguera"), 1.9)
+	ver("la hoguera llama a los ahogados", a._fuego != null and j.cuadrilla.size() == 2 and j.mision.paso == Mision.Paso.AHOGADOS, "")
+	await combate(Mision.Paso.FIADOR, "las tres oleadas", false)
 	var varn := j.cronica.jefe
 	p.position = j._suelo(Vector2(varn.position.x + 6, varn.position.z - 6))
 	await pasos(60)
@@ -103,10 +126,39 @@ func prologo() -> void:
 	ver("Zuri empieza en su pueblo", j.mapa == "calallave" and j.mision.paso == Mision.Paso.PRO_MADRE and j.interfaz.hablando() and p.habilidades.is_empty(), "")
 	await leer()
 	await habla(j.vecino("Marina"))
-	await avisos()
-	ver("las cobradoras la ven", j.mision.paso == Mision.Paso.PRO_PELEA and j.cuadrilla.size() == 2, j.interfaz._meta.text)
-	await combate(Mision.Paso.PRO_SALIDA, "prólogo")
+	ver("va a pagar al muelle", j.mision.paso == Mision.Paso.PRO_PAGA and j._meta() == j.vecino("Cobradora"), j.interfaz._meta.text)
+	await habla(j.vecino("Cobradora"), 1.6)
+	var k: CapCalallave = j.cronica.caps[0]
+	ver("le piden el doble", j.mision.paso == Mision.Paso.PRO_PECIO and k._vigias.size() == 3 and j.vecino("Cobradora") == null, j.interfaz._meta.text)
+	var v := k._vigias[0]
+	await pasos(90)
+	var mira := Vector2(sin(v._rumbo), cos(v._rumbo))
+	p.position = j._suelo(Vector2(v.position.x, v.position.z) - mira * 3.0)
+	await pasos(3)
+	ver("por detrás no la ven", not v.ve(), "")
+	p.position = j._suelo(Vector2(v.position.x, v.position.z) + mira * 3.0)
+	await pasos(3)
+	ver("de frente, sí", v.ve(), "")
+	await pasos(90)
+	ver("y la devuelven al camino", Vector2(p.position.x, p.position.z).distance_to(Calallave.DESCUBIERTA) < 4.0, str(p.position))
+	await pasos(60)
+	# Cada vigilante recorre su ronda entera sin salirse; el cuaderno no queda siempre a la vista
+	var libre := 0
+	p.position = j._suelo(Vector2(-97.4, 25.0))
+	for i in 900:
+		for w in k._vigias: w._duda = 0.0
+		if not k._vigias.any(func(w): return w.ve()): libre += 1
+		await pasos(1)
+	ver("hay ocasión de coger el cuaderno", libre > 250, "%d de 900" % libre)
+	for w in k._vigias: w.set_physics_process(false)
+	await habla(punto("Cuaderno"), 1.2)
+	ver("la deuda no se acaba nunca", j.mision.paso == Mision.Paso.PRO_TORRE and j.cuadrilla.size() == 2 and k._vigias.is_empty(), j.interfaz._meta.text)
+	await combate(Mision.Paso.PRO_MAPAS, "los vigilantes de la torre")
+	for m in k._mapas.duplicate(): await habla(m, 1.6)
+	await pasos(10)
 	await leer()
+	ver("arden los tres mapas", j.mision.paso == Mision.Paso.PRO_ADIOS, j.interfaz._meta.text)
+	await habla(j.vecino("Marina"))
 	ver("sale hacia el cruce", j.mision.paso == Mision.Paso.PRO_SALIDA and j.cronica.abierta(j.cronica.puertas[0][0]), j.interfaz._meta.text)
 	await viaja()
 	ver("y llega como los demás", j.mapa == "cruce" and j.mision.paso == Mision.Paso.LLEGADA and j.lobos.size() == 2, str(p.position))
@@ -115,11 +167,8 @@ func coge() -> void:
 	j = current_scene
 	p = j.jugador
 
-func avisos() -> void:
-	for n in j.cronica.puntos.duplicate():
-		if n.nombre == "Aviso": await habla(n, 1.5)
-	await pasos(10)
-	await leer()
+func punto(nombre: String) -> Punto:
+	return j.cronica.puntos.filter(func(n): return n.nombre == nombre and n.activo).back()
 
 func habla(v: Node3D, dist := 1.7) -> void:
 	var f: Vector3 = v.modelo.global_basis.z if v is Aliado else v.global_basis.z

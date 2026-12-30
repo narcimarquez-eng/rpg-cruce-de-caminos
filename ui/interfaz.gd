@@ -6,6 +6,7 @@ signal dialogo_cerrado
 signal frase
 signal pausar
 signal oficio
+signal mision
 
 const TINTA := Color(0.97, 0.92, 0.82)
 const SOMBRA := Color(0.10, 0.08, 0.07)
@@ -58,7 +59,7 @@ func _ready() -> void:
 	_boton_pausa()
 	fps.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	fps.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	fps.offset_right = -166
+	fps.offset_right = -240
 	fps.offset_top = 26
 	add_child(fps)
 	enemigo.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -211,6 +212,15 @@ func _boton_pausa() -> void:
 		for x in [21, 33]:
 			b.draw_rect(Rect2(x, 19, 7, 22), Tema.TINTA))
 	b.pressed.connect(func(): pausar.emit())
+
+	var m := Button.new()                  # un pergamino: «Mi misión»
+	_esquina(m, 166)
+	m.draw.connect(func():
+		m.draw_rect(Rect2(17, 15, 26, 30), Tema.TINTA)
+		for y in [21, 37]:
+			m.draw_line(Vector2(22, y), Vector2(38, y), Tema.FONDO, 2.0)
+		m.draw_colored_polygon([Vector2(30, 24), Vector2(35, 29), Vector2(30, 34), Vector2(25, 29)], Color(0.70, 0.16, 0.10)))
+	m.pressed.connect(func(): mision.emit())
 
 func _esquina(b: Button, margen: float) -> void:
 	b.theme = Tema.tema()

@@ -30,7 +30,7 @@ func _ready() -> void:
 	for e in REPARTO[reparto]:
 		sitios[e] = []
 	_sembrar(r, sitios, 4.7, 0.0, 62.0)
-	_sembrar(r, sitios, 6.2, 62.0, 124.0)
+	_sembrar(r, sitios, 5.4 if terreno.lado > 128.0 else 6.2, 62.0, 124.0)
 	for e in sitios:
 		_especie(e, sitios[e])
 	_troncos(sitios)
@@ -52,7 +52,7 @@ func _sembrar(r: RandomNumberGenerator, sitios: Dictionary, paso: float, desde: 
 				continue
 			var c := terreno.zona(x, z)
 			# Bosque cerrado donde manda la máscara; fuera, algún árbol suelto
-			var densidad := smoothstep(0.35, 0.7, c.b) * 0.72 + (0.03 if lado < 62.0 else 0.09)
+			var densidad := smoothstep(0.35, 0.7, c.b) * 0.72 + (0.03 if lado < terreno.media - 2.0 else 0.09)
 			if azar > densidad or c.r * 6.0 < 3.4 or c.a > 0.12 or c.g > 0.5:
 				continue
 			var borde := c.b < 0.75
@@ -149,7 +149,7 @@ func _troncos(sitios: Dictionary) -> void:
 	for e in sitios:
 		for a in sitios[e]:
 			var t: Transform3D = a[0]
-			if maxf(absf(t.origin.x), absf(t.origin.z)) > 62.0:
+			if maxf(absf(t.origin.x), absf(t.origin.z)) > terreno.media - 2.0:
 				continue
 			var f := CylinderShape3D.new()
 			f.radius = ESPECIES[e]["fuste"] * t.basis.x.length()
@@ -169,11 +169,13 @@ func _rocas(r: RandomNumberGenerator) -> void:
 	s.collision_layer = Aldea.CAPA_ESTORBO
 	add_child(s)
 	var puestas := 0
-	for intento in 3000:
-		if puestas >= 70:
+	var grande := terreno.lado / 128.0
+	var m_ := 61.0 * grande
+	for intento in int(3000 * grande * grande):
+		if puestas >= 70 * grande * grande * 0.8 + 14:
 			break
-		var x := r.randf_range(-61, 61)
-		var z := r.randf_range(-61, 61)
+		var x := r.randf_range(-m_, m_)
+		var z := r.randf_range(-m_, m_)
 		var c := terreno.zona(x, z)
 		# Cerca de los afloramientos, en el bosque y al borde de los caminos
 		var orilla := c.r * 6.0 > 2.9 and c.r * 6.0 < 4.2

@@ -19,6 +19,9 @@ static func terreno(suelo: Terreno, alturas: Texture2D, celda: float, hueco: flo
 	m.set_shader_parameter("rodadas", 1.0 if suelo.rodadas else 0.0)
 	m.set_shader_parameter("celda", celda)
 	m.set_shader_parameter("hueco", hueco)
+	m.set_shader_parameter("salina", suelo.salina)
+	if suelo.lado > 128.0:
+		m.set_shader_parameter("fin", Vector2(117.0, 127.0))
 	return m
 
 # --- Edificios -------------------------------------------------------------
@@ -39,6 +42,7 @@ const _SUPERFICIES := {
 	"carbon": ["corteza", 2.0, Color(0.36, 0.30, 0.27)], "sillar": ["revoco", 1.1, Color(0.50, 0.48, 0.45)], "pena": ["roca", 0.8, Color(0.78, 0.80, 0.80)],
 	"sillar_viejo": ["revoco", 1.1, Color(0.36, 0.34, 0.37)], "pena_umbral": ["roca", 0.5, Color(0.62, 0.50, 0.74)],
 	"coloso_claro": ["roca", 0.9, Color(0.95, 0.90, 0.80)], "coloso": ["roca", 0.9, Color(0.60, 0.58, 0.62)],
+	"sal": ["revoco", 1.0, Color(1.02, 1.0, 0.98)],
 	"cTeja2": ["paja", 0.9, Color(1.0, 0.92, 0.78)],
 }
 const VIDRIOS := {"vid_ambar": Color(1.0, 0.62, 0.16), "vid_verde": Color(0.25, 0.85, 0.36), "vid_azul": Color(0.20, 0.48, 1.0)}
@@ -193,6 +197,19 @@ static func _crear(nombre: String, metros: bool) -> Material:
 			m.normal_enabled = true
 			m.normal_texture = load(_MAPAS + "lino_nor.jpg")
 			m.uv1_scale = Vector3(6, 6, 1)
+		"vela", "lona":
+			m.albedo_texture = load(_MAPAS + "lino_diff.jpg")
+			m.albedo_color = Color(1.25, 1.2, 1.1) if nombre == "vela" else Color(0.62, 0.44, 0.30)
+			m.normal_enabled = true
+			m.normal_texture = load(_MAPAS + "lino_nor.jpg")
+			m.uv1_scale = Vector3(2, 2, 1)
+			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		"oro":
+			m.albedo_color = Color(0.86, 0.62, 0.24)
+			m.roughness = 0.3
+			m.metallic = 0.6
+		"runa_roja":
+			m.albedo_color = Color(0.55, 0.06, 0.04)
 		"corcho":
 			m.albedo_color = Color(0.42, 0.28, 0.16)
 		"junco", "espadana":

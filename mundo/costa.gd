@@ -29,14 +29,16 @@ func _mar() -> void:
 		m.set_shader_parameter("alturas", terreno.alturas)
 		m.set_shader_parameter("alturas_lejos", terreno.alturas_lejos)
 		m.set_shader_parameter("lejano", 1.0 if lejano else 0.0)
+		m.set_shader_parameter("media", terreno.media)
+		m.set_shader_parameter("cerca", Vector4(-terreno.media, 0, terreno.media, terreno.media))
 		var p := PlaneMesh.new()
-		p.size = Vector2(1000, 640) if lejano else Vector2(128, 64)
-		p.subdivide_width = 49 if lejano else 63
-		p.subdivide_depth = 31
+		p.size = Vector2(1000, 640) if lejano else Vector2(terreno.lado, terreno.media + 20.0)      # también las salinas, tierra adentro
+		p.subdivide_width = 49 if lejano else 127
+		p.subdivide_depth = 31 if lejano else 63
 		p.material = m
 		var o := MeshInstance3D.new()
 		o.mesh = p
-		o.position.z = 320.0 if lejano else 32.0
+		o.position.z = 320.0 if lejano else terreno.media / 2.0 - 10.0
 		o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(o)
 

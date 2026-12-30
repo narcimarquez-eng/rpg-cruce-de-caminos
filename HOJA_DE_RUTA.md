@@ -15,6 +15,7 @@ La idea: un cruce tiene cuatro caminos y la historia, cuatro héroes. Cada uno l
 | 11 | El Valle Quieto, donde se paró el tiempo: capítulo VI para los cuatro, tres Sellos con sus Guardianes (Ondar, Fresno y Valdemar), un héroe más en cada uno hasta ir los cuatro juntos, armaduras de grado B y recados entre seis mapas. Pradera nueva con caminos de dos rodadas | Hecho |
 | 12 | La Escalera, dentro de la grieta: capítulo VII para los cuatro héroes juntos, la sala de los Doce y cuatro salas (la deuda, el canto, el color y las horas) con reglas propias, Nocturna, Vharek en la cima, armaduras de grado A y recados que vuelven a los pueblos. | Hecho |
 | 13 | Lo que guarda el Coloso: capítulo VIII y final para los cuatro. Una promesa en cada pueblo, la armadura de grado SR que forja el herrero con lo que dan entre todos, La Cumbre con su balanza y su puente, el Guardián Colosal (se arrodilla, encierra a los compañeros, sus ondas se saltan), el quinto ascenso a Guardián, un final propio para cada héroe y tres recados para después | Hecho |
+| 14 | Historia más clara: introducción de un minuto, escenas cortas, «Mi misión» y textos sencillos. Calallave pasa a 256 × 256 m, con prólogo de Zuri y capítulo II nuevos: sigilo en el pecio, huellas en las salinas, la cerradura de Nerea y la hoguera del faro | Hecho (los otros mapas y héroes, pendientes) |
 
 ## El oficio
 Los Doce Guardianes empezaron de aprendices en los gremios, y el héroe sigue sus pasos.
@@ -50,3 +51,5 @@ Los Doce Guardianes empezaron de aprendices en los gremios, y el héroe sigue su
 - Encargos y diálogos: `nucleo/mision.gd`.
 - Sumar animaciones de otro modelo con los mismos huesos: `node herramientas/sumar_clips.mjs`.
 - Modelos de héroes y conjuntos: `node herramientas/convertir_glb.mjs <entrada.glb> assets/modelos/heroes/<id>.glb`.
+- La historia en claro (introducción, «Mi misión» y porqués): `nucleo/historia.gd` y `PORQUES` en cada capítulo. Escenas: `ui/cine.gd` y `escena()` en el capítulo. Sus fotos se hacen con `pruebas/fotos_intro.gd`.
+- Objetos de Calallave hechos con Blender: `herramientas/blender/calallave.py`.

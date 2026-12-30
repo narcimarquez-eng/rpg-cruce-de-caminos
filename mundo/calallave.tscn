@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 [ext_resource type="Script" path="res://mundo/terreno.gd" id="1"]
 [ext_resource type="Script" path="res://render/entorno.gd" id="2"]
 [ext_resource type="Script" path="res://mundo/aldea.gd" id="3"]
@@ -6,10 +6,13 @@
 [ext_resource type="Script" path="res://mundo/pasto.gd" id="5"]
 [ext_resource type="Script" path="res://mundo/plano_calallave.gd" id="6"]
 [ext_resource type="Script" path="res://mundo/costa.gd" id="7"]
+[ext_resource type="Script" path="res://mundo/afueras.gd" id="8"]
 [node name="Calallave" type="Node3D"]
 [node name="Terreno" type="Node3D" parent="."]
 script = ExtResource("1")
 carpeta = "res://assets/terreno/calallave"
+lado = 256.0
+salina = Vector4(92, 4, 24, 15)
 arena = true
 rodadas = false
 [node name="Entorno" type="Node3D" parent="."]
@@ -29,4 +32,7 @@ script = ExtResource("5")
 terreno = NodePath("../Terreno")
 [node name="Costa" type="Node3D" parent="." node_paths=PackedStringArray("terreno")]
 script = ExtResource("7")
+terreno = NodePath("../Terreno")
+[node name="Afueras" type="Node3D" parent="." node_paths=PackedStringArray("terreno")]
+script = ExtResource("8")
 terreno = NodePath("../Terreno")

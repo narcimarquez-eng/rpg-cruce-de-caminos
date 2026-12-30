@@ -14,6 +14,8 @@ var vuelta := 0                ## último: contárselo al gremio
 var arreglado := 0             ## desde qué paso el pueblo ya ha cambiado
 var pro_desde := 0             ## el prólogo, y su último paso, que es salir del pueblo
 var pro_sale := 0
+var orden: Array = []          ## los pasos del capítulo, si no van seguidos; y los del prólogo
+var pro_orden: Array = []
 var _leidos := 0
 
 func unir(cronica: Cronica) -> void:
@@ -24,14 +26,26 @@ func paso() -> int:
 	return j.mision.paso
 
 func abarca(p: int) -> bool:
-	return (p >= viaje and p <= vuelta) or en_prologo(p)
+	return (p in orden if orden else p >= viaje and p <= vuelta) or en_prologo(p)
+
+## El paso que va después de este.
+func siguiente(p: int) -> int:
+	for l in [orden, pro_orden]:
+		var i: int = l.find(p)
+		if i >= 0 and i < l.size() - 1:
+			return l[i + 1]
+	return p + 1
+
+## Si en este capítulo aún falta para llegar a `hasta`.
+func antes_de(hasta: int) -> bool:
+	return orden.find(paso()) >= 0 and orden.find(paso()) < orden.find(hasta) if orden else paso() >= viaje and paso() < hasta
 
 func en_prologo(p: int) -> bool:
-	return p >= pro_desde and p <= pro_sale
+	return p in pro_orden if pro_orden else p >= pro_desde and p <= pro_sale
 
 ## Si el pueblo ya está como lo deja el final del capítulo.
 func salvado() -> bool:
-	return j.partida.capitulo > numero or (j.partida.capitulo == numero and not (paso() >= viaje and paso() < arreglado))
+	return j.partida.capitulo > numero or (j.partida.capitulo == numero and not antes_de(arreglado))
 
 func destino(p: int) -> String:
 	return "cruce" if p in [vuelta, pro_sale] else mapa
@@ -47,6 +61,10 @@ func entrar() -> void: pass
 func montar(_p: int) -> void: pass
 ## Lo que se cuenta nada más llegar, o [].
 func llegada(_p: int) -> Array: return []
+## La escena que se ve antes de contarlo: planos de Cine, o [].
+func escena(_p: int) -> Array: return []
+## Por qué hay que hacer lo que toca, para «Mi misión».
+func porque(p: int) -> String: return datos.get("PORQUES", {}).get(p, "")
 func charla(_v: Node3D) -> Array: return []
 func mirar(_n: Punto) -> Array: return []
 ## Pone en otro mapa lo que pide el paso.

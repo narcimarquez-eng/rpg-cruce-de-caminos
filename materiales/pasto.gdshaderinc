@@ -7,6 +7,7 @@ uniform int casillas = 90;            // por lado
 uniform float paso = 0.4;             // metros
 uniform highp vec2 centro;            // centro de la rejilla, por delante de la cámara
 uniform highp vec3 pie;               // el jugador aplasta la hierba
+uniform float media = 64.0;           // medio lado del mapa
 uniform highp sampler2D alturas : filter_nearest, repeat_disable;
 uniform sampler2D control : filter_linear, repeat_disable;
 #include "suelo.gdshaderinc"
@@ -24,7 +25,7 @@ float azar(int n, float k) {
 }
 
 float altura(vec2 p) {
-	vec2 u = clamp((p + 64.0) * 2.0, vec2(0.0), vec2(255.99));
+	vec2 u = clamp((p + media) * 2.0, vec2(0.0), vec2(media * 4.0 - 0.01));
 	ivec2 i = ivec2(u);
 	vec2 f = u - vec2(i);
 	return mix(mix(texelFetch(alturas, i, 0).r, texelFetch(alturas, i + ivec2(1, 0), 0).r, f.x),
@@ -66,7 +67,7 @@ void vertex() {
 		talla = step(r + 0.02, max(orilla * 0.8, max(roca * mix(0.6, 0.08, arena), tierra * mix(0.35, 0.04, arena)))) * mix(0.35, 1.5, pow(azar(id, 4.0), 3.0));
 	}
 	vec2 orla = abs(p - centro) / (lado * 0.5);
-	talla *= smoothstep(1.0, tipo == 3 ? 0.6 : 0.75, max(orla.x, orla.y)) * step(max(abs(p.x), abs(p.y)), 63.0);
+	talla *= smoothstep(1.0, tipo == 3 ? 0.6 : 0.75, max(orla.x, orla.y)) * step(max(abs(p.x), abs(p.y)), media - 1.0);
 
 	float a = azar(id, 5.0) * TAU;
 	vec3 v = VERTEX * talla;

@@ -23,7 +23,6 @@ const ESQUIVA_VEL := 6.4
 const ESQUIVA_RUEDA := 0.60   ## segundos de avance
 const ESQUIVA_FIN := 0.80
 const INTOCABLE := 0.52       ## durante la esquiva no recibe golpes
-const LIMITE := 60.0
 var modelo: Node3D
 @export var animador: Animador
 var mandos: Mandos
@@ -165,8 +164,9 @@ func _physics_process(d: float) -> void:
 			_frenar(d)
 	velocity.y = maxf(velocity.y - GRAVEDAD * d, -30.0)
 	move_and_slide()
-	position.x = clampf(position.x, -LIMITE, LIMITE)
-	position.z = clampf(position.z, -LIMITE, LIMITE)
+	var limite := Terreno.actual.media - 4.0 if Terreno.actual else 60.0
+	position.x = clampf(position.x, -limite, limite)
+	position.z = clampf(position.z, -limite, limite)
 	var abajo := Terreno.actual != null and Terreno.actual.hondo > -INF and position.y < _firme.y - (2.2 if is_on_floor() else 7.0)
 	if position.y < Terreno.mar - 0.75 or abajo:        # el agua cubre, o es el vacío: vuelve a donde hacía pie
 		position = _firme

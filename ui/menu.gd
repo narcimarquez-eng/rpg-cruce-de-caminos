@@ -8,6 +8,7 @@ signal salir
 signal continuar
 signal reiniciar
 signal toque
+signal intro
 
 const CREDITOS := """[b]Historia, héroes, armaduras, casas y castillo[/b]
 De Crónicas del Umbral Roto. Creados por el autor del juego en sus estudios Armaduras-glb, Enemigos-juveniles, enemigos-demonios y Mundos-2.0, igual que las texturas del mar
@@ -25,6 +26,7 @@ const CALIDADES := ["Automática", "Alta", "Media", "Baja"]
 var ajustes: Ajustes
 var en_partida := false
 var guardada: Partida
+var mision := {}               ## cómo va la historia; lo rellena Juego al pausar
 var _honda := false            ## se está en una hoja de la que se vuelve
 var _pausada := false
 var _velo := ColorRect.new()
@@ -85,6 +87,7 @@ func pausa() -> void:
 	v.add_child(Tema.titular("Pausa", 48))
 	_hueco(v, 14)
 	_boton(v, "Continuar", func(): continuar.emit())
+	_boton(v, "Mi misión", _mision)
 	if OS.has_feature("web"):
 		_boton(v, "Pantalla completa", _completa)
 	var h := HBoxContainer.new()
@@ -95,6 +98,58 @@ func pausa() -> void:
 	_boton(h, "Créditos", _creditos, 165)
 	_boton(v, "Volver a empezar", func(): reiniciar.emit())
 	_boton(v, "Ir a la portada", func(): salir.emit())
+
+## La historia en claro: para qué es todo esto, qué toca ahora y por qué, qué está hecho y qué falta.
+func _mision() -> void:
+	_honda = true
+	_fondo.color = Color(0.05, 0.04, 0.05, 0.72)
+	var pantalla := get_viewport().get_visible_rect().size
+	var ancho := minf(920, pantalla.x - 90)
+	var fuera := _nueva(true)
+	fuera.add_child(Tema.titular("Mi misión", 40))
+	var s := ScrollContainer.new()
+	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	s.custom_minimum_size = Vector2(ancho, minf(pantalla.y - 270, 760))
+	fuera.add_child(s)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 7)
+	v.custom_minimum_size.x = ancho - 16
+	s.add_child(v)
+	var pon := func(t: String, cuerpo: int, tono := Tema.TINTA, antes := 0):
+		_hueco(v, antes)
+		var l := Interfaz.rotulo(t, cuerpo)
+		l.add_theme_color_override("font_color", tono)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = ancho - 20
+		v.add_child(l)
+	var hecha: bool = mision["acabada"]
+	if not hecha:
+		pon.call("AHORA", 19, Tema.ORO)
+		pon.call(mision["ahora"], 28)
+		pon.call("¿Por qué? " + mision["porque"], 22, Color(Tema.TINTA, 0.86))
+		for r in mision["recados"]:
+			pon.call("Recado: " + r, 20, Color(Tema.TINTA, 0.7))
+	pon.call("TU GRAN MISIÓN" if not hecha else "LO HAS CONSEGUIDO", 19, Tema.ORO, 12)
+	pon.call(Historia.GRAN_MISION if not hecha else "La grieta ya no es una herida, y todo ha vuelto a su casa. Puedes seguir recorriendo los caminos.", 22)
+	if not hecha:
+		pon.call(Historia.PLAN, 22, Color(Tema.TINTA, 0.86))
+	pon.call(Historia.YO[mision["heroe"]], 22, Color(Tema.TINTA, 0.86))
+	pon.call("EL CAMINO", 19, Tema.ORO, 12)
+	var hechos: int = 0 if mision["prologo"] else mision["capitulo"] - (0 if mision["descansa"] else 1)
+	for i in Historia.CAPITULOS.size():
+		var c: Array = Historia.CAPITULOS[i]
+		if i < hechos:
+			pon.call("%d. %s. Hecho. %s" % [i + 1, c[0], c[2]], 21, Color(0.72, 0.86, 0.60))
+		elif i == hechos:
+			pon.call("%d. %s. %s" % [i + 1, c[0], c[1]], 21, Color(1.0, 0.86, 0.55))
+		else:
+			pon.call("%d. %s" % [i + 1, c[0]], 21, Color(Tema.TINTA, 0.55))
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 10)
+	fuera.add_child(h)
+	_boton(h, "Volver al juego", func(): continuar.emit(), 260)
+	_boton(h, "Ver la introducción", func(): intro.emit(), 300)
 
 ## El final de la historia de un héroe.
 func final(cuenta: Array, p: Partida) -> void:
@@ -133,6 +188,15 @@ func fundido(cambio: Callable) -> void:
 	t.tween_interval(0.12)
 	t.tween_property(_velo, "color:a", 0.0, 0.5)
 	await t.finished
+
+## Un parpadeo a negro en plena partida, sin abrir ninguna hoja.
+func fundido_corto(cambio: Callable) -> void:
+	_centro.visible = false
+	_fondo.color.a = 0.0
+	visible = true
+	await fundido(cambio)
+	visible = false
+	_centro.visible = true
 
 ## El botón Atrás del móvil. Devuelve false si ya no queda a dónde volver.
 func atras() -> bool:

@@ -7,8 +7,11 @@ const PUERTA := 3.0
 const ROMANOS := ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"]
 const AVISOS_DE_PASO := {
 	Mision.Paso.PRO_MADRE: "Tu madre te espera en la plaza",
-	Mision.Paso.PRO_AVISOS: "Antes, mira lo que han clavado",
-	Mision.Paso.PRO_PELEA: "Las cobradoras te han visto",
+	Mision.Paso.PRO_PAGA: "Antes hay que pagar a Varn",
+	Mision.Paso.PRO_PECIO: "Antes necesitas el cuaderno de Varn",
+	Mision.Paso.PRO_TORRE: "Los orcos aún tienen tus mapas",
+	Mision.Paso.PRO_MAPAS: "Antes, quema los mapas",
+	Mision.Paso.PRO_ADIOS: "No te vayas sin despedirte de tu madre",
 	Mision.Paso.DA_PADRE: "Tu padre te espera en casa",
 	Mision.Paso.DA_ESTELAS: "Antes, sube a leer las estelas",
 	Mision.Paso.DA_PELEA: "No puedes dejar el pueblo así",
@@ -116,7 +119,7 @@ func revive() -> Vector2:
 	return _ahora().revive() if _ahora() else Vector2.INF
 
 func seguir() -> void:
-	_j.mision.poner(_paso() + 1)
+	_j.mision.poner(_ahora().siguiente(_paso()) if _ahora() else _paso() + 1)
 
 # --- Lo que usan los capítulos ---
 
@@ -355,6 +358,7 @@ func senalar() -> void:
 			l.position.y = 2.25
 			l.visibility_range_end = 40.0
 			v.add_child(l)
+			l.add_to_group("senas")
 			_senas[v] = l
 		_senas[v].visible = v == meta or _recado_de(v) != ""
 

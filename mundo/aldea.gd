@@ -3,7 +3,7 @@ extends Node3D
 ## Coloca las casas, las piezas y las cercas de un mapa. Casas: Creador de Pueblos (herramientas/exportar_pueblo.mjs).
 
 const RUTA := "res://assets/modelos/aldea/"
-const PROPIOS := ["taberna", "poste", "faro", "muelle", "barca", "aviso", "arca", "secadero", "porton", "estela", "brasero", "cadena", "libro", "campana", "jaula", "pajarera", "flauta", "raiz", "ermita", "espejo", "lente", "horno", "telas", "botellas", "cristal", "juncos", "nenufar", "arco", "sello", "compuerta", "compuerta_hoja", "quemado_1", "quemado_2", "quemado_3", "torre", "aguja", "losa_ola", "losa_hoja", "losa_muralla", "losa_vidriera", "salto", "olla", "peldanos", "pretil", "muro", "columna", "columna_rota", "silla", "rosa", "portal", "portal_hoja", "prisma", "losa_hora", "isla_1", "isla_2", "peana", "quicio", "relicario", "monton", "puente", "balanza", "balanza_brazo", "balanza_plato", "pesa", "prision", "aro_sello"]      ## sus UV van en metros
+const PROPIOS := ["taberna", "poste", "faro", "muelle", "barca", "aviso", "arca", "secadero", "porton", "estela", "brasero", "cadena", "libro", "campana", "jaula", "pajarera", "flauta", "raiz", "ermita", "espejo", "lente", "horno", "telas", "botellas", "cristal", "juncos", "nenufar", "arco", "sello", "compuerta", "compuerta_hoja", "quemado_1", "quemado_2", "quemado_3", "torre", "aguja", "losa_ola", "losa_hoja", "losa_muralla", "losa_vidriera", "salto", "olla", "peldanos", "pretil", "muro", "columna", "columna_rota", "silla", "rosa", "portal", "portal_hoja", "prisma", "losa_hora", "isla_1", "isla_2", "peana", "quicio", "relicario", "monton", "puente", "balanza", "balanza_brazo", "balanza_plato", "pesa", "prision", "aro_sello", "pecio", "molino", "molino_aspas", "taller", "taller_hoja", "rueda", "monton_sal", "mesa_mapa", "tienda", "hoguera", "torre_vieja"]      ## sus UV van en metros
 const CAPA_MUNDO := 1         ## frena a todos, también a la cámara
 const CAPA_ESTORBO := 4       ## frena a los personajes, pero no acerca la cámara
 
@@ -11,6 +11,7 @@ const CAPA_ESTORBO := 4       ## frena a los personajes, pero no acerca la cáma
 @export var terreno: Terreno
 var _cajas := {}
 var _p := {}
+var _sombras := {}             ## modelo → su silueta en una sola malla
 
 func _ready() -> void:
 	_p = plano.get_script_constant_map()
@@ -22,6 +23,8 @@ func _ready() -> void:
 	for l in _p.get("LEJOS", []):
 		var f := _poner(l, CAPA_MUNDO, 0.0)
 		f.position.y = terreno.altura_mundo(l[1], l[2])
+		if f.has_node("Sombra"):
+			f.get_node("Sombra").free()
 		for g: GeometryInstance3D in f.find_children("*", "GeometryInstance3D", true, false):
 			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var fuegos: Array[Vector3] = []
@@ -36,14 +39,14 @@ func _ready() -> void:
 			if p[0] == "brasero":
 				fuegos.append(n.position + Vector3(0, 1.02, 0))
 		elif p[0] == "poste":
-			_rotular(n)
+			_rotular(n, p[5] if p.size() > 5 else _p["RUMBOS"])
 	for c in _p["CERCAS"]:
 		_cerca(c[0], c[1])
 	if not fuegos.is_empty():
-		_llamas(fuegos)
+		add_child(llamas(fuegos))
 
 ## Tres lenguas de fuego por brasero, todas en un solo dibujo.
-func _llamas(sitios: Array[Vector3]) -> void:
+static func llamas(sitios: Array, tamano := 1.0) -> MultiMeshInstance3D:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://materiales/llama.gdshader")
 	m.set_shader_parameter("ruido", load("res://assets/terreno/ruido.png"))
@@ -59,12 +62,12 @@ func _llamas(sitios: Array[Vector3]) -> void:
 	for i in mm.instance_count:
 		var k: float = [1.0, 0.72, 0.6][i % 3]
 		var a := i * 2.4
-		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(0.62 * k, 0.95 * k, 1.0)), sitios[i / 3] + Vector3(cos(a), 0, sin(a)) * (0.0 if i % 3 == 0 else 0.15)))
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(0.62 * k, 0.95 * k, 1.0) * tamano), sitios[i / 3] + Vector3(cos(a), 0, sin(a)) * (0.0 if i % 3 == 0 else 0.15 * tamano)))
 		mm.set_instance_custom_data(i, Color(fposmod(i * 0.618, 1.0), 1.0, 0, 0))
 	var o := MultiMeshInstance3D.new()
 	o.multimesh = mm
 	o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(o)
+	return o
 
 func _modelo(nombre: String) -> Node3D:
 	var n: Node3D = load(RUTA + nombre + ".glb").instantiate()
@@ -77,6 +80,7 @@ func _poner(d: Array, capa: int, alcance: float) -> Node3D:
 	add_child(n)
 	n.rotation.y = deg_to_rad(d[3])
 	n.position = Vector3(d[1], terreno.altura(d[1], d[2]), d[2])
+	_unir_sombra(n, d[0])
 	if alcance > 0.0:
 		_alcance(n, alcance)
 	var cajas: Array = d[4]
@@ -89,6 +93,60 @@ func _poner(d: Array, capa: int, alcance: float) -> Node3D:
 			_caja(s, Vector3(q[2] * 2, q[4] + 1.0, q[3] * 2), Vector3(q[0], q[4] / 2 - 0.5, q[1]))
 		n.add_child(s)
 	return n
+
+## Una casa son veinte trozos con su material, y cada uno se dibujaba otra vez para la sombra. Aquí la sombra
+## la da una sola malla con todos juntos. Las macetas y cristales de una casa no
+## hacen sombra; lo que es todo hojas sigue dando la suya.
+func _unir_sombra(n: Node3D, nombre: String) -> void:
+	var dan: Array[MeshInstance3D] = []
+	var trozos := 0
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		if mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_ON or mi.mesh == null:
+			continue
+		if range(mi.mesh.get_surface_count()).any(_maciza.bind(mi)):
+			dan.append(mi)
+			trozos += mi.mesh.get_surface_count()
+	if trozos < 3:
+		return
+	if not nombre in _sombras:
+		var puntos := PackedVector3Array()
+		var orden := PackedInt32Array()
+		var tono := StandardMaterial3D.new()
+		for mi in dan:
+			var t := n.global_transform.affine_inverse() * mi.global_transform
+			for i in mi.mesh.get_surface_count():
+				if not _maciza(i, mi):
+					continue
+				var a := mi.mesh.surface_get_arrays(i)
+				var desde := puntos.size()
+				puntos.append_array(t * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array))
+				if a[Mesh.ARRAY_INDEX] == null:
+					for k in puntos.size() - desde:
+						orden.append(desde + k)
+				else:
+					for k: int in a[Mesh.ARRAY_INDEX]:
+						orden.append(desde + k)
+				if (mi.get_active_material(i) as BaseMaterial3D).cull_mode == BaseMaterial3D.CULL_DISABLED:
+					tono.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var todo := []
+		todo.resize(Mesh.ARRAY_MAX)
+		todo[Mesh.ARRAY_VERTEX] = puntos
+		todo[Mesh.ARRAY_INDEX] = orden
+		var junta := ArrayMesh.new()
+		junta.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, todo)
+		junta.surface_set_material(0, tono)
+		_sombras[nombre] = junta
+	for mi in dan:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var s := MeshInstance3D.new()
+	s.name = "Sombra"
+	s.mesh = _sombras[nombre]
+	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	n.add_child(s)
+
+func _maciza(i: int, mi: MeshInstance3D) -> bool:
+	var m := mi.get_active_material(i) as BaseMaterial3D
+	return m != null and m.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED
 
 func _caja(s: StaticBody3D, t: Vector3, p: Vector3) -> void:
 	var f := BoxShape3D.new()
@@ -152,8 +210,8 @@ func _luz(n: Node3D) -> void:
 	l.distance_fade_begin = 40.0
 	n.add_child(l)
 
-func _rotular(n: Node3D) -> void:
-	for r in _p["RUMBOS"]:
+func _rotular(n: Node3D, rumbos: Array) -> void:
+	for r in rumbos:
 		var a := deg_to_rad(r[2])
 		var u := Vector3(sin(a), 0, -cos(a))
 		for cara in [1.0, -1.0]:
