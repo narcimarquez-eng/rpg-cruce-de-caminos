@@ -59,7 +59,7 @@ const FICHAS := {
 		"ver": 12.0, "correa": 24.0, "alcance": 2.8, "vel": 2.9, "vuelve": 1.4, "dano": 31.0,
 		"quieto": "Idle", "anda": "Walk", "paso": 1.3, "ataca": "StunCombo", "desde": 0.5, "impacto": 0.80, "fin": 1.60, "empuje": 3.4,
 		"descanso": 1.2, "entereza": 2.0, "pasos": 2.0, "tono": 0.9, "peso": 0.9, "exp": 60},
-	"malrec": {"nombre": "Malrec, capitán de la Guardia", "modelo": "malrec", "escala": 1.24, "vida": 2650.0, "radio": 0.6, "alto": 2.8,
+	"malrec": {"nombre": "Malrec, capitán de la Guardia", "modelo": "malrec", "escala": 1.24, "vida": 2450.0, "radio": 0.6, "alto": 2.8,
 		"ver": 13.0, "correa": 26.0, "alcance": 3.2, "vel": 3.4, "vuelve": 1.5, "dano": 33.0,
 		"quieto": "Idle", "anda": "Walk", "paso": 1.6, "ataca": "Attack", "desde": 0.4, "impacto": 0.90, "fin": 1.70, "empuje": 3.4,
 		"otro": {"ataca": "SpecialSkill", "desde": 0.2, "ritmo": 0.9, "impacto": 1.15, "fin": 2.1, "area": 5.4, "dano": 42.0, "empuje": 0.0},

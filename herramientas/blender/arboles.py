@@ -37,7 +37,7 @@ def tarjetas(parte, dobla, aire):
 
 # --- Tronco: normales suaves y meshoptimizer ---
 tp, tn, tu, tc = malla(0)
-NIVELES = [("cerca", 1, True, 1, .5), ("medio", .5, False, .95, .13), ("lejos", .3, False, .92, .04), ("sombra", .1, False, .9, .02)]
+NIVELES = [("cerca", 1, True, 1, .35), ("medio", .42, False, .95, .09), ("lejos", .2, False, .92, .03), ("sombra", .1, False, .9, .02)]
 def troncos():
     un, inv = np.unique(np.round(tp, 4), axis=0, return_inverse=True); inv = inv.ravel()
     sn = np.zeros_like(un); np.add.at(sn, inv, tn); sn /= np.linalg.norm(sn, axis=1, keepdims=True) + 1e-9

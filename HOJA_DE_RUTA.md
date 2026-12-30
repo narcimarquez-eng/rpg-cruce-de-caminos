@@ -16,6 +16,7 @@ La idea: un cruce tiene cuatro caminos y la historia, cuatro héroes. Cada uno l
 | 12 | La Escalera, dentro de la grieta: capítulo VII para los cuatro héroes juntos, la sala de los Doce y cuatro salas (la deuda, el canto, el color y las horas) con reglas propias, Nocturna, Vharek en la cima, armaduras de grado A y recados que vuelven a los pueblos. | Hecho |
 | 13 | Lo que guarda el Coloso: capítulo VIII y final para los cuatro. Una promesa en cada pueblo, la armadura de grado SR que forja el herrero con lo que dan entre todos, La Cumbre con su balanza y su puente, el Guardián Colosal (se arrodilla, encierra a los compañeros, sus ondas se saltan), el quinto ascenso a Guardián, un final propio para cada héroe y tres recados para después | Hecho |
 | 14 | Historia más clara: introducción de un minuto, escenas cortas, «Mi misión» y textos sencillos. Calallave pasa a 256 × 256 m, con prólogo de Zuri y capítulo II nuevos: sigilo en el pecio, huellas en las salinas, la cerradura de Nerea y la hoguera del faro | Hecho (los otros mapas y héroes, pendientes) |
+| 15 | Altaguarda pasa a 256 × 256 m, con prólogo de Darian y capítulo III nuevos: la espada entre las tumbas, la barrera, los vecinos dormidos, la llama de las almenaras y los guardias de piedra. Los árboles, rehechos a partir de los GLB originales | Hecho (Cantalba con Aelis y Claraluz con Lyra, pendientes) |
 
 ## El oficio
 Los Doce Guardianes empezaron de aprendices en los gremios, y el héroe sigue sus pasos.
@@ -53,3 +54,5 @@ Los Doce Guardianes empezaron de aprendices en los gremios, y el héroe sigue su
 - Modelos de héroes y conjuntos: `node herramientas/convertir_glb.mjs <entrada.glb> assets/modelos/heroes/<id>.glb`.
 - La historia en claro (introducción, «Mi misión» y porqués): `nucleo/historia.gd` y `PORQUES` en cada capítulo. Escenas: `ui/cine.gd` y `escena()` en el capítulo. Sus fotos se hacen con `pruebas/fotos_intro.gd`.
 - Objetos de Calallave hechos con Blender: `herramientas/blender/calallave.py`.
+- Lo que cambia en el monte de Altaguarda (barrera y almenaras): `mundo/monte.gd`; la llama, los dormidos y los guardias de piedra: `entidades/antorcha.gd`, `sonambulo.gd` y `firme.gd`; sus piezas: `herramientas/blender/altaguarda.py`.
+- Árboles: `herramientas/blender/arboles.py` saca de un GLB original sus cuatro distancias (cerca, medio, lejos y silueta); `mundo/bosque.gd` los reparte y solo dibuja los que tiene delante la cámara. `pruebas/arboles.gd` compara original y juego.

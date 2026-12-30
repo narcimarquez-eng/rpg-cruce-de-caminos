@@ -102,6 +102,16 @@ static func _crear(nombre: String, metros: bool) -> Material:
 			m.emission_enabled = true
 			m.emission = Color(1.0, 0.6, 0.25)
 			m.emission_energy_multiplier = 1.2
+		"tela_roja":
+			m.albedo_color = Color(0.52, 0.06, 0.05)
+		"tela_azul":
+			m.albedo_color = Color(0.07, 0.20, 0.62)
+		"acero":
+			m.albedo_color = Color(0.66, 0.69, 0.74)
+			m.metallic = 0.85
+			m.roughness = 0.32
+		"cuero":
+			m.albedo_color = Color(0.20, 0.12, 0.07)
 		"papel":
 			m.albedo_color = Color(0.86, 0.80, 0.66)
 		"red":

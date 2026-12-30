@@ -1,19 +1,40 @@
 class_name Altaguarda
 ## Capítulo III, «El relevo»: lo que se dice y se pelea en Altaguarda, y el prólogo de Darian. Solo datos.
 
-const ESTELAS := [
-	[Vector2(9.4, 39.4), -1.9, "«Aquí juró Vharek, capitán de los Doce: volveré antes del deshielo. Quien guarde esta puerta, que la guarde hasta que yo lo releve»."],
-	[Vector2(13.6, 25.4), 1.5, "«Aquí juró su hijo. Subió con el relevo en la mano, oyó pasos detrás del portón y se dio la vuelta». Debajo, a cuchillo: «Cobarde». Es la misma letra."],
-	[Vector2(-3.4, 12.4), 1.0, "Esta no tiene nombre. Solo una frase, repetida hasta gastar la piedra: «¿Quién releva?»."],
+## Las tres tumbas que hablan, en el cementerio: sitio, giro, texto.
+const TUMBAS := [
+	[Vector2(70.0, 63.5), -1.57, "lapida_1", "«Vharek, capitán de la Guardia. Subió a cerrar la grieta del cielo y no volvió. Esta tumba está vacía. Aquí se quedó su espada».", "Debajo pone: «La reconoceréis: tiene el pomo redondo»."],
+	[Vector2(65.0, 63.8), -1.57, "lapida_2", "«Inés, su mujer. Le ató un cordón rojo a la espada para que no se olvidara de volver».", ""],
+	[Vector2(75.0, 63.2), -1.57, "lapida_3", "«Martín, su hijo. Guardó la espada de su padre. No tiene ni una mella, porque Vharek nunca pegaba primero».", ""],
 ]
+## Las cinco espadas clavadas: sitio, giro, modelo, cómo es. La buena es la espada_4.
+const ESPADAS := [
+	[Vector2(63.6, 58.2), 0.3, "espada_1", "Pomo redondo, cordón azul y la hoja entera."],
+	[Vector2(66.6, 57.2), -0.2, "espada_2", "Pomo cuadrado, cordón rojo y la hoja entera."],
+	[Vector2(69.6, 58.4), 0.1, "espada_3", "Pomo redondo, cordón rojo y la hoja llena de mellas."],
+	[Vector2(72.6, 57.2), -0.4, "espada_4", "Pomo redondo, cordón rojo y la hoja entera."],
+	[Vector2(75.6, 58.4), 0.2, "espada_5", "Pomo cuadrado, cordón azul y la hoja llena de mellas."],
+]
+const LA_BUENA := "espada_4"
 const TORNOS := [[Vector2(-18.5, -30.0), 0.9], [Vector2(20.0, -31.0), -0.8], [Vector2(17.5, -9.5), -2.2]]
 const LIBRO := Vector2(0.0, -36.8)
 const PUESTO_ALIADO := Vector2(2.2, 5.6)
+const BARRERA_GUARDIAS := [[Vector2(0.4, 83.0), PI], [Vector2(4.0, 83.0), PI]]
+## Por dónde suben los vecinos dormidos: de su casa al portón. Cada uno, con su modelo y lo que dice al despertar.
+const SONAMBULOS := [
+	{"nombre": "Elvira", "modelo": "violante", "ruta": [Vector2(9, 36), Vector2(18, 29), Vector2(16, 20), Vector2(4, 17), Vector2(0, 11), Vector2(0, 4.0)], "dice": "¿Eh? ¿Qué hago en camisón en medio de la cuesta? … ¡Ay, madre! ¡El cuerno!"},
+	{"nombre": "Bruno", "modelo": "telmo", "ruta": [Vector2(-20, 39), Vector2(-8, 42), Vector2(0, 42), Vector2(9, 36), Vector2(18, 29), Vector2(16, 20), Vector2(4, 17), Vector2(0, 11), Vector2(0, 4.0)], "dice": "Estaba soñando que formaba en un patio. Hacía frío, y no se acababa nunca."},
+	{"nombre": "Nuño", "modelo": "casto", "ruta": [Vector2(30, 48.5), Vector2(12, 44), Vector2(0, 42), Vector2(9, 36), Vector2(18, 29), Vector2(16, 20), Vector2(4, 17), Vector2(0, 11), Vector2(0, 4.0)], "dice": "Gracias. A mi hermano no le despertó nadie."},
+]
+## Los guardias de piedra del cuartel, y los tres trozos de la orden.
+const FIRMES := [Vector2(-84.4, -36.4), Vector2(-75.6, -37.8), Vector2(-83.6, -32.6), Vector2(-76.6, -30.2), Vector2(-80.0, -34.6)]
+const HOJAS := [[Vector2(-80, -38.2), "«Orden de relevo. Yo, Vharek, capitán de la Guardia…»"], [Vector2(-84.2, -27.5), "«…mando que, si no vuelvo antes del deshielo, la Guardia quede libre…»"], [Vector2(-75.8, -34.0), "«…y que cada uno se vaya a su casa. Gracias por esperarme»."]]
+const PUERTA_CUARTEL := Vector2(-80, -16.5)
 
 const PELEAS := {
 	Mision.Paso.GARGOLAS: {"donde": Vector2(0, 40), "exp": 110, "fin": "La plaza está a salvo", "quien": [["gargola", 0.0, 0.0], ["can", 3.6, 1.6], ["can", -3.6, 1.6]]},
 	Mision.Paso.CAPITAN: {"donde": Vector2(0, -31.5), "exp": 280, "fin": "«Relevo… aceptado»", "quien": [["malrec", 0.0, 0.0]]},
-	Mision.Paso.DA_PELEA: {"donde": Vector2(0, 40), "exp": 0, "fin": "Han alzado el vuelo", "quien": [["gargola", 0.0, 0.0, 0.14], ["gargola", 3.6, 1.0, 0.14]]},
+	Mision.Paso.DA_PELEA: {"donde": Vector2(66, 66), "exp": 0, "fin": "Las gárgolas han caído", "quien": [["gargola", 0.0, 0.0, 0.14], ["gargola", 3.6, 1.0, 0.14]]},
 }
 ## Quién salta al soltar cada torno: lo que se pone, respecto al torno.
 const GUARDIAS := [
@@ -22,85 +43,139 @@ const GUARDIAS := [
 	[["gargola", -6.0, -2.0], ["guardia", -4.0, -6.0]],
 ]
 const REFUERZO := [["guardia", 5.0, -2.0, 0.55], ["guardia", -5.0, -2.0, 0.55]]
+## Los canes que salen al paso de la llama: sitio y dureza.
+const ACECHAN := [[Vector2(50, 12), 0.5], [Vector2(-57, 18), 0.5], [Vector2(76, -22), 0.5]]
 
 const METAS := {
 	Mision.Paso.SUBIDA: "Toma el camino del este hasta Altaguarda",
-	Mision.Paso.PADRE: "Busca la casa de los Vharek, a las afueras",
-	Mision.Paso.ESTELAS: "Lee las tres estelas de la cuesta",
-	Mision.Paso.GARGOLAS: "¡Bajan a la plaza! Defiende el pueblo",
+	Mision.Paso.PADRE: "Habla con Rodrigo Vharek, en su casa",
+	Mision.Paso.ESTELAS: "Despierta a los tres vecinos antes de que lleguen al portón",
+	Mision.Paso.SONAMBULOS: "Despierta a los tres vecinos antes de que lleguen al portón",
+	Mision.Paso.GARGOLAS: "¡Gárgolas en la plaza! Defiende el pueblo",
+	Mision.Paso.LLAMA: "Lleva la llama de la plaza a las tres almenaras",
+	Mision.Paso.ORDEN: "Junta los tres trozos de la orden, en el cuartel viejo",
 	Mision.Paso.PORTON: "Sube al portón de la Guarda",
-	Mision.Paso.TORNOS: "Suelta los tres tornos del patio, en el orden que quieras",
-	Mision.Paso.CAPITAN: "Releva al capitán Malrec, al pie de la torre",
-	Mision.Paso.LIBRO: "Firma en el libro de guardia",
-	Mision.Paso.CUERNO: "Vuelve a casa de los Vharek",
+	Mision.Paso.TORNOS: "Suelta los tres tornos del patio",
+	Mision.Paso.CAPITAN: "Entrégale la orden al capitán Malrec",
+	Mision.Paso.LIBRO: "Firma el relevo en el libro de guardia",
+	Mision.Paso.CUERNO: "Vuelve a casa de Rodrigo",
 	Mision.Paso.VUELTA: "Vuelve al cruce y cuéntaselo a tu gremio",
-	Mision.Paso.DA_PADRE: "Habla con tu padre",
-	Mision.Paso.DA_ESTELAS: "Lee las tres estelas de la cuesta",
-	Mision.Paso.DA_PELEA: "¡Bajan a la plaza! Defiende el pueblo",
-	Mision.Paso.DA_SALIDA: "Sal del pueblo por el camino del sur",
+	Mision.Paso.DA_PADRE: "Habla con Rodrigo, tu padre",
+	Mision.Paso.DA_ESTELAS: "Lee las tres tumbas de tu familia, en el cementerio",
+	Mision.Paso.DA_ESPADA: "Encuentra la espada de Vharek entre las cinco",
+	Mision.Paso.DA_PELEA: "Vence a las gárgolas del cementerio",
+	Mision.Paso.DA_BARRERA: "Pide paso a los guardias de la barrera",
+	Mision.Paso.DA_SALIDA: "Ve al cruce por el camino del sur",
+}
+## Por qué se hace cada cosa: lo enseña «Mi misión».
+const PORQUES := {
+	Mision.Paso.SUBIDA: "En Altaguarda hay una guardia que lleva cien años en su puesto. No deja salir a nadie del pueblo, y por las noches se lleva a los vecinos.",
+	Mision.Paso.PADRE: "Rodrigo es de la familia de Vharek, el capitán que dejó a la guardia esperando. Nadie sabe más que él de esto.",
+	Mision.Paso.SONAMBULOS: "Cuando suena el cuerno, los vecinos se levantan dormidos y suben a la fortaleza. Si cruzan el portón, se quedan allí de guardia.",
+	Mision.Paso.GARGOLAS: "Has despertado a los vecinos que la guardia venía a buscar. Ahora baja a buscarlos por la fuerza.",
+	Mision.Paso.LLAMA: "Tres fuegos encendidos en el monte son la señal de que llega el relevo. Es lo único que hará que los guardias abran el portón.",
+	Mision.Paso.ORDEN: "La guardia solo obedece una orden escrita. Vharek la dejó firmada antes de irse, pero nadie llegó a leerla.",
+	Mision.Paso.PORTON: "Ya tienes la señal y la orden. Falta que alguien diga las palabras delante del portón.",
+	Mision.Paso.TORNOS: "Tres cadenas sujetan la puerta de la torre. Dentro está el capitán Malrec, el que manda en la guardia.",
+	Mision.Paso.CAPITAN: "Malrec lleva cien años esperando a Vharek. Hasta que él no acepte el relevo, ningún guardia podrá descansar.",
+	Mision.Paso.LIBRO: "La guardia termina cuando alguien firma en el libro. Falta una sola firma.",
+	Mision.Paso.CUERNO: "Los vecinos han vuelto a casa. Rodrigo tiene algo para ti.",
+	Mision.Paso.VUELTA: "Tu gremio querrá saber lo que ha pasado, y te dirá qué pueblo es el siguiente.",
+	Mision.Paso.DA_PADRE: "Anoche volvió a sonar el cuerno de la fortaleza, y esta mañana falta otro vecino. Tu padre sabe por qué.",
+	Mision.Paso.DA_ESTELAS: "Para cerrar la grieta hace falta una espada de verdad. La de Vharek está en el cementerio, y las tumbas dicen cómo es.",
+	Mision.Paso.DA_ESPADA: "Hay cinco espadas clavadas y solo una es la de Vharek. Tiene que cumplir lo que dicen las tres tumbas.",
+	Mision.Paso.DA_PELEA: "Las gárgolas son de la guardia. No quieren que nadie se lleve esa espada.",
+	Mision.Paso.DA_BARRERA: "Nadie ha salido de Altaguarda en cien años. Los guardias no lo permiten. Pero nunca han visto a un Vharek con su espada.",
+	Mision.Paso.DA_SALIDA: "La grieta se abrió sobre el cruce de caminos. Allí empieza tu viaje. Y has prometido volver.",
 }
 
-const CARTA := ["¿Has mirado al este por la noche? La fortaleza del monte lleva doscientos años vacía. Y está encendida.",
-	"Ha bajado una muchacha de Altaguarda. Dice que suena un cuerno, y que cada vez que suena falta un vecino por la mañana."]
+const CARTA := ["Ha llegado una carta del este, de un pueblo de montaña que se llama Altaguarda.",
+	"«Los guardias de la fortaleza no dejan salir a nadie del pueblo. Y de noche suena un cuerno, y por la mañana falta un vecino. Ayudadnos»."]
+const AYUDA := ["Se han llevado a once vecinos. Cuando suena el cuerno se levantan dormidos, suben a la fortaleza y se quedan allí, de guardia.",
+	"La culpa es de mi familia. Hace cien años, el capitán Vharek les dijo a sus soldados: «Guardad esta puerta hasta que yo vuelva». Se fue a cerrar la grieta y no volvió. Ellos siguen esperando.",
+	"¡El cuerno! ¿Lo oyes? Esta noche van tres. ¡Corre a la cuesta y despiértalos antes de que lleguen al portón!"]
+const FORASTERO := ["¿Vienes del cruce? Entonces han leído mi carta. Soy Rodrigo. Rodrigo Vharek."]
 ## Lo que añade el maestro, lo que se cuenta al llegar, lo que se habla con Rodrigo, con el capitán y ante el libro, y lo que dice el gremio al volver.
 const HEROES := {
-	"darian": {"carta": ["Es tu casa, y es tu apellido el que gritan desde arriba. No te lo pido. Te lo cuento."],
-		"llega": ["El pueblo tiene todas las ventanas al sur. Nadie construye una ventana que mire a la Guarda.", "«Me fui para no oír el cuerno. Se oye igual en todas partes.»"],
-		"padre": ["Has vuelto con otra cara. Y con otra chapa. Tu madre habría dicho algo; a mí solo me sale: «pasa».", "Se han llevado a once. Suben dormidos, con los ojos abiertos, y forman en el patio. La guardia está incompleta, Darian. Se está completando."],
-		"capitan": ["«Sangre de Vharek. Doscientos años tarde. ¿Traes el relevo o traes otra promesa?»", "«Traigo las dos manos. Y se acabó la guardia, capitán.»"],
-		"libro": ["Bajo la última firma de Vharek queda una línea en blanco. Alguien le ha quitado el polvo cada noche.", "«Darian Vharek. Relevo hecho. Podéis descansar.»"],
-		"cierra": ["Doscientos años de guardia y la cierras tú, con una firma. Vharek abrió la grieta por correr solo. Tú has vuelto acompañado."]},
-	"aelis": {"carta": ["Allí los pájaros no callan: huyen. Tú sabrás leer eso mejor que yo."],
-		"llega": ["El pueblo tiene todas las ventanas al sur. Nadie construye una ventana que mire a la Guarda.", "«Ni un nido en toda la muralla. Las aves no se fían de lo que no duerme.»"],
-		"padre": ["¿Vienes del cruce? Eres la primera persona que sube en años. Soy Rodrigo. Rodrigo Vharek. Sí, ese Vharek.", "Se han llevado a once vecinos. Suben dormidos, con los ojos abiertos, y forman en el patio. La guardia está incompleta. Se está completando."],
-		"capitan": ["«Un arco. Faltaba una arquera en el adarve norte. Ocupa tu puesto.»", "«Mi puesto está fuera. Y el tuyo también, desde hace mucho.»"],
-		"libro": ["El libro está abierto por el día en que Vharek se fue. Desde entonces, cada noche, la misma palabra: «Esperamos».", "Escribes una sola línea: «Relevo hecho. Podéis volar»."],
-		"cierra": ["Han vuelto las cornejas a la torre. Eso lo has hecho tú, aunque no lo ponga en ningún libro."]},
-	"zuri": {"carta": ["Una fortaleza cerrada por dentro. He pensado en ti, no sé por qué."],
-		"llega": ["El pueblo tiene todas las ventanas al sur. Nadie construye una ventana que mire a la Guarda.", "«Una fortaleza llena y ni un ladrón que lo cuente. Mala señal.»"],
-		"padre": ["¿Vienes del cruce? Eres la primera persona que sube en años. Soy Rodrigo. Rodrigo Vharek. Sí, ese Vharek.", "Se han llevado a once vecinos. Suben dormidos, con los ojos abiertos, y forman en el patio. La guardia está incompleta. Se está completando."],
-		"capitan": ["«Alto. Has entrado sin dar el santo y seña.»", "«Es lo que mejor se me da. Venga, capitán: te cambio la guardia por un descanso.»"],
-		"libro": ["El libro está abierto por el día en que Vharek se fue. Desde entonces, cada noche, la misma palabra: «Esperamos».", "Escribes con letra de tu madre, que es la buena: «Deuda saldada. Podéis iros»."],
-		"cierra": ["Varn cobraba deudas y Malrec las pagaba. Tú has acabado con las dos cosas. Ya no sé si llamarte ladrona o jueza."]},
-	"lyra": {"carta": ["Las luces de esa torre no gastan aceite. Llevan dos siglos ardiendo con otra cosa. Me gustaría que lo vieras tú."],
-		"llega": ["El pueblo tiene todas las ventanas al sur. Nadie construye una ventana que mire a la Guarda.", "«Eso de ahí arriba no son velas. Son promesas. Arden peor.»"],
-		"padre": ["¿Vienes del cruce? Eres la primera persona que sube en años. Soy Rodrigo. Rodrigo Vharek. Sí, ese Vharek.", "Se han llevado a once vecinos. Suben dormidos, con los ojos abiertos, y forman en el patio. La guardia está incompleta. Se está completando."],
-		"capitan": ["«Apaga ese bastón. En la Guarda no entra más luz que la nuestra.»", "«La vuestra se acabó hace doscientos años, capitán. Yo solo vengo a soplar.»"],
-		"libro": ["El libro está abierto por el día en que Vharek se fue. Desde entonces, cada noche, la misma palabra: «Esperamos».", "Escribes una línea y la tinta se enciende: «Ya es de día. Podéis dormir»."],
-		"cierra": ["Has apagado una torre entera sin tocar una vela. Eso, en Torrevela, es un cuento para niñas. Hasta hoy."]},
+	"darian": {"carta": ["La carta es de tu padre, Darian. Hay algo más: «Hijo, dijiste que volverías. Es la hora»."],
+		"llega": ["«Prometí volver. Y esta vez traigo una armadura y a alguien que me ayude.»"],
+		"padre": ["¡Darian! Te fuiste con una espada vieja y vuelves con una armadura de Guardián. Pasa, hijo."],
+		"capitan": ["«Un Vharek. Cien años tarde. ¿Traes el relevo, o traes otra promesa?»", "«Traigo la orden que él firmó. Se ha acabado la guardia, capitán.»"],
+		"libro": ["En el libro, la última firma es la de Vharek. Debajo hay una línea vacía.", "Escribes: «Darian Vharek. Relevo hecho. Podéis descansar»."],
+		"cierra": ["Has relevado a la guardia que dejó tu familia. Vharek quiso hacerlo todo solo; tú has pedido ayuda. Por eso te ha salido bien.", "El siguiente pueblo es Cantalba. Allí los pájaros se han quedado callados, y la gente ya no recuerda ninguna canción. Cuando estés listo, hablamos."]},
+	"aelis": {"carta": ["Allí hace falta alguien que vea de noche y corra más que nadie. He pensado en ti, Aelis."],
+		"llega": ["«Ni un nido en toda la muralla. Los pájaros no se fían de los que nunca duermen.»"],
+		"padre": FORASTERO,
+		"capitan": ["«Una arquera. Me falta una en la muralla norte. Ocupa tu puesto.»", "«No. Traigo una orden de Vharek: la guardia ha terminado.»"],
+		"libro": ["En el libro, la última firma es la de Vharek. Debajo hay una línea vacía.", "Escribes: «Relevo hecho. Podéis volar». Y firmas: Aelis, de Cantalba."],
+		"cierra": ["Has relevado a la guardia, y los pájaros han vuelto a la torre. Bien hecho.", "El siguiente pueblo es el tuyo, Aelis: Cantalba. Los pájaros siguen callados, y la gente ya no recuerda ninguna canción. Cuando estés lista, hablamos."]},
+	"zuri": {"carta": ["Una puerta que lleva cien años cerrada. He pensado en ti, Zuri. No sé por qué."],
+		"llega": ["«Una fortaleza llena de guardias y ni un ladrón. Mala señal.»"],
+		"padre": FORASTERO,
+		"capitan": ["«¡Alto! Has entrado sin permiso.»", "«Es lo que mejor se me da. Pero hoy traigo un papel firmado: la guardia ha terminado.»"],
+		"libro": ["En el libro, la última firma es la de Vharek. Debajo hay una línea vacía.", "Escribes: «Deuda pagada. Podéis iros a casa». Y firmas: Zuri, de Calallave."],
+		"cierra": ["Has relevado a la guardia. Varn cobraba deudas que no existían, y ellos pagaban una que nadie les pedía. Bien hecho.", "El siguiente pueblo es Cantalba. Allí los pájaros se han quedado callados, y la gente ya no recuerda ninguna canción. Cuando estés lista, hablamos."]},
+	"lyra": {"carta": ["En esa torre hay luces que llevan cien años sin apagarse. Me gustaría que las vieras tú, Lyra."],
+		"llega": ["«Esas luces no son velas. Son los guardias. Están cansados.»"],
+		"padre": FORASTERO,
+		"capitan": ["«Apaga ese bastón. Aquí no entra más luz que la nuestra.»", "«La vuestra ya puede apagarse, capitán. Traigo la orden: la guardia ha terminado.»"],
+		"libro": ["En el libro, la última firma es la de Vharek. Debajo hay una línea vacía.", "Escribes: «Ya es de día. Podéis dormir». Y firmas: Lyra, de Claraluz."],
+		"cierra": ["Has relevado a la guardia, y las luces de la torre por fin descansan. Bien hecho.", "El siguiente pueblo es Cantalba. Allí los pájaros se han quedado callados, y la gente ya no recuerda ninguna canción. Cuando estés lista, hablamos."]},
 }
-const ENCARGO := ["Lee las estelas de la cuesta. Están todas las excusas de mi familia, en orden. Al final hay una pregunta.",
-	"Llevamos dos siglos sin contestarla. Apréndetela, porque el portón solo se abre a quien la contesta."]
-const SUENA := "Tres toques de cuerno, largos, desde la torre. En el pueblo se cierran todas las puertas a la vez. Algo salta del adarve y no cae: planea."
-const PORTON := ["Al otro lado del portón, cien botas se ponen firmes. Una sola voz, que son muchas: «¿Quién releva?»."]
+const CUERNO_SUENA := "Suena el cuerno. Tres vecinos salen dormidos de sus casas. ¡Tócalos para despertarlos!"
+const SE_ESCAPA := "%s ha llegado al portón, y los guardias lo mandan otra vez al principio de la fila. ¡Prueba otra vez!"
+const BAJAN := ["Los tres están despiertos. Arriba, en la muralla, algo se da cuenta de que falta gente en la fila.", "«¡Tres ausentes! ¡A buscarlos!». Una gárgola salta de la torre y baja hacia la plaza."]
+const TRAS_GARGOLAS := ["Rodrigo llega corriendo con una antorcha. «¡Los has despertado! Nadie lo había conseguido nunca».",
+	"«Escucha. La guardia tenía una señal: tres fuegos en el monte querían decir “llega el relevo”. Si los ven, abrirán el portón».",
+	"«Hay tres almenaras: una al oeste, otra al este y la última al norte, más arriba. Coge fuego del brasero y corre: con este viento la llama dura poco»."]
+const LLAMA_AYUDA := "La llama se gasta. Cada almenara que enciendes te da fuego nuevo."
+const LLAMA_MUERE := "El viento apaga la llama. Coge fuego otra vez del brasero o de una almenara encendida."
+const LLAMAS_LISTAS := ["Los tres fuegos arden en el monte. En la fortaleza se oye un murmullo: «¿Llega el relevo?».",
+	"Pero la guardia solo obedece órdenes escritas. En el cuartel viejo, al oeste, está el despacho de Vharek. Si dejó alguna orden, estará allí."]
+const CUARTEL := ["En la puerta del cuartel hay algo grabado: «La guardia solo descansa mientras alguien la mira».", "Dentro hay cinco guardias de piedra. ¿Ese no estaba antes más lejos?"]
+const FIRMES_AYUDA := "Los guardias de piedra solo se mueven si les das la espalda. ¡Date la vuelta a menudo!"
+const FIRME_TOCA := "¡Alto! El guardia te saca del cuartel. Los trozos que tienes no se pierden."
+const ORDEN_ENTERA := ["Juntas los tres trozos: «Si no vuelvo antes del deshielo, la Guardia queda libre. Que cada uno se vaya a su casa. Gracias por esperarme. — Vharek».",
+	"Vharek sí los relevó. Pero la orden se rompió y nadie la leyó. Llevan cien años de guardia por un papel roto.",
+	"Los guardias de piedra bajan las lanzas. Uno hasta se sienta."]
+const PORTON := ["Al otro lado del portón se oyen cien botas a la vez, y una voz: «¿Quién releva?»."]
 
 ## Quien se une: Darian; y si la partida es suya, Lyra.
 const ALIADO := {
-	"darian": ["Hay alguien plantado ante el portón, con el escudo en el brazo y sin llamar. Lleva tres noches ahí.",
-		"«Darian. Vharek, sí. Vine a relevarlos y no me salió la voz. Es curioso: uno practica una frase toda la vida».",
-		"«Tú y yo llevamos lo mismo en la bolsa. Lo oigo latir desde aquí. Contigo delante creo que me sale»."],
-	"lyra": ["Hay alguien contando ventanas, con un bastón apoyado en la muralla. Lleva tres noches ahí.",
-		"«Lyra, de Claraluz. Allí las vidrieras se apagan; aquí hay luces que no saben apagarse. Pensé que podríamos cambiarnos el problema».",
-		"«Tú y yo llevamos lo mismo en la bolsa. Lo oigo latir desde aquí. Contesta tú, que es tu apellido. Yo te alumbro»."],
+	"darian": ["Hay un chico con un escudo plantado delante del portón. Lleva tres noches ahí.",
+		"«Soy Darian Vharek. Esos guardias esperan a mi familia. Vine a relevarlos, pero ellos quieren una señal y una orden, y yo no tenía ninguna de las dos».",
+		"«¿Tú has encendido los fuegos? ¿Y esa es la orden? Entonces entro contigo. Y mira: también tengo una esquirla del Sello»."],
+	"lyra": ["Hay una maga delante del portón, contando ventanas con el bastón. Lleva tres noches ahí.",
+		"«Soy Lyra, de Claraluz. En mi pueblo se apagan los colores, y aquí hay luces que no pueden apagarse. Creo que es el mismo problema: la grieta».",
+		"«Y mira: tengo una esquirla del Sello, como la tuya. Contesta tú, que es tu familia. Yo entro contigo»."],
 }
-const CONTESTA := "«¡Yo relevo!». El portón se queja, y se abre. Detrás hay un patio, once vecinos dormidos en formación y una torre sujeta con tres cadenas."
-const TORNO := "La cadena tira de la torre como si pudiera escaparse. Al soltar el torno, el hierro corre entero… y alguien, detrás de ti, desenvaina."
-const PREMIO := ["Han bajado los once. Preguntaban por el desayuno. Justa los ha regañado a todos, y no veas qué bien sonaba.",
-	"Esto lo traía el último. Es el cuerno de la Guardia. Doscientos años llamando a alguien. Ahora, que llame por ti.",
-	"Cuando las cosas se pongan feas, sonará solo. No me preguntes cómo lo sé. Es que lo estoy oyendo callarse."]
+const CONTESTA := "«¡Yo relevo!». El portón se abre muy despacio. Dentro hay un patio, once vecinos dormidos de pie y una torre cerrada con tres cadenas."
+const TORNO := "Sueltas el torno y la cadena cae al suelo. Alguien, detrás de ti, saca la espada."
+const PREMIO := ["Han bajado los once, y lo primero que han preguntado es qué hay para desayunar.",
+	"El último traía esto: el cuerno de la Guardia. Lleva cien años llamando a gente dormida. Quédatelo tú.",
+	"Cuando estés en peligro, sonará solo y te curará. Es su manera de dar las gracias."]
 
 ## Lo que dice cada vecino: con la guardia en pie y con la guardia relevada.
 const CHARLA := {
-	"Rodrigo": [["Vivimos aquí fuera por no dar conversación. Cinco generaciones sin dar conversación."], ["Esta mañana me han dado los buenos días. No supe qué contestar. Creo que dije «igualmente»."]],
-	"Justa": [["Mi marido subió anteanoche. Descalzo. Le dejo la puerta abierta y el pan tapado.", "Si lo ves en la fila, dile que se ponga las botas."], ["Ahí lo tienes, durmiendo otra vez. Pero en la cama. Así da gusto.", "A este pan le he puesto nombre: relevo. Se lo comen los que llegan tarde."]],
-	"Sancho": [["De día guardo la cuesta. De noche me ato a la cama, por si acaso me toca.", "Sus escudos paran cualquier cosa que venga de frente. Si te sale un guardia firme, búscale la espalda, o espera a que ataque."], ["Anoche no me até. Dormí fatal, de lo bien que estaba."]],
+	"Rodrigo": [["Cien años de guardia por una promesa. Si ves a mi antepasado por ahí arriba, dile que hay gente esperándolo."], ["Esta mañana un vecino me ha dado los buenos días. Hacía años. Dije «igualmente», y creo que acerté."]],
+	"Justa": [["Mi marido, Tomé, subió anteanoche. Dormido y descalzo. Le dejo la puerta abierta y el pan tapado."], ["Ahí está Tomé, durmiendo otra vez. Pero en su cama. Así da gusto."]],
+	"Sancho": [["De noche me ato a la cama, por si me toca.", "Un consejo: los guardias firmes paran con el escudo lo que les llega de frente. Búscales la espalda, o espera a que ataquen."], ["Anoche no me até. Dormí fatal, de lo contento que estaba."]],
+	"Guardia de la barrera": [["¡Alto! ¿Eres del pueblo? … No estás en la lista. Entonces puedes entrar y salir. Los de aquí, no: órdenes del capitán."], [""]],
 }
+const GUARDIA_DARIAN := ["¡Alto! … Vharek. Has vuelto. El último que lo prometió no lo hizo.", "Llevamos cien años de pie. Date prisa, por favor."]
 
 # --- Prólogo de Darian ---
-const PRO_LLEGA := ["Altaguarda vive de espaldas a su montaña. A quien pregunta por la fortaleza, le hablan del tiempo.",
-	"«Anoche volvió a sonar el cuerno. Tres veces. Padre hizo como que dormía. Yo también.»"]
-const PRO_PADRE := ["Lo oíste. No pongas esa cara, tienes la de tu abuelo. Es el toque de relevo, Darian. Llaman a un Vharek.",
-	"El primero se fue a cerrar una grieta y la dejó abierta. Dejó también a cien hombres esperando. Eso no lo contamos.",
-	"Está escrito en la cuesta, en tres piedras. Léelas antes de juzgarme."]
-const PRO_SALE := ["El portón no se ha abierto. Al otro lado, cien botas se pusieron firmes, y una voz preguntó: «¿Quién releva?». No te salió ninguna palabra.",
-	"«Aún no. No así, con una espada prestada. Primero cierro lo que abrió Vharek. Y cuando vuelva, contesto.»"]
+const PRO_LLEGA := ["«Anoche volvió a sonar el cuerno. Hoy falta Tomé, el marido de la panadera. Ya van once. Tengo que hablar con mi padre.»"]
+const PRO_PADRE := ["Lo has oído, ¿verdad? Se han llevado a Tomé. Y todo empezó con nuestra familia, Darian.",
+	"Vharek mandaba la guardia de esa fortaleza. Les dijo: «No os mováis hasta que yo vuelva». Subió a cerrar la grieta y no volvió. Llevan cien años esperando.",
+	"«Entonces hay que cerrar la grieta, padre. Todo viene de ahí. Voy a ir yo.»",
+	"Con un palo no vas a ninguna parte. La espada de Vharek está en el cementerio, al este, entre otras cuatro. Lee las tumbas de la familia: dicen cuál es."]
+const PRO_ESPADAS := ["«Pomo redondo. Cordón rojo. Y ni una mella.»", "«Hay cinco espadas clavadas junto a las tumbas. Tengo que encontrar la que cumple las tres cosas.»"]
+const PRO_NO := "Tiras con fuerza y no se mueve. No es esta."
+const PRO_SI := ["Pomo redondo, cordón rojo y la hoja entera. Tiras… y sale de la piedra sin ningún esfuerzo.", "«Es ligera. Como si hubiera estado esperando.»", "Se oye un batir de alas de piedra. Dos gárgolas de la fortaleza bajan sobre el cementerio."]
+const PRO_TRAS := ["«La espada de Vharek. Ahora solo falta lo más difícil: salir de este pueblo.»", "«Los guardias de la barrera, en el camino del sur, no han dejado pasar a nadie en cien años.»"]
+const PRO_BARRERA := ["«¡Alto! Nadie sale de Altaguarda. Órdenes del capitán».",
+	"«Soy Darian Vharek. Esta es la espada de Vharek.»",
+	"Los dos guardias se miran. «Un Vharek nos dijo que volvería. Todavía lo estamos esperando».",
+	"«Lo sé. Voy a cerrar la grieta que él dejó abierta. Y luego volveré a relevaros. Os lo prometo.»",
+	"El palo de la barrera se levanta, por primera vez en cien años. «Pasa, Vharek. Pero esta vez… vuelve»."]

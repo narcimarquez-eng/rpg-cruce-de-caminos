@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 [ext_resource type="Script" path="res://mundo/terreno.gd" id="1"]
 [ext_resource type="Script" path="res://render/entorno.gd" id="2"]
 [ext_resource type="Script" path="res://mundo/aldea.gd" id="3"]
@@ -6,10 +6,12 @@
 [ext_resource type="Script" path="res://mundo/pasto.gd" id="5"]
 [ext_resource type="Script" path="res://mundo/plano_altaguarda.gd" id="6"]
 [ext_resource type="Script" path="res://mundo/guarda.gd" id="7"]
+[ext_resource type="Script" path="res://mundo/monte.gd" id="8"]
 [node name="Altaguarda" type="Node3D"]
 [node name="Terreno" type="Node3D" parent="."]
 script = ExtResource("1")
 carpeta = "res://assets/terreno/altaguarda"
+lado = 256.0
 [node name="Entorno" type="Node3D" parent="."]
 script = ExtResource("2")
 giro = 60.0
@@ -32,4 +34,7 @@ script = ExtResource("5")
 terreno = NodePath("../Terreno")
 [node name="Guarda" type="Node3D" parent="." node_paths=PackedStringArray("terreno")]
 script = ExtResource("7")
+terreno = NodePath("../Terreno")
+[node name="Monte" type="Node3D" parent="." node_paths=PackedStringArray("terreno")]
+script = ExtResource("8")
 terreno = NodePath("../Terreno")

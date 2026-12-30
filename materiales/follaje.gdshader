@@ -25,6 +25,7 @@ void fragment() {
 	NORMAL = normalize(n_copa);      // normal de la copa, no de la lámina: volumen suave
 	ROUGHNESS = 0.85;
 	SPECULAR = 0.15;
-	AO = mix(0.6, 1.0, COLOR.g);
-	BACKLIGHT = c.rgb * COLOR.rgb * tinte * 0.75;
+	AO = mix(0.8, 1.0, COLOR.g);
+	BACKLIGHT = c.rgb * COLOR.rgb * tinte;
+	EMISSION = ALBEDO * 0.05;       // el lado en sombra no se queda negro: la copa deja pasar algo de cielo
 }

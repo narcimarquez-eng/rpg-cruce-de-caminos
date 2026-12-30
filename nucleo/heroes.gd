@@ -74,7 +74,7 @@ const CLAVES := {"D": "armadura", "C": "armadura_c", "B": "armadura_b", "A": "ar
 const DATOS := {
 	"darian": {"nombre": "Darian", "espera": "«El herrero me ha dejado ayudar. Dice que no toque nada. ¿Nos vamos?»", "de": "de Altaguarda", "arma": "espada", "gremio": "Yunque", "alto": 0.92, "voz": 1.0, "vida": 110.0,
 		"camino": Vector2(56, -18.6), "lobos": Vector2(43, -16.2), "color": Color(0.35, 0.75, 1.0),
-		"desc": "Una camisa remendada y la espada de su padre. Su antepasado abrió la grieta; él viene a cerrarla.",
+		"desc": "Una camisa remendada y la espada de Vharek. Su antepasado abrió la grieta; él viene a cerrarla.",
 		"estilo": "Espada. Golpes equilibrados y algo más de vida.",
 		"armadura": {"modelo": "centinela", "nombre": "Centinela de Hierro"},
 		"armadura_c": {"modelo": "legionario", "nombre": "Legionario de Bronce"},

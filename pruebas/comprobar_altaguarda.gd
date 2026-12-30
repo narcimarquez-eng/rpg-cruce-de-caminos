@@ -29,11 +29,73 @@ func _initialize() -> void:
 	ver("llega a Altaguarda andando", j.mapa == "altaguarda" and j.mision.paso == Mision.Paso.PADRE and p.is_on_floor() and j.interfaz.hablando(), str(p.position))
 	await leer()
 	await habla(j.vecino("Rodrigo"))
-	ver("Rodrigo señala las estelas", j.mision.paso == Mision.Paso.ESTELAS, j.interfaz._meta.text)
-	await habla(j.vecino("Sancho"))
-	await estelas()
-	ver("suena el cuerno y bajan a la plaza", j.mision.paso == Mision.Paso.GARGOLAS and j.cuadrilla.size() == 3, j.interfaz._meta.text)
-	await combate(Mision.Paso.PORTON, "gárgolas")
+	var k: CapAltaguarda = j.cronica.caps[1]
+	ver("suena el cuerno y suben tres", j.mision.paso == Mision.Paso.SONAMBULOS and k._suben.size() == 3 and j._meta() in k._suben, j.interfaz._meta.text)
+	var va := k._suben[0]
+	var desde := va.position
+	await pasos(180)
+	ver("van andando dormidos", va.position.distance_to(desde) > 3.0 and va.position.distance_to(desde) < 5.0, "%.1f m" % va.position.distance_to(desde))
+	va._i = va.ruta.size() - 1
+	va._poner_en(Vector2(0, 4.3))
+	await pasos(30)
+	ver("si llega al portón, vuelve a empezar", va.position.distance_to(desde) < 1.0, "")
+	for s in k._suben:
+		await palpa(s)
+	await pasos(10)
+	await leer()
+	ver("despiertos, bajan a buscarlos", j.mision.paso == Mision.Paso.GARGOLAS and j.cuadrilla.size() == 3, j.interfaz._meta.text)
+	await combate(Mision.Paso.LLAMA, "gárgolas")
+	await pasos(90)
+	ver("los despiertos vuelven a casa", not va.visible or va.position.distance_to(desde) < 60.0, "")
+	# La llama: se coge, se gasta, y se puede correr con ella de verdad
+	await palpa(activo("Brasero"), 1.4)
+	ver("lleva la llama", is_instance_valid(k._llama) and not j.cronica.puntos.any(func(n): return n.nombre == "Brasero" and n.activo), "")
+	k._llama.queda = 0.05
+	await pasos(20)
+	ver("se apaga y se vuelve a coger", not is_instance_valid(k._llama) and activo("Brasero") != null, "")
+	for e in j.get_children():
+		if e is Enemigo and e.vivo() and not e in j.cuadrilla: e.set_physics_process(false)
+	for tramo in [[0, "Brasero", [Vector2(9, 36), Vector2(17.6, 29), Vector2(32, 24), Vector2(46, 14), Vector2(59, 7.4)]], [2, "", [Vector2(70, -8), Vector2(78, -26), Vector2(84.6, -41.4)]], [1, "Brasero", [Vector2(-14, 41), Vector2(-26, 36), Vector2(-37, 35), Vector2(-48, 27), Vector2(-56, 17), Vector2(-60.4, 9.4)]]]:
+		if tramo[1]: await palpa(activo("Brasero"), 1.4)
+		else: p.position = j._suelo(Vector2(60, 7.4))
+		p.position = j._suelo(Vector2(4, 42)) if tramo[1] else p.position
+		await anda(tramo[2])
+		ver("la llama llega a la almenara %d" % tramo[0], is_instance_valid(k._llama) and k._llama.queda > 2.0, "le quedan %.1f s" % (k._llama.queda if is_instance_valid(k._llama) else 0.0))
+		if not is_instance_valid(k._llama): k._coger_fuego()
+		await palpa(j.cronica.puntos.filter(func(n): return n.nombre == "Almenara" and n.get_meta("cual") == tramo[0])[0], 2.2)
+		ver("y la enciende", j.mundo.get_node("Monte").arde(tramo[0]), "")
+		if tramo[0] == 0: ver("la flecha sigue al norte", j._meta().get_meta("cual", -1) == 2, "")
+		if tramo[0] == 2:
+			k._llama.queda = 0.01
+			await pasos(5)
+	await pasos(20)
+	await leer()
+	ver("falta la orden", j.mision.paso == Mision.Paso.ORDEN and k._firmes.size() == 5, j.interfaz._meta.text)
+	# El cuartel: se entra por la puerta; los guardias, solo si no se los mira
+	p.position = j._suelo(Vector2(-80, -14))
+	await pasos(10)
+	await leer()
+	j.camara.giro = 0.0
+	await anda([Vector2(-80, -26.0)])
+	ver("se entra en el cuartel", p.position.z < -25.0 and absf(p.position.x + 80.0) < 1.5, str(p.position))
+	var g := k._firmes[2]
+	for w in k._firmes:
+		if w != g: w.set_physics_process(false)
+	j.camara.giro = atan2(p.position.x - g.position.x, p.position.z - g.position.z)
+	await pasos(40)
+	var sitio := g.position
+	await pasos(40)
+	ver("mirándolo no se mueve", g.visto() and g.position.distance_to(sitio) < 0.01, "")
+	j.camara.giro += PI
+	await pasos(75)
+	ver("a la espalda, sí", g.position.distance_to(sitio) > 1.0, "%.1f m" % g.position.distance_to(sitio))
+	await pasos(260)
+	ver("y si alcanza, echa fuera", Vector2(p.position.x, p.position.z).distance_to(Altaguarda.PUERTA_CUARTEL) < 2.0 and g.position.distance_to(sitio) < 0.1 and not j.mandos.bloqueado, str(p.position))
+	for w in k._firmes: w.set_physics_process(false)
+	for h in j.cronica.puntos.filter(func(n): return n.nombre == "Hoja"): await palpa(h, 1.7)
+	await pasos(10)
+	await leer()
+	ver("la orden está entera", j.mision.paso == Mision.Paso.PORTON and k._firmes[0].descansa, j.interfaz._meta.text)
 	# La cuesta se sube andando, y el portón no deja pasar
 	p.position = j._suelo(Vector2(0, 42))
 	await anda([Vector2(9, 36), Vector2(17.6, 29), Vector2(16, 20.6), Vector2(4.5, 17), Vector2(0, 11), Vector2(0, 0)])
@@ -70,6 +132,7 @@ func _initialize() -> void:
 	ver("llamó a su guardia", j.cuadrilla.size() == 3, "")
 	await habla(j._meta(), 1.5)
 	await pasos(200)
+	ver("los once vuelven a casa", k._duermen.is_empty() and j.vecino("Guardia de la barrera") == null, "")
 	ver("firma y se apagan las luces", j.mision.paso == Mision.Paso.CUERNO and j.mundo.get_node("Guarda")._brillos[0].emission_energy_multiplier < 0.05, j.interfaz._meta.text)
 	await habla(j.vecino("Rodrigo"))
 	ver("gana el cuerno", j.partida.reliquias == ["cuerno"] and p.reliquias == ["cuerno"] and j.mision.paso == Mision.Paso.VUELTA, "")
@@ -123,10 +186,19 @@ func remata(falta: Callable) -> void:
 	if not p.vida.viva(): p.revivir(p.position)
 	await pasos(130)
 
-func estelas() -> void:
-	for n in j.cronica.puntos.duplicate():
-		if n.nombre == "Estela": await habla(n, 1.5)
-	await pasos(10)
+func activo(nombre: String) -> Punto:
+	for n in j.cronica.puntos:
+		if n.nombre == nombre and n.activo: return n
+	return null
+
+## Como habla(), para lo que se toca sin que siempre diga algo.
+func palpa(n: Punto, dist := 1.5) -> void:
+	p.position = j._suelo(Vector2(n.global_position.x, n.global_position.z) + Vector2(n.global_basis.z.x, n.global_basis.z.z) * dist)
+	p.velocity = Vector3.ZERO
+	await pasos(8)
+	if j._cercano() != n: ver("alcanza " + n.nombre, false, "%s a %.1f m" % [p.position, p.position.distance_to(n.global_position)])
+	j.mandos.hablar.emit()
+	await pasos(5)
 	await leer()
 
 func anda(ruta: Array) -> void:
@@ -148,10 +220,33 @@ func prologo() -> void:
 	ver("Darian empieza en su pueblo", j.mapa == "altaguarda" and j.mision.paso == Mision.Paso.DA_PADRE and j.interfaz.hablando() and p.habilidades.is_empty(), "")
 	await leer()
 	await habla(j.vecino("Rodrigo"))
-	await estelas()
-	ver("bajan las gárgolas", j.mision.paso == Mision.Paso.DA_PELEA and j.cuadrilla.size() == 2, j.interfaz._meta.text)
-	await combate(Mision.Paso.DA_SALIDA, "prólogo")
+	ver("hay que leer las tumbas", j.mision.paso == Mision.Paso.DA_ESTELAS and j._meta().nombre == "Tumba", j.interfaz._meta.text)
+	p.position = j._suelo(Vector2(2, 82))
+	j.camara.giro = PI
+	await anda([Vector2(2, 92)])
+	ver("la barrera no deja salir", p.position.z < 87.0, str(p.position))
+	await habla(j.vecino("Guardia de la barrera"))
+	p.position = j._suelo(Vector2(0, 42))
+	await anda([Vector2(12, 44), Vector2(23, 46.5), Vector2(36, 50), Vector2(50, 53), Vector2(60, 57), Vector2(64, 60)])
+	ver("al cementerio se llega andando", p.position.x > 62.0, str(p.position))
+	for n in j.cronica.puntos.duplicate():
+		if n.nombre == "Tumba": await habla(n, 1.8)
+	await pasos(10)
 	await leer()
+	ver("ya sabe cómo es la espada", j.mision.paso == Mision.Paso.DA_ESPADA, j.interfaz._meta.text)
+	var hojas: Array = j.cronica.puntos.filter(func(n): return n.nombre == "Espada")
+	await habla(hojas[2], 1.4)
+	ver("con mellas no es", j.mision.paso == Mision.Paso.DA_ESPADA and hojas.size() == 5, "")
+	await habla(hojas[3], 1.4)
+	ver("la buena sale, y bajan las gárgolas", j.mision.paso == Mision.Paso.DA_PELEA and j.cuadrilla.size() == 2 and not hojas[3].visible, j.interfaz._meta.text)
+	await combate(Mision.Paso.DA_BARRERA, "prólogo")
+	await leer()
+	await habla(j.vecino("Guardia de la barrera"))
+	await pasos(160)
 	ver("sale hacia el cruce", j.mision.paso == Mision.Paso.DA_SALIDA and j.cronica.abierta(j.cronica.puertas[0][0]), j.interfaz._meta.text)
+	p.position = j._suelo(Vector2(2, 82))
+	j.camara.giro = PI
+	await anda([Vector2(2, 92)])
+	ver("la barrera está abierta", p.position.z > 91.0, str(p.position))
 	await viaja()
 	ver("y llega como los demás", j.mapa == "cruce" and j.mision.paso == Mision.Paso.LLEGADA and j.lobos.size() == 2, str(p.position))
