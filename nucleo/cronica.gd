@@ -85,7 +85,14 @@ func abierta(f: Dictionary) -> bool:
 	var k := _ahora()
 	if k and k.en_prologo(_paso()):
 		return _paso() == k.pro_sale
-	return _j.partida.capitulo >= f.get("desde", 2) and _j.partida.capitulo <= f.get("hasta", 99) and (not "tras" in f or _j.partida.capitulo > f["desde"] or _paso() >= f["tras"] or _paso() in [Mision.Paso.MAESTRIA, Mision.Paso.RONDA])
+	return _j.partida.capitulo >= f.get("desde", 2) and _j.partida.capitulo <= f.get("hasta", 99) and (not "tras" in f or _j.partida.capitulo > f["desde"] or _tras(f["tras"]))
+
+## Si ya se ha llegado a ese paso, siguiendo el orden del capítulo.
+func _tras(p: int) -> bool:
+	var k := _ahora()
+	if k and p in k.orden:
+		return k.orden.find(_paso()) >= k.orden.find(p)
+	return _paso() >= p or _paso() in [Mision.Paso.MAESTRIA, Mision.Paso.RONDA]
 
 # --- Al empezar y al cambiar de paso ---
 

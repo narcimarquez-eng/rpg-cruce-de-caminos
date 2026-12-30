@@ -76,6 +76,8 @@ func _muros() -> void:
 
 ## La altura en el eje del paso: junto al borde, el terreno ya cae.
 func _piso(p: Vector2) -> float:
+	if absf(absf(p.x) - _p.get("LADO", INF)) < 4.0:
+		return terreno.altura(signf(p.x) * _p["LADO"], p.y)
 	return terreno.altura(0.0, p.y) if absf(p.x) < 5.0 else terreno.altura(p.x, _p["EJES"][0] if p.y > 0.0 else _p["EJES"][1])
 
 func _de_pie(p: Vector2, giro: float, y: float, tam: Vector3) -> Transform3D:

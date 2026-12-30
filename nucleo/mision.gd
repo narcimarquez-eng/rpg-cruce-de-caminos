@@ -36,7 +36,9 @@ enum Paso { LLEGADA, ESQUIRLA, INICIO, CAZA, VUELVE, HECHA,
 	# El Valle Quieto ampliado
 	VECINOS, PUENTE, SOMBRAS,
 	# La Escalera ampliada
-	PISADAS, GIROS, PESO }
+	PISADAS, GIROS, PESO,
+	# La Cumbre ampliada
+	ALIENTO, VENTANAS, COSER }
 
 const ULTIMO_CAPITULO := 8
 

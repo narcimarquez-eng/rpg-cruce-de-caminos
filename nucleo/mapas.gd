@@ -39,8 +39,8 @@ const TODOS := {
 		"puertas": [{"a": "cruce", "en": Vector2(0, 111.2), "llega": Vector2(0, 106.0)}, {"a": "cruce", "desde": 7, "hasta": 7, "tras": Mision.Paso.BAJADA, "cerrada": "", "en": Vector2(0, -115.8), "llega": Vector2(0, -110)},
 			{"a": "cumbre", "desde": 8, "tras": Mision.Paso.SUBE, "cerrada": "El broche aún pide un juramento", "en": Vector2(0, -115.8), "llega": Vector2(0, -109)}]},
 	# `por`: desde el cruce se llega pasando por ese otro mapa
-	"cumbre": {"nombre": "La Cumbre", "por": "umbral", "escena": "res://mundo/cumbre.tscn", "lee": ["eco", "guardia_firme", "coloso"], "salida": Vector2(0, 49), "muestra": "eco",
-		"paradas": [[Vector2(0, 49), 0], [Vector2(0, 28), 0], [Vector2(-24, 15), 90], [Vector2(24, 15), -90], [Vector2(0, 8), 0], [Vector2(0, 8), 180], [Vector2(0, -16), 0], [Vector2(0, -40), 180]],
+	"cumbre": {"nombre": "La Cumbre", "por": "umbral", "escena": "res://mundo/cumbre.tscn", "lee": ["eco", "guardia_firme", "coloso"], "salida": Vector2(0, 109), "muestra": "eco",
+		"paradas": [[Vector2(0, 109), 0], [Vector2(0, 75), 0], [Vector2(0, 49), 0], [Vector2(-32, -10), 0], [Vector2(32, -10), 0], [Vector2(0, 28), 0], [Vector2(-24, 15), 90], [Vector2(24, 15), -90], [Vector2(0, 8), 0], [Vector2(0, 8), 180], [Vector2(0, -16), 0], [Vector2(0, -40), 180]],
 		"vecinos": [],
-		"puertas": [{"a": "umbral", "en": Vector2(0, 54.2), "llega": Vector2(0, 49.0)}, {"a": "cruce", "desde": 8, "tras": Mision.Paso.CASA, "cerrada": "", "en": Vector2(0, -48.8), "llega": Vector2(0, -44)}]},
+		"puertas": [{"a": "umbral", "en": Vector2(0, 115.2), "llega": Vector2(0, 109.0)}, {"a": "cruce", "desde": 8, "tras": Mision.Paso.CASA, "cerrada": "", "en": Vector2(0, -48.8), "llega": Vector2(0, -44)}]},
 }

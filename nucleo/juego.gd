@@ -209,7 +209,7 @@ func _entrada() -> Vector2:
 
 ## Con el broche de Vharek, la grieta deja en lo alto de la Escalera a quien va a La Cumbre.
 func _arriba() -> bool:
-	return partida.paso >= Mision.Paso.SUBE and partida.paso <= Mision.Paso.CASA or (partida.paso == Mision.Paso.RONDA and ronda().get("mapa") == "cumbre")
+	return partida.capitulo == 8 and CapCumbre.arriba(partida.paso) or (partida.paso == Mision.Paso.RONDA and ronda().get("mapa") == "cumbre")
 
 ## El trabajo que toca de los que se repiten.
 func ronda() -> Dictionary:
@@ -653,7 +653,7 @@ func _process(_d: float) -> void:
 		sonido.olas(0.5 * (1.0 - smoothstep(0.3, 2.6, p.y)) if mapa == "claraluz" else 1.0 - clampf((18.0 - p.z) / 55.0, 0.0, 1.0) if Terreno.mar > -INF and not mapa in ["umbral", "cumbre"] else 0.0)
 	var cerca := _cercano()
 	tactil.hay_quien = cerca != null and jugador.vida.viva()
-	tactil.toca = cerca is Punto and cerca.nombre in ["Campana", "Espejo", "Piedra", "Compuerta", "Losa", "Arca", "Rueda", "Mapa", "Hoguera", "Montón de sal", "Prisma", "Prisión", "Pesa", "Brasero", "Almenara", "Hoja", "Cesta", "Tina", "Caña", "Barca", "Vidrio", "Reloj", "Algo en el aire", "Torno", "Huella"] or cerca is Sonambulo
+	tactil.toca = cerca is Punto and cerca.nombre in ["Campana", "Espejo", "Piedra", "Compuerta", "Losa", "Arca", "Rueda", "Mapa", "Hoguera", "Montón de sal", "Prisma", "Prisión", "Pesa", "Brasero", "Almenara", "Hoja", "Cesta", "Tina", "Caña", "Barca", "Vidrio", "Reloj", "Algo en el aire", "Torno", "Huella", "Hogaza", "Pincel", "Caracola", "Nido pequeño"] or cerca is Sonambulo
 
 ## En vertical o pantalla dividida, botones y letra conservan el tamaño del dedo.
 func _escalar() -> void:

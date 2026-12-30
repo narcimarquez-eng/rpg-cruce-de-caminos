@@ -17,6 +17,10 @@ var _ultimo: Node3D                    ## el sello que faltaba
 var _runas: Array[StandardMaterial3D] = []
 var _inclina := 0.0
 var _hacia := 0.0
+var viento := Viento.new()
+var costura := Costura.new()
+var cosas := {}                         ## nombre → lo que hay que devolver por una ventana
+var _vistas: Array[StandardMaterial3D] = []
 
 func _ready() -> void:
 	plano = PlanoCumbre
@@ -36,6 +40,50 @@ func _ready() -> void:
 		var n := _pieza("prision", p)
 		n.visible = false
 		prisiones.append(n)
+
+	viento.terreno = terreno
+	add_child(viento)
+	add_child(costura)
+	costura.poner(terreno)
+	_poner_ventanas()
+
+# --- Las ventanas ---
+
+func _poner_ventanas() -> void:
+	for i in PlanoCumbre.VENTANAS.size():
+		var q: Array = PlanoCumbre.VENTANAS[i]
+		var n := _pieza("ventana_umbral", q[1], 0.05)
+		var al: Vector2 = Vector2(signf(q[1].x) * 33.0, -12.0) - q[1]
+		n.rotation.y = atan2(al.x, al.y)
+		_poste(n.position, 1.3, 4.0)
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.albedo_texture = load("res://assets/ventanas/%s.jpg" % q[0])
+		m.uv1_scale = Vector3(1.0 / 2.2, 1.0 / 3.35, 1.0)          # sus UV van en metros: el hueco mide 2,2 por 3,35
+		m.uv1_offset = Vector3(0.5, 0.851, 0.0)
+		m.albedo_color = Color(0.62, 0.56, 0.72)
+		_vistas.append(m)
+		for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+			for k in mi.mesh.get_surface_count():
+				if mi.mesh.surface_get_material(k).resource_name == "vista":
+					mi.set_surface_override_material(k, m)
+	for q in PlanoCumbre.COSAS:
+		var b := _pieza("peana", q[3])
+		b.scale = Vector3.ONE * 0.9
+		_poste(b.position, 0.7, 1.4)
+		var n := _pieza(q[1], q[3])
+		n.scale = Vector3.ONE * float(q[2]) * 1.5
+		n.position.y += 0.67
+		n.set_meta("sitio", n.position)
+		cosas[q[0]] = n
+
+## La ventana se aclara cuando recupera lo suyo.
+func aclarar(i: int, despacio := false) -> void:
+	if despacio:
+		create_tween().tween_property(_vistas[i], "albedo_color", Color(1.25, 1.2, 1.1), 1.2)
+	else:
+		_vistas[i].albedo_color = Color(1.25, 1.2, 1.1)
 
 # --- El puente ---
 
@@ -186,12 +234,16 @@ func encerrar(i: int, si: bool) -> void:
 
 # --- El amanecer ---
 
-func amanecer(despacio := false) -> void:
+var _claro := 0.0
+
+## `hasta`: 1 es de día; con la grieta aún abierta solo clarea.
+func amanecer(despacio := false, hasta := 1.0) -> void:
 	var de := _entorno.alba
 	if despacio:
-		create_tween().tween_method(_clarear.bind(de), 0.0, 1.0, 9.0)
+		create_tween().tween_method(_clarear.bind(de), _claro, hasta, 9.0 * (hasta - _claro))
 	else:
-		_clarear(1.0, de)
+		_clarear(hasta, de)
+	_claro = hasta
 
 func _clarear(f: float, de: float) -> void:
 	var a := lerpf(de, 1.0, f)

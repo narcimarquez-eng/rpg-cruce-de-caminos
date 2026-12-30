@@ -1,5 +1,5 @@
 extends "res://pruebas/comprobar_umbral.gd"
-## godot --headless --fixed-fps 60 -s pruebas/comprobar_cumbre.gd -- <héroe> [semilla] [1|2|3] : el capítulo VIII. 1: los cuatro pueblos y la fragua; 2: La Cumbre; 3: el final y lo que viene después. Sin parte, entero.
+## godot --headless --fixed-fps 60 -s pruebas/comprobar_cumbre.gd -- <héroe> [semilla] [1|2|3|4] : el capítulo VIII. 1: los cuatro pueblos y la fragua; 2: La Cumbre hasta la balanza; 4: el Coloso y la costura; 3: el final y lo que viene después. Sin parte, entero.
 
 const PUERTA := {"calallave": 0, "altaguarda": 1, "cantalba": 2, "claraluz": 3}
 
@@ -29,6 +29,11 @@ func _initialize() -> void:
 		q.promesas = Guardado.PUEBLOS.keys()
 		q.oficio.ganar(2800)
 		gasta()
+	if parte == 4:
+		q.paso = Mision.Paso.BALANZA
+		q.mapa = "cumbre"
+		q.oficio.ganar(1600)
+		gasta()
 	if parte == 3:
 		q.paso = Mision.Paso.CASA
 		q.mapa = "cumbre"
@@ -40,6 +45,7 @@ func _initialize() -> void:
 	coge()
 	if parte in [0, 1]: await primera()
 	if parte in [0, 2]: await segunda()
+	if parte in [0, 4]: await cuarta()
 	if parte in [0, 3]: await tercera()
 	print(quien, "  TODO BIEN" if mal == 0 else "  %d FALLOS" % mal)
 	quit(mal)
@@ -51,10 +57,24 @@ func primera() -> void:
 	for m in ["cantalba", "calallave", "claraluz", "altaguarda"]:
 		await viaja(PUERTA[m])
 		var t: Dictionary = Guardado.PUEBLOS[m]
-		ver("%s: hay algo que echar" % m, j.mapa == m and vivos() == t["tropa"].size(), j.interfaz._meta.text)
+		var k: CapCumbre = j.cronica.caps[6]
+		ver("%s: hay algo que arreglar" % m, j.mapa == m and (k._suben.quedan() == 6 if "suben" in t else vivos() == t["tropa"].size()), j.interfaz._meta.text)
 		var van := q.promesas.size()
 		await habla(j.vecino(t["quien"]))
 		ver("%s: antes, nada" % m, q.promesas.size() == van, "")
+		if "suben" in t:
+			var n := 0
+			while k._suben.quedan() > 0 and n < 3000:
+				var o := j._meta()
+				await anda([Vector2(o.global_position.x, o.global_position.z)])
+				await pasos(6)
+				n += 1
+			ver("%s: todo recogido andando" % m, k._suben.quedan() == 0 and j._meta() == j.vecino(t["quien"]), "%d vueltas" % n)
+			await habla(j.vecino(t["quien"]))
+			ver("%s: promesa" % m, q.promesas.size() == van + 1, j.interfaz._meta.text)
+			gasta()
+			await viaja()
+			continue
 		var en := j.cuadrilla[0].global_position
 		p.position = j._suelo(Vector2(en.x, en.z) + Vector2(en.x, en.z).direction_to(Vector2(2, -10)) * 6.0)
 		await limpia()
@@ -80,13 +100,18 @@ func segunda() -> void:
 	ver("La Cumbre", j.mapa == "cumbre" and j.interfaz.hablando() and j.cronica.compania.size() == 3 and p.is_on_floor(), str(p.position))
 	await leer()
 	await pasos(10)
+	await calzada()
 	ver("hay guardas", j.mision.paso == Mision.Paso.GUARDAS and vivos() == 4, j.interfaz._meta.text)
 	p.position = j._suelo(Vector2(0, 42))
 	await anda([Vector2(0, 38), Vector2(0, 28)])
 	ver("se suben los peldaños", p.position.y > 3.8 and p.position.z < 29.0, str(p.position))
-	await combate(Mision.Paso.BALANZA, "los guardas", false)
+	await combate(Mision.Paso.VENTANAS, "los guardas", false)
 	gasta()
+	await ventanas()
+
+func cuarta() -> void:
 	var k: CapCumbre = j.cronica.caps[6]
+	await leer()
 	p.position = j._suelo(Vector2(0, 8))
 	await anda([Vector2(0, 3), Vector2(0, -4)])
 	ver("sin puente no se pasa", p.position.z > -1.0 and p.position.y > 3.0, str(p.position))
@@ -114,8 +139,88 @@ func segunda() -> void:
 	await coloso(k)
 	await habla2(j._meta() as Punto)
 	await pasos(200)
-	ver("lo suelta todo", j.mision.paso == Mision.Paso.CASA and j.mundo.get_node("Salida").visible, j.interfaz._meta.text)
+	await costura(k)
+	await pasos(120)
+	await leer()
+	await pasos(20)
+	ver("la grieta, cosida", j.mision.paso == Mision.Paso.CASA and j.mundo.get_node("Salida").visible, j.interfaz._meta.text)
 	gasta()
+
+func calzada() -> void:
+	var v: Viento = (j.cronica.caps[6] as CapCumbre).cumbre().viento
+	ver("sopla el Coloso y esperan los demás", j.mision.paso == Mision.Paso.ALIENTO and v.activo and j.cronica.compania.all(func(a): return a.espera), j.interfaz._meta.text)
+	p.position = j._suelo(Vector2(0, 84))
+	while v._t < Viento.CALMA + Viento.AVISO: await pasos(1)
+	j.mandos.tactil = Vector2(0, -1).rotated(j.camara.giro)
+	await pasos(120)
+	j.mandos.tactil = Vector2.ZERO
+	ver("sin cubrirse, empuja hacia atrás", p.position.z > 85.5, str(p.position))
+	var antes := p.vida.actual
+	p.position = j._suelo(Vector2(0, 103))
+	var de := Vector2.INF
+	for a in PlanoCumbre.ABRIGOS + [Vector2(0, 52)]:
+		while v._t > 0.1: await pasos(1)
+		var por := [] if de == Vector2.INF else [Vector2(-1.5 * signf(de.x), de.y + 1.5), Vector2(-1.5 * signf(de.x), de.y - 1.2)]
+		await anda(por + [Vector2(a.x, a.y + 1.5) if a.y > 53.0 else a])
+		de = a
+		var z := p.position.z
+		if a.y > 53.0:
+			while v._t < Viento.CALMA + Viento.AVISO + 0.5: await pasos(1)
+			await pasos(60)
+			ver("tras la losa de %d no empuja" % a.y, absf(p.position.z - z) < 0.3 and z < a.y + 2.7, str(p.position))
+	ver("se cruza de losa en losa", j.mision.paso == Mision.Paso.GUARDAS and not v.activo and p.vida.actual == antes, str(p.position))
+	await pasos(20)
+	ver("y vienen los demás", j.cronica.compania.all(func(a): return not a.espera and a.position.distance_to(p.position) < 8.0), "")
+
+func ventanas() -> void:
+	var k: CapCumbre = j.cronica.caps[6]
+	await pasos(20)
+	await leer()
+	ver("las ventanas", j.mision.paso == Mision.Paso.VENTANAS and j._meta() is Punto, j.interfaz._meta.text)
+	p.position = j._suelo(Vector2(-31, 9))
+	await anda([Vector2(-32, 7), Vector2(-32, -10)])
+	ver("se pasa a la galería del oeste", p.position.y > 6.6 and p.position.z < -9.0, str(p.position))
+	p.position = j._suelo(Vector2(31, 9))
+	await anda([Vector2(32, 7), Vector2(32, -10)])
+	ver("y a la del este", p.position.y > 6.6 and p.position.z < -9.0, str(p.position))
+	var v := j.cronica.puntos.filter(func(n): return n.nombre == "Ventana")
+	for q in PlanoCumbre.COSAS:
+		var cosa: Punto = j.cronica.puntos.filter(func(n): return n.nombre == q[0])[0]
+		await toca(cosa)
+		await leer()
+		if q[0] == "Hogaza":
+			ver("se lleva encima", k._lleva == "Hogaza", "")
+			await toca(v[1])
+			await leer()
+			ver("si no es de allí, vuelve a su sitio", k._lleva == "" and cosa.activo and k._devueltas.is_empty(), "")
+			await pasos(70)
+			await toca(cosa)
+			await leer()
+		for i in 4:
+			if PlanoCumbre.VENTANAS[i][0] == q[4]: await toca(v[i])
+		await leer()
+		await pasos(10)
+		await leer()
+	ver("las cuatro, en su casa", j.mision.paso == Mision.Paso.BALANZA, j.interfaz._meta.text)
+
+func costura(k: CapCumbre) -> void:
+	var o := k.cumbre().costura
+	await leer()
+	ver("queda coser la grieta", j.mision.paso == Mision.Paso.COSER and o.activa and not j.mundo.get_node("Salida").visible, j.interfaz._meta.text)
+	var ir := func(l):
+		await anda(l.map(func(i): return PlanoCumbre.NUDOS[i]))
+		print("   ", l, o.hechos, o.en, p.position)
+	p.position = j._suelo(Vector2(0, -12.5))
+	await ir.call([4, 2, 3, 4])
+	ver("si no hay salida, se suelta", o.hechos.is_empty() and o.activa, "")
+	p.position = j._suelo(Vector2(0, -12.5))
+	await ir.call([0, 1, 2, 3])
+	await ir.call([2])
+	ver("por donde no queda hilo no se cose", o.hechos.size() == 3 and o.en == 3, str(o.hechos))
+	o.empezar()
+	p.position = j._suelo(Vector2(0, -12.5))
+	await ir.call([0, 1, 2, 3, 0, 2, 4, 3, 1])
+	ver("la casa, de un solo hilo", o.hechos.size() == 8 and not o.activa, str(o.hechos))
 
 func tercera() -> void:
 	var q := Juego.partida

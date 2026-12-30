@@ -19,6 +19,7 @@ const SITIOS := {
 	"escalera": {"nombre": "La Escalera: la sala de los Doce", "mapa": "umbral", "paso": Mision.Paso.DOCE, "van": 3, "en": Vector2(0, 27)},
 	"noche": {"nombre": "La Escalera: el paso oscuro", "mapa": "umbral", "paso": Mision.Paso.CANTO, "van": 3, "en": Vector2(-33, 17)},
 	"vharek": {"nombre": "La Escalera: pelea final", "mapa": "umbral", "paso": Mision.Paso.VHAREK, "van": 3, "en": Vector2(0, -99)},
+	"calzada": {"nombre": "La Cumbre: el viento", "mapa": "cumbre", "paso": Mision.Paso.ALIENTO, "van": 3, "en": Vector2(0, 104)},
 	"almacen": {"nombre": "La Cumbre: el almacén", "mapa": "cumbre", "paso": Mision.Paso.BALANZA, "van": 3, "en": Vector2(0, 27)},
 	"coloso": {"nombre": "La Cumbre: el Coloso", "mapa": "cumbre", "paso": Mision.Paso.COLOSO, "van": 3, "en": Vector2(0, -13.5)},
 }
