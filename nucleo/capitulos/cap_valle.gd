@@ -32,10 +32,6 @@ func _init() -> void:
 		Mision.Paso.BOSQUE, Mision.Paso.COMPUERTAS, Mision.Paso.FRESNO, Mision.Paso.SELLO_2, Mision.Paso.SOMBRAS, Mision.Paso.TORRE, Mision.Paso.LOSAS, Mision.Paso.UMBRAS, Mision.Paso.VALDEMAR,
 		Mision.Paso.SELLO_3, Mision.Paso.SOPA, Mision.Paso.FRAGUA, Mision.Paso.CIERRE]
 
-## Si en este capítulo ya se ha pasado de `p`.
-func pasado(p: int) -> bool:
-	return salvado() or orden.find(paso()) > orden.find(p)
-
 func abre() -> void:
 	(j.mundo.get_node("Arco") as Arco).encender(2.0)
 

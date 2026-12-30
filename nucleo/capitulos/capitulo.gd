@@ -47,6 +47,10 @@ func en_prologo(p: int) -> bool:
 func salvado() -> bool:
 	return j.partida.capitulo > numero or (j.partida.capitulo == numero and not antes_de(arreglado))
 
+## Si en este capítulo ya se ha pasado de `p`.
+func pasado(p: int) -> bool:
+	return salvado() or orden.find(paso()) > orden.find(p)
+
 func destino(p: int) -> String:
 	return "cruce" if p in [vuelta, pro_sale] else mapa
 

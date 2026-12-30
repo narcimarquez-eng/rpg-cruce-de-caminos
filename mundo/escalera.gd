@@ -34,6 +34,7 @@ func _ready() -> void:
 	_poner_losas()
 	_poner_prismas()
 	_poner_pajaro()
+	_subida()
 
 func _doce() -> void:
 	var s: Array = PlanoUmbral.SALAS["doce"]
@@ -54,8 +55,40 @@ func _sueltos() -> void:
 	# Escalones sueltos, más allá de la cima: la Escalera seguía
 	var sueltos := []
 	for i in 7:
-		sueltos.append(Transform3D(Basis(Vector3(0.3, 1, 0.1).normalized(), sin(i * 2.3) * 0.35), Vector3(sin(i * 1.7) * 2.5 + i * 0.6, 17.0 + i * 3.4, -70.0 - i * 7.5)))
+		sueltos.append(Transform3D(Basis(Vector3(0.3, 1, 0.1).normalized(), sin(i * 2.3) * 0.35), Vector3(sin(i * 1.7) * 2.5 + i * 0.6, 29.0 + i * 3.4, -128.0 - i * 7.5)))
 	_repetir("peldanos", sueltos)
+
+# --- La subida: las huellas, los cruces que giran y las piedras que flotan ---
+
+var huellas: Huellas
+var giros: Array[Giro] = []
+
+func _subida() -> void:
+	huellas = Huellas.new(randi())
+	huellas.position = PlanoUmbral.HUELLAS
+	add_child(huellas)
+	for g in PlanoUmbral.GIROS:
+		var n := Giro.new(g[1])
+		n.position = g[0]
+		add_child(n)
+		giros.append(n)
+	var sitios := []
+	for i in PlanoUmbral.FLOTAN.size():
+		var p: Vector3 = PlanoUmbral.FLOTAN[i]
+		sitios.append(Transform3D(Basis(Vector3.UP, i * 1.3), p))
+		_poste(p + Vector3.DOWN * 1.2, 1.48, 1.2, Aldea.CAPA_MUNDO)
+		var h := Lucero.halo(Color(0.62, 0.38, 1.0), 4.4, true)
+		h.position = p + Vector3.UP * 0.05
+		add_child(h)
+	_repetir("piedra_flota", sitios)
+
+## Sobre qué piedra de las que flotan está, o -1.
+func en_piedra(p: Vector3) -> int:
+	for i in PlanoUmbral.FLOTAN.size():
+		var q: Vector3 = PlanoUmbral.FLOTAN[i]
+		if absf(p.y - q.y) < 0.4 and Vector2(p.x - q.x, p.z - q.z).length() < 1.8:
+			return i
+	return -1
 
 # --- La puerta de los Doce ---
 

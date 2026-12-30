@@ -1,5 +1,5 @@
 extends "res://pruebas/comprobar_valle.gd"
-## godot --headless --fixed-fps 60 -s pruebas/comprobar_umbral.gd -- <héroe> [semilla] [1|2] : el capítulo VII, la Escalera. 1: hasta las losas del reloj; 2: desde allí. Sin parte, entero.
+## godot --headless --fixed-fps 60 -s pruebas/comprobar_umbral.gd -- <héroe> [semilla] [1|2|3|4] : el capítulo VII, la Escalera. 1: hasta la sala de los Doce; 2: hasta las losas del reloj; 3: hasta los cruces que giran; 4: el final. Sin parte, entero.
 
 func _initialize() -> void:
 	quien = OS.get_cmdline_user_args()[0]
@@ -19,18 +19,21 @@ func _initialize() -> void:
 	q.oficio.ganar(11500)
 	q.oficio.puntos += 18
 	gasta()
-	if parte == 2:
+	if parte > 1:
 		q.capitulo = 7
-		q.paso = Mision.Paso.HORAS
+		q.paso = [Mision.Paso.ARCAS, Mision.Paso.HORAS, Mision.Paso.GIROS][parte - 2]
+		if parte == 4: q.grado = "A"
 		q.mapa = "umbral"
-		q.oficio.ganar(3400)
+		q.oficio.ganar([1200, 3400, 4600][parte - 2])
 		gasta()
 	Juego.directo = true
 	change_scene_to_file("res://nucleo/juego.tscn")
 	await pasos(90)
 	coge()
-	if parte != 2: await primera()
-	if parte != 1: await segunda()
+	if parte in [0, 1]: await primera()
+	if parte in [0, 2]: await alas()
+	if parte in [0, 3]: await segunda()
+	if parte in [0, 4]: await subida()
 	print(quien, "  TODO BIEN" if mal == 0 else "  %d FALLOS" % mal)
 	quit(mal)
 
@@ -47,22 +50,24 @@ func primera() -> void:
 	ver("se entra en la Escalera", j.mapa == "umbral" and j.mision.paso == Mision.Paso.VELADOR and p.is_on_floor() and j.interfaz.hablando() and j.cronica.compania.size() == 3, str(p.position))
 	await leer()
 	await habla(j.vecino("Orvan"))
-	ver("el velador cuenta", j.mision.paso == Mision.Paso.ECOS and j.cuadrilla.size() == 3, j.interfaz._meta.text)
+	ver("el velador cuenta", j.mision.paso == Mision.Paso.PISADAS, j.interfaz._meta.text)
 	await habla(j.vecino("Orvan"))
 	# Caerse es volver a donde se hacía pie
 	var antes := p.vida.actual
 	_cae = true
-	p.position = Vector3(14, 3, 40)
+	p.position = Vector3(14, 3, 96)
 	await pasos(240)
 	_cae = false
 	ver("caerse devuelve arriba", p.position.y > -1.0 and p.is_on_floor() and p.vida.actual < antes, "%s %d de %d" % [p.position, p.vida.actual, antes])
-	p.position = j._suelo(Vector2(0, 42))
+	await huellas()
 	await anda([Vector2(0, 38), Vector2(0, 28)])
 	ver("se suben los peldaños", p.position.y > 3.8 and p.position.z < 29.0, str(p.position))
 	await combate(Mision.Paso.DOCE, "ecos")
 	await habla(j._meta())
 	ver("las doce sillas", j.mision.paso == Mision.Paso.ARCAS, j.interfaz._meta.text)
-	# La deuda
+
+# Las alas: la deuda, el canto y el color
+func alas() -> void:
 	p.position = j._suelo(Vector2(-8, 17))
 	await anda([Vector2(-13, 17), Vector2(-24, 17), Vector2(-32, 13)])
 	ver("se llega a la primera sala", p.position.distance_to(j._meta().global_position) < 5.0 and p.position.y > 5.6, str(p.position))
@@ -139,19 +144,83 @@ func segunda() -> void:
 	var filo := p.filo
 	await anda([Vector2(0, -20), Vector2(0, -25.6)])
 	await habla(j._meta())
-	ver("armadura de grado A", j.partida.grado == "A" and p.filo > filo and p.modelo.scene_file_path.get_file() == p.heroe["armadura_a"]["modelo"] + ".glb" and j.mision.paso == Mision.Paso.VHAREK, p.heroe["armadura_a"]["nombre"])
+	ver("armadura de grado A", j.partida.grado == "A" and p.filo > filo and p.modelo.scene_file_path.get_file() == p.heroe["armadura_a"]["modelo"] + ".glb" and j.mision.paso == Mision.Paso.GIROS, p.heroe["armadura_a"]["nombre"])
 	await pasos(60)
-	await anda([Vector2(2.4, -28), Vector2(0, -31), Vector2(0, -41)])
-	ver("se sube a la cima", p.position.y > 13.6 and p.position.z < -39.0, str(p.position))
+
+# Los cruces que giran, las piedras que flotan y Vharek
+func subida() -> void:
+	var k: CapUmbral = j.cronica.caps[5]
+	var e := k.escalera()
+	await leer()
+	p.position = j._suelo(Vector2(0, -25))
+	await anda([Vector2(2.6, -27.5), Vector2(0, -31), Vector2(0, -41), Vector2(0, -46)])
+	ver("se sube hasta los cruces", p.position.y > 13.6 and p.position.z < -44.0, str(p.position))
+	ver("los demás esperan", j.cronica.compania.all(func(a): return a.espera), "")
+	await anda([Vector2(0, -55.6)])
+	await torno(0)
+	ver("gira, y el siguiente también", e.giros[0].estado == 2 and e.giros[1].estado == 3 and p.is_physics_processing(), "%s" % [e.giros.map(func(g): return g.estado)])
+	await anda([Vector2(-2, -57), Vector2(-6, -58), Vector2(-12, -58)])
+	ver("se sale por el oeste", p.position.x < -10.0 and p.position.y > 13.6, str(p.position))
+	_cae = true
+	await anda([Vector2(-21, -58)])
+	await pasos(150)
+	_cae = false
+	ver("sin brazo no se pasa", p.position.x > -18.0 and p.position.y > 13.0, str(p.position))
+	p.position = j._suelo(Vector2(-12, -58))
+	await anda([Vector2(-1.4, -58)])
+	await torno(0)
+	ver("a la segunda, encajan", e.giros[1].apunta(Giro.ESTE) and e.giros[0].apunta(Giro.OESTE), "%s" % [e.giros.map(func(g): return g.estado)])
+	await anda([Vector2(-12, -58), Vector2(-22.6, -58)])
+	for i in 3: await torno(1)
+	await anda([Vector2(-24, -61), Vector2(-24, -70), Vector2(-24, -80.6)])
+	ver("se llega al tercero", p.position.z < -76.0 and p.position.y > 13.6, "%s %s" % [p.position, e.giros.map(func(g): return g.estado)])
+	for i in 2: await torno(2)
+	for n in ["Petate", "Escudo", "Rayas"]:
+		var q := k._punto(n)
+		var antes := p.position
+		p.position = j._suelo(Vector2(q.position.x, q.position.z) + Vector2(0, 0.6))
+		await pasos(8)
+		j.mandos.hablar.emit()
+		await pasos(6)
+		await leer()
+		p.position = antes
+	ver("los tres recuerdos", k._hallados.size() == 3, "")
+	await anda([Vector2(-21, -82), Vector2(-14, -82)])
+	await leer()
+	ver("se sale de los cruces", j.mision.paso == Mision.Paso.PESO and e.giros.all(func(g): return g._brazos[3][0].visible), j.interfaz._meta.text)
+	# Donde casi no se pesa
+	await pasos(20)
+	await leer()
+	p.position = j._suelo(Vector2(-9.4, -81.2))
+	await pasos(10)
+	ver("casi no se pesa", p.peso < 0.5, "")
+	for i in PlanoUmbral.FLOTAN.size():
+		await salta_a(PlanoUmbral.FLOTAN[i])
+		if e.en_piedra(p.position) != i:
+			ver("piedra %d" % (i + 1), false, str(p.position))
+			p.position = PlanoUmbral.FLOTAN[i] + Vector3.UP * 0.1
+			await pasos(20)
+	ver("se salta de piedra en piedra", p.position.y > 25.0, str(p.position))
+	_cae = true
+	p.position = PlanoUmbral.FLOTAN[8] + Vector3(4, 0, 2)
+	await pasos(300)
+	_cae = false
+	ver("quien cae vuelve a la última piedra", e.en_piedra(p.position) == 8, str(p.position))
+	await salta_a(Vector3(0, 26, -99))
+	await pasos(20)
+	ver("se llega a la cima", p.position.y > 25.6 and p.position.z < -97.0 and j.mision.paso == Mision.Paso.VHAREK and p.peso == 1.0, str(p.position))
+	ver("y están los cuatro", j.cronica.compania.all(func(a): return a.position.distance_to(p.position) < 6.0 and not a.espera), "")
 	p.recibir(99999, p.position + Vector3.UP)
 	await pasos(400)
-	ver("caer aquí no es volver al principio", p.vida.viva() and p.position.z < -25.0, str(p.position))
+	ver("caer aquí no es volver al principio", p.vida.viva() and p.position.z < -90.0, str(p.position))
+	var tope := j.cronica.jefe.vida.actual
 	await jefe(Mision.Paso.VHAREK, Mision.Paso.JURAMENTO, "Vharek")
+	ver("los recuerdos le pesan", k._hallados.size() == 3 and tope > 0.0, "")
 	await habla(j._meta())
 	await pasos(120)
 	ver("el juramento", j.mision.paso == Mision.Paso.BAJADA and j.mundo.get_node("Cima").visible, j.interfaz._meta.text)
 	await habla(j.vecino("Orvan"))
-	p.position = j._suelo(Vector2(0, -46))
+	p.position = j._suelo(Vector2(0, -104))
 	await pasos(5)
 	ver("se sale por arriba", j._meta() == j.cronica.puertas[1][1], "")
 	await viaja(1)
@@ -176,8 +245,59 @@ func segunda() -> void:
 	for i in 3: await habla(j.vecino("Orvan"))
 	ver("todos los recados", j.cronica.pendientes().is_empty() and j.partida.recados.values().all(func(x): return x == 3), "nivel %d" % j.partida.oficio.nivel)
 	e = j.mundo.get_node("Escalera")
+	await habla(j.cronica.caps[5]._punto("Losa de la bota"))
+	ver("la losa de la bota lleva arriba", p.position.y > 25.0, str(p.position))
 	ver("la puerta sigue abierta", e._tranca.disabled and not e._vaiven and j.cronica.compania.size() == 3, "")
 	await combate(Mision.Paso.MAESTRIA, "ronda en la sala")
+
+func huellas() -> void:
+	var k: CapUmbral = j.cronica.caps[5]
+	var h := k.escalera().huellas
+	await anda([Vector2(0, 92), Vector2(1.4, 81)])
+	await toca(k._punto("Huella"))
+	await leer()
+	ver("la sombra enseña el camino", h.ensena(), "%d losas" % h.camino.size())
+	await pasos(60 * 12)
+	ver("y se va", not h.ensena(), "")
+	var falsa := Vector2i(0, 0) if not Vector2i(0, 0) in h.camino else Vector2i(4, 0)
+	_cae = true
+	p.position = h.global_position + h.sitio(falsa) + Vector3.UP * 0.1
+	await pasos(200)
+	_cae = false
+	ver("la falsa se cae y se vuelve", p.position.z > 77.0 and p.position.y > -1.0, str(p.position))
+	p.position = j._suelo(Vector2(h.sitio(h.camino[0]).x, 79))
+	var por := []
+	for q in h.camino:
+		var v := h.global_position + h.sitio(q)
+		por.append(Vector2(v.x, v.z))
+	await anda(por)
+	ver("por las buenas se cruza", h.encendidas() == h.camino.size(), "%d de %d, %s" % [h.encendidas(), h.camino.size(), p.position])
+	await anda([Vector2(0, 54)])
+	await pasos(20)
+	ver("al otro lado aguantan todas", h.hecho and j.mision.paso == Mision.Paso.ECOS and j.cuadrilla.size() == 3, j.interfaz._meta.text)
+
+func torno(i: int) -> void:
+	var g: Giro = j.mundo.get_node("Escalera").giros[i]
+	await pasos(4)
+	j.mandos.hablar.emit()
+	await pasos(6)
+	while g.gira: await pasos(1)
+	await pasos(4)
+
+## Un salto de los de arriba: apunta, salta y corrige en el aire.
+func salta_a(a: Vector3) -> void:
+	var n := 0
+	j.mandos.saltar.emit()
+	while n < 240:
+		var v := Vector2(a.x - p.position.x, a.z - p.position.z)
+		var u := Vector2(p.velocity.x, p.velocity.z)
+		var falta := v - u * u.length() / 11.2
+		j.mandos.tactil = (falta.limit_length(1.0)).rotated(j.camara.giro)
+		await pasos(1)
+		n += 1
+		if n > 20 and p.is_on_floor(): break
+	j.mandos.tactil = Vector2.ZERO
+	await pasos(25)
 
 var _ult := Vector3.INF
 var _cae := false

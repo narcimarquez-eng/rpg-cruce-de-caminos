@@ -9,6 +9,7 @@
 [node name="Umbral" type="Node3D"]
 [node name="Terreno" type="Node3D" parent="."]
 script = ExtResource("1")
+lado = 256.0
 carpeta = "res://assets/terreno/umbral"
 rodadas = false
 hondo = -14.0
@@ -37,9 +38,9 @@ terreno = NodePath("../Terreno")
 [node name="Entrada" type="Node3D" parent="." node_paths=PackedStringArray("terreno")]
 script = ExtResource("8")
 terreno = NodePath("../Terreno")
-sitio = Vector2(0, 54)
+sitio = Vector2(0, 111)
 [node name="Cima" type="Node3D" parent="." node_paths=PackedStringArray("terreno")]
 script = ExtResource("8")
 terreno = NodePath("../Terreno")
-sitio = Vector2(0, -57.6)
+sitio = Vector2(0, -115.6)
 abierta = false

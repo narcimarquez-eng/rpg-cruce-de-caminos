@@ -150,7 +150,7 @@ func _empezar() -> void:
 	var entra := _entrada()
 	jugador.position = _suelo(entra)
 	jugador._firme = jugador.position
-	var al_cruce := (Vector2.ZERO if mapa == "cruce" else Vector2(0, -60) if mapa in ["umbral", "cumbre"] else Vector2(2, -4)) - entra      # en la Escalera, siempre hacia la cima
+	var al_cruce := (Vector2.ZERO if mapa == "cruce" else Vector2(0, -160) if mapa in ["umbral", "cumbre"] else Vector2(2, -4)) - entra      # en la Escalera, siempre hacia la cima
 	jugador.modelo.rotation.y = atan2(al_cruce.x, al_cruce.y)
 	camara.giro = atan2(-al_cruce.x, -al_cruce.y)
 	jugador.reset_physics_interpolation()
@@ -201,7 +201,7 @@ func _entrada() -> Vector2:
 	if mapa == "cruce" and partida.paso <= Mision.Paso.ESQUIRLA:
 		return jugador.heroe["camino"]
 	if mapa == "umbral" and viene_de == "cruce" and _arriba():
-		return Vector2(0, -46)
+		return Vector2(0, -104)
 	for f in Mapas.TODOS[mapa]["puertas"]:
 		if f["a"] == viene_de or (viene_de in Mapas.TODOS and f["a"] == Mapas.TODOS[viene_de].get("por", "")):
 			return f["llega"]
@@ -653,7 +653,7 @@ func _process(_d: float) -> void:
 		sonido.olas(0.5 * (1.0 - smoothstep(0.3, 2.6, p.y)) if mapa == "claraluz" else 1.0 - clampf((18.0 - p.z) / 55.0, 0.0, 1.0) if Terreno.mar > -INF and not mapa in ["umbral", "cumbre"] else 0.0)
 	var cerca := _cercano()
 	tactil.hay_quien = cerca != null and jugador.vida.viva()
-	tactil.toca = cerca is Punto and cerca.nombre in ["Campana", "Espejo", "Piedra", "Compuerta", "Losa", "Arca", "Rueda", "Mapa", "Hoguera", "Montón de sal", "Prisma", "Prisión", "Pesa", "Brasero", "Almenara", "Hoja", "Cesta", "Tina", "Caña", "Barca", "Vidrio", "Reloj", "Algo en el aire"] or cerca is Sonambulo
+	tactil.toca = cerca is Punto and cerca.nombre in ["Campana", "Espejo", "Piedra", "Compuerta", "Losa", "Arca", "Rueda", "Mapa", "Hoguera", "Montón de sal", "Prisma", "Prisión", "Pesa", "Brasero", "Almenara", "Hoja", "Cesta", "Tina", "Caña", "Barca", "Vidrio", "Reloj", "Algo en el aire", "Torno", "Huella"] or cerca is Sonambulo
 
 ## En vertical o pantalla dividida, botones y letra conservan el tamaño del dedo.
 func _escalar() -> void:

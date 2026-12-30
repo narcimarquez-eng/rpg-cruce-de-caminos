@@ -14,6 +14,7 @@ var hablando := false
 var unido := false
 var parte := 0.42              ## qué parte de su daño hace yendo de compañía
 var lado := 0.0                ## por dónde sigue al jugador, si van varios
+var espera := false            ## se queda donde está aunque el jugador se aleje
 var plantado := Vector3.INF    ## dónde tiene que quedarse, si se le ha mandado a un sitio
 var heroe: Dictionary
 var arma: Dictionary
@@ -58,7 +59,7 @@ func _physics_process(d: float) -> void:
 	if not unido:
 		if a.length() < 6.0:
 			_mirar(a, d)
-	elif a.length() > LEJOS or absf(objetivo.global_position.y - global_position.y) > 7.0:
+	elif not espera and (a.length() > LEJOS or absf(objetivo.global_position.y - global_position.y) > 7.0):
 		_reaparecer()
 	elif plantado != Vector3.INF:
 		var b := _llano(plantado)

@@ -19,7 +19,8 @@ La idea: un cruce tiene cuatro caminos y la historia, cuatro héroes. Cada uno l
 | 15 | Altaguarda pasa a 256 × 256 m, con prólogo de Darian y capítulo III nuevos: la espada entre las tumbas, la barrera, los vecinos dormidos, la llama de las almenaras y los guardias de piedra. Los árboles, rehechos a partir de los GLB originales | Hecho |
 | 16 | Cantalba pasa a 256 × 256 m, con prólogo de Aelis y capítulo IV nuevos: los mirlos colgados, los polluelos en fila, la espesura que se cruza en silencio y el juego de la urraca | Hecho |
 | 17 | Claraluz pasa a 256 × 256 m, con prólogo de Lyra y capítulo V nuevos: soplar vidrio, atrapar luces, mezclar tintes, cruzar el lago en barca y saltar por los nenúfares gigantes | Hecho |
-| 18 | El Valle Quieto pasa a 256 × 256 m, con aldea y barranco: devolver a los vecinos parados lo suyo, poner entero el puente moviendo su tiempo y encender los faroles sin perder de vista a las sombras | Hecho (el cruce, la Escalera y La Cumbre, pendientes de repasar) |
+| 18 | El Valle Quieto pasa a 256 × 256 m, con aldea y barranco: devolver a los vecinos parados lo suyo, poner entero el puente moviendo su tiempo y encender los faroles sin perder de vista a las sombras | Hecho |
+| 19 | La Escalera pasa a 256 × 256 m, el doble de subida: cruzar pisando solo donde pisó Vharek, girar los cruces de piedra y saltar hasta la cima donde casi no se pesa; tres recuerdos de Vharek que ablandan su pelea | Hecho (el cruce y La Cumbre, pendientes de repasar) |
 
 ## El oficio
 Los Doce Guardianes empezaron de aprendices en los gremios, y el héroe sigue sus pasos.
@@ -62,3 +63,4 @@ Los Doce Guardianes empezaron de aprendices en los gremios, y el héroe sigue su
 - Lo nuevo de Cantalba: `entidades/polluelo.gd`, `dormida.gd` y `colgada.gd`; el juego de la urraca, en `nucleo/capitulos/cap_cantalba.gd`; sus piezas: `herramientas/blender/cantalba.py`.
 - Lo nuevo de Claraluz: `entidades/bote.gd`, `hoja_gigante.gd` y `lucero.gd`; el horno, los tintes y lo demás, en `nucleo/capitulos/cap_claraluz.gd`; sus piezas: `herramientas/blender/claraluz.py`. Fotos de lo que solo se ve jugando: `pruebas/fotos_lago.gd`.
 - Lo nuevo del Valle Quieto: `entidades/puente_roto.gd` (el puente y su tiempo) y `acecho.gd` (las umbras que solo se mueven si no se las mira); la aldea parada y los faroles, en `nucleo/capitulos/cap_valle.gd`; sus piezas: `herramientas/blender/valle_quieto.py`.
+- Lo nuevo de la Escalera: `entidades/huellas.gd` (el suelo que enseña el camino), `giro.gd` (los cruces que giran) y las piedras que flotan, en `mundo/escalera.gd`; `Jugador.peso` es cuánto tira de él el suelo. Sus piezas: `herramientas/blender/escalera2.py`.

@@ -212,5 +212,5 @@ func coloso(k: CapCumbre) -> void:
 		for i in k._presos.keys(): k._soltar(i)
 		m.recibir(9999999, p.position)
 	if not p.vida.viva(): p.revivir(p.position)
-	await pasos(260)
+	await pasos(330)
 	ver("se rinde, no se hunde", is_instance_valid(m) and m._ap.current_animation == "Rendido", m._ap.current_animation)

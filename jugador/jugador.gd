@@ -49,6 +49,7 @@ var _quiere_ataque := 0.0
 var _quiere_habilidad := 0.0
 var _cual := 0                 ## qué habilidad ha pedido
 var _grado := ""
+var peso := 1.0                ## cuánto tira de él el suelo: en lo alto de la Escalera, poco
 var _firme := Vector3.ZERO     ## último sitio donde hacía pie, por si acaba en el mar
 var _golpe := 0
 var _g: Dictionary              ## el golpe en curso
@@ -162,7 +163,7 @@ func _physics_process(d: float) -> void:
 				_pasar(Estado.SUELO)
 		Estado.MUERTO:
 			_frenar(d)
-	velocity.y = maxf(velocity.y - GRAVEDAD * d, -30.0)
+	velocity.y = maxf(velocity.y - GRAVEDAD * peso * d, -30.0)
 	move_and_slide()
 	var limite := Terreno.actual.media - 4.0 if Terreno.actual else 60.0
 	position.x = clampf(position.x, -limite, limite)

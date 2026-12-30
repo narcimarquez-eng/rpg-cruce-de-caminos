@@ -26,11 +26,11 @@ func _mecer(t: float) -> void:
 
 # --- La piedra ---
 
-## Cada pieza se dibuja de dos veces, la mitad sur y la norte: menos órdenes que por salas, y la que queda detrás no cuesta.
+## Cada pieza se dibuja en tres veces, según lo al norte que esté: menos órdenes que por salas, y la que queda detrás no cuesta.
 func _muros() -> void:
 	var mitades := {}
 	var pon := func(pieza: String, t: Transform3D):
-		var k := pieza + ("|sur" if t.origin.z > 0.0 else "|norte")
+		var k := pieza + (("|sur" if t.origin.z > 40.0 else "|medio" if t.origin.z > -30.0 else "|norte"))
 		mitades.get_or_add(k, []).append(t)
 	for n in _p["SALAS"]:
 		var s: Array = _p["SALAS"][n]
