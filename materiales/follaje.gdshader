@@ -26,5 +26,5 @@ void fragment() {
 	ROUGHNESS = 0.85;
 	SPECULAR = 0.15;
 	AO = mix(0.6, 1.0, COLOR.g);
-	BACKLIGHT = c.rgb * tinte * 0.5;
+	BACKLIGHT = c.rgb * COLOR.rgb * tinte * 0.75;
 }

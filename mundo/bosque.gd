@@ -1,29 +1,38 @@
 class_name Bosque
 extends Node3D
-## Siembra árboles y rocas. Cada especie se dibuja con pocas órdenes: ramas de cerca, versión ligera
-## a media distancia y silueta a lo lejos; un cuarto grupo, invisible, solo da sombra.
+## Siembra árboles y rocas. Cada especie se dibuja con pocas órdenes: el árbol entero de cerca, dos versiones cada
+## vez más ligeras y una silueta a lo lejos; otro grupo, invisible, solo da sombra. Los que quedan a la espalda de la
+## cámara no se mandan a dibujar. Los modelos salen de herramientas/blender/arboles.py.
 
 const RUTA := "res://assets/modelos/bosque/"
 const ESPECIES := {
-	"abeto": {"tamano": Vector2(11.03, 18.4), "tinte": Color(0.92, 1.0, 0.72), "fuste": 0.42},
-	"liquidambar": {"tamano": Vector2(11.77, 17.34), "tinte": Color(0.86, 0.80, 0.50), "fuste": 0.36},
-	"pino": {"tamano": Vector2(17.86, 13.8), "tinte": Color(0.90, 1.0, 0.70), "fuste": 0.36},
+	"abeto": {"tamano": Vector2(11.3, 19.12), "tinte": Color(0.96, 1.0, 0.86), "fuste": 0.42},
+	"liquidambar": {"tamano": Vector2(11.94, 17.42), "tinte": Color(1, 1, 1), "fuste": 0.36},
+	"pino": {"tamano": Vector2(16.75, 13.42), "tinte": Color(1.3, 1.42, 1.2), "fuste": 0.36},
 }
 const REPARTO := {"cruce": ["liquidambar", "abeto"], "costa": ["pino", "pino"], "sierra": ["abeto", "abeto"], "umbria": ["abeto", "liquidambar"], "vega": ["liquidambar", "abeto"], "valle": ["liquidambar", "liquidambar"]}      ## [en los bordes, dentro]
 const TINTES := {"umbria": {"liquidambar": Color(0.40, 0.84, 0.40)}, "vega": {"liquidambar": Color(1.25, 1.95, 0.30)}, "valle": {"liquidambar": Color(1.02, 1.20, 0.34)}}      ## donde aún no es otoño
-const CERCA := Vector2(9, 13)        ## metros en que se funde el primer nivel con el segundo
-const LEJOS := Vector2(42, 50)
+const CERCA := Vector2(11, 14)       ## metros en que se funde un nivel con el siguiente
+const MEDIO := Vector2(24, 28)
+const LEJOS := Vector2(44, 52)
 const SOMBRA := 60.0
 const MARGEN := 1.5
+const CASILLA := 16.0             ## los árboles se reparten por casillas: se descartan de golpe las que no se ven
+const COPA := 11.0                ## lo que un árbol sobresale de su sitio, con su altura
 
 @export var terreno: Terreno
 @export_enum("cruce", "costa", "sierra", "umbria", "vega", "valle") var reparto := "cruce"
+var solo := []                 ## para mirar un árbol suelto: [especie, sitio]
 var _grupos := []
 var _ultima := Vector3.INF
+var _mira := Vector2.ZERO
 
 func _ready() -> void:
 	# Los árboles cambian de puesto en la lista al repartirse: interpolar mezclaría el sitio de uno con el de otro
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	if solo:
+		_especie(solo[0], [[solo[1], Color.WHITE]])
+		return
 	var r := RandomNumberGenerator.new()
 	r.seed = 20
 	var sitios := {}
@@ -66,16 +75,22 @@ func _especie(nombre: String, lista: Array) -> void:
 	var d: Dictionary = ESPECIES[nombre]
 	var tinte: Color = TINTES.get(reparto, {}).get(nombre, d["tinte"])
 	var esc: Node = load(RUTA + nombre + ".glb").instantiate()
-	var g := {"pos": PackedVector3Array(), "dato": [], "mm": {}}
+	var g := {"casillas": {}, "mm": {}}
 	for s in lista:
 		var t: Transform3D = s[0]
-		g["pos"].append(t.origin)
-		g["dato"].append(PackedFloat32Array([
+		var q := Vector2i((Vector2(t.origin.x, t.origin.z) / CASILLA).floor())
+		if not q in g["casillas"]:
+			g["casillas"][q] = {"pos": PackedVector2Array(), "dato": [], "todo": PackedFloat32Array()}
+		var k: Dictionary = g["casillas"][q]
+		var dato := PackedFloat32Array([
 			t.basis.x.x, t.basis.y.x, t.basis.z.x, t.origin.x, t.basis.x.y, t.basis.y.y, t.basis.z.y, t.origin.y,
-			t.basis.x.z, t.basis.y.z, t.basis.z.z, t.origin.z, s[1].r, s[1].g, s[1].b, 1.0]))
-	var tramos := {"cerca": Vector4(0, 0, CERCA.x, CERCA.y), "lejos": Vector4(CERCA.x, CERCA.y, LEJOS.x, LEJOS.y), "sombra": Vector4(0, 0, 9000, 9001)}
+			t.basis.x.z, t.basis.y.z, t.basis.z.z, t.origin.z, s[1].r, s[1].g, s[1].b, 1.0])
+		k["pos"].append(Vector2(t.origin.x, t.origin.z))
+		k["dato"].append(dato)
+		k["todo"].append_array(dato)
+	var tramos := {"cerca": Vector4(0, 0, CERCA.x, CERCA.y), "medio": Vector4(CERCA.x, CERCA.y, MEDIO.x, MEDIO.y), "lejos": Vector4(MEDIO.x, MEDIO.y, LEJOS.x, LEJOS.y), "sombra": Vector4(0, 0, 9000, 9001)}
 	for nivel in tramos:
-		var malla: Mesh = (esc.find_child(nivel, true, false) as MeshInstance3D).mesh
+		var malla: Mesh = (esc.find_child(nivel, true, false) as MeshInstance3D).mesh.duplicate()
 		for i in malla.get_surface_count():
 			var orig: BaseMaterial3D = malla.surface_get_material(i)
 			var hoja := orig.resource_name == "hojas"
@@ -108,39 +123,70 @@ func _grupo(malla: Mesh, n: int, sombra: bool) -> MultiMesh:
 	mm.visible_instance_count = 0
 	var o := MultiMeshInstance3D.new()
 	o.multimesh = mm
-	o.custom_aabb = AABB(Vector3(-130, -20, -130), Vector3(260, 90, 260))
+	o.custom_aabb = AABB(Vector3(-130, -20, -130), Vector3(260, 90 if solo.is_empty() else 200, 260))
 	o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if sombra else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(o)
 	return mm
 
 func _process(_d: float) -> void:
 	var c := get_viewport().get_camera_3d()
-	if c and c.global_position.distance_to(_ultima) > 1.0:
+	if c == null:
+		return
+	var mira := Vector2(-c.global_basis.z.x, -c.global_basis.z.z).normalized()
+	if c.global_position.distance_to(_ultima) > 1.0 or absf(mira.angle_to(_mira)) > 0.10:
 		_ultima = c.global_position
-		_repartir()
+		_mira = mira
+		var v := get_viewport().get_visible_rect().size
+		var medio := atan(tan(deg_to_rad(c.fov) / 2.0) * maxf(v.x / v.y, 1.0)) + 0.14      # media vista, con lo que puede girar hasta el próximo reparto
+		_repartir(PI if absf(c.global_basis.z.y) > 0.6 else medio)
 
-## Decide qué árboles van en cada nivel según la distancia a la cámara.
-func _repartir() -> void:
+## Decide qué árboles van en cada nivel según la distancia a la cámara, y cuáles quedan fuera de la vista.
+func _repartir(medio := PI) -> void:
+	var aqui := Vector2(_ultima.x, _ultima.z)
 	for g in _grupos:
-		var b := {"cerca": PackedFloat32Array(), "lejos": PackedFloat32Array(), "sombra": PackedFloat32Array(), "silueta": PackedFloat32Array()}
-		var pos: PackedVector3Array = g["pos"]
-		for i in pos.size():
-			var d := Vector2(pos[i].x - _ultima.x, pos[i].z - _ultima.z).length()
-			var f: PackedFloat32Array = g["dato"][i]
-			if d < CERCA.y + MARGEN:
-				b["cerca"].append_array(f)
-			if d > CERCA.x - MARGEN and d < LEJOS.y + MARGEN:
-				b["lejos"].append_array(f)
-			if d < SOMBRA:
-				b["sombra"].append_array(f)
-			if d > LEJOS.x - MARGEN:
-				b["silueta"].append_array(f)
-		for n in b:
-			var mm: MultiMesh = g["mm"][n]
-			var datos: PackedFloat32Array = b[n]
-			mm.visible_instance_count = datos.size() / 16
-			datos.resize(mm.instance_count * 16)
-			mm.buffer = datos
+		var cerca := PackedFloat32Array()
+		var mediano := PackedFloat32Array()
+		var lejos := PackedFloat32Array()
+		var sombra := PackedFloat32Array()
+		var silueta := PackedFloat32Array()
+		for q: Vector2i in g["casillas"]:
+			var a := (Vector2(q) + Vector2(0.5, 0.5)) * CASILLA - aqui
+			var dc := a.length()
+			var r := CASILLA * 0.71
+			var ve := dc < r + COPA or absf(_mira.angle_to(a)) < medio + asin(minf((r + COPA) / dc, 1.0))
+			if not ve and dc - r > SOMBRA:
+				continue
+			var k: Dictionary = g["casillas"][q]
+			if dc - r > SOMBRA:
+				silueta.append_array(k["todo"])
+				continue
+			var pos: PackedVector2Array = k["pos"]
+			var dato: Array = k["dato"]
+			for i in pos.size():
+				var d := pos[i].distance_to(aqui)
+				var f: PackedFloat32Array = dato[i]
+				if d < SOMBRA:
+					sombra.append_array(f)
+				if not ve:
+					continue
+				if d < CERCA.y + MARGEN:
+					cerca.append_array(f)
+				if d > CERCA.x - MARGEN and d < MEDIO.y + MARGEN:
+					mediano.append_array(f)
+				if d > MEDIO.x - MARGEN and d < LEJOS.y + MARGEN:
+					lejos.append_array(f)
+				if d > LEJOS.x - MARGEN:
+					silueta.append_array(f)
+		_mandar(g["mm"]["cerca"], cerca)
+		_mandar(g["mm"]["medio"], mediano)
+		_mandar(g["mm"]["lejos"], lejos)
+		_mandar(g["mm"]["sombra"], sombra)
+		_mandar(g["mm"]["silueta"], silueta)
+
+func _mandar(mm: MultiMesh, datos: PackedFloat32Array) -> void:
+	mm.visible_instance_count = datos.size() / 16
+	datos.resize(mm.instance_count * 16)
+	mm.buffer = datos
 
 func _troncos(sitios: Dictionary) -> void:
 	var s := StaticBody3D.new()

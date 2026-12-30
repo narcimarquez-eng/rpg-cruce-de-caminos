@@ -26,7 +26,7 @@ void fragment() {
 	float s = (UV.x - 0.5) * 1.7;
 	vec3 n = normalize(der * s + fre * 0.6 + vec3(0.0, 0.6, 0.0));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
-	ALBEDO = c.rgb * COLOR.rgb * tinte * 0.6;      // sin sombras propias: se compensa
+	ALBEDO = c.rgb * COLOR.rgb * tinte * 0.75;      // sin sombras propias: se compensa
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.05;
 	BACKLIGHT = c.rgb * tinte * 0.08;

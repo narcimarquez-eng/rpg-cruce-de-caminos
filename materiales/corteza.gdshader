@@ -12,7 +12,7 @@ void vertex() {
 void fragment() {
 	if (oculto(tramo, dist, FRAGCOORD.xy)) discard;
 	vec3 c = texture(corteza, UV).rgb;
-	ALBEDO = c * COLOR.rgb * 0.8;
+	ALBEDO = c * COLOR.rgb;
 	ROUGHNESS = 0.95 - 0.2 * c.g;
 	SPECULAR = 0.2;
 }
