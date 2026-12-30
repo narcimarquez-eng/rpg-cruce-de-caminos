@@ -4,7 +4,7 @@ extends Node3D
 
 const SALIDA := Vector2(3, 10)               ## llega por el camino del sur
 const PUESTO_MAESTRO := Vector2(30.6, -33.4)         ## junto al pozo
-const PUESTO_ORCO := Vector2(-21.6, -43.0)
+const PUESTO_ORCO := Vector2(-35.0, -75.5)
 
 static var directo := false                  ## pruebas y «Volver a empezar»: sin portada
 static var partida: Partida                  ## la que se está jugando
@@ -93,6 +93,7 @@ func _ready() -> void:
 			var t := Proyectil.new(q, Color.WHITE, Vector3.DOWN)
 			t.position = p + Vector3.UP
 			add_child(t)
+			velo.listo.connect(t.queue_free)
 		var e := Esquirla.new(Color.WHITE, self)
 		e.position = p
 		add_child(e)
@@ -101,6 +102,7 @@ func _ready() -> void:
 			var a := Arte.new({"zona": z, "radio": 2.0, "impactos": 1, "durante": 0.1, "colores": [Color.WHITE]}, Color.WHITE)
 			a.position = p
 			add_child(a)
+			velo.listo.connect(a.queue_free)
 		particulas.polvo(p)
 		particulas.chispas(p, Vector3.UP, true)
 		particulas.hojas(p, 1.0))
@@ -158,14 +160,14 @@ func _empezar() -> void:
 	_al_dia()
 	if mapa != "cruce":
 		_leer(Mapas.TODOS[mapa]["lee"])
-	elif partida.paso >= Mision.Paso.VUELVE:
+	elif Mision.tras_drogath(partida.paso):
 		_venir()
 	mision.capitulo = partida.capitulo
 	mision.ronda = ronda()["meta"]
 	_empezada = true
 	mision.poner(partida.paso)
 	cronica.empezar()
-	if orco and partida.paso > Mision.Paso.CAZA:
+	if orco and Mision.tras_drogath(partida.paso):
 		orco.queue_free()
 	camara.make_current()
 	interfaz.visible = true
@@ -174,6 +176,8 @@ func _empezar() -> void:
 	match partida.paso:
 		Mision.Paso.LLEGADA:
 			_lobos()
+			if not Cine.apagado:
+				await rodar(Cruce.LLEGADA)
 			_contar("", jugador.heroe["llega"], interfaz.ayuda)
 		Mision.Paso.ESQUIRLA:
 			_soltar_esquirla(_suelo(jugador.heroe["lobos"]))
@@ -183,9 +187,8 @@ func _empezar() -> void:
 			await rodar(cronica._ahora().escena(partida.paso))
 			_contar("", cronica.llegada(), interfaz.ayuda if Mision.sin_esquirla(partida.paso) else func(): pass)
 		_:
-			if mision.en_trabajo():
-				_reunir(Gremios.TRABAJOS[mision.trabajo()])
-			elif mision.paso == Mision.Paso.RONDA:
+			_al_trabajo()
+			if mision.paso == Mision.Paso.RONDA:
 				_ronda()
 			if viene_de == "":
 				interfaz.ayuda()
@@ -572,13 +575,16 @@ func _trato() -> void:
 			if jugador.habilidades.size() > sabia:
 				interfaz.aviso("Nueva habilidad: " + jugador.habilidades[-1]["nombre"], 2.8)
 			_celebrar()
-			mision.poner(mision.paso + 1)
-			if mision.en_trabajo():
-				_reunir(Gremios.TRABAJOS[mision.trabajo()])
+			mision.poner({Mision.Paso.VUELTA_1: Mision.Paso.TOTEMS, Mision.Paso.VUELTA_2: Mision.Paso.GUARDIA}.get(mision.paso, mision.paso + 1))
 		Mision.Paso.MAESTRIA:
 			mision.ronda = ronda()["meta"]
 			mision.poner(Mision.Paso.RONDA)
 			_ronda()
+
+## Los enemigos del trabajo en marcha. El primero, la carreta, lo lleva CapCruce.
+func _al_trabajo() -> void:
+	if mision.paso in [Mision.Paso.TRABAJO_2, Mision.Paso.TRABAJO_3]:
+		_reunir(Gremios.TRABAJOS[mision.trabajo()])
 
 func _ronda() -> void:
 	var n := partida.oficio.rondas
@@ -610,6 +616,10 @@ func _acabado(t: Dictionary) -> void:
 	else:
 		mision.poner(mision.paso + 1)
 	interfaz.aviso("Trabajo cumplido", 1.8)
+	if "cuenta" in t:
+		await get_tree().create_timer(1.8).timeout
+		if not interfaz.hablando() and mision.paso == Mision.Paso.VUELTA_3:
+			_contar("", t["cuenta"], func(): pass)
 
 func _cierra_dialogo() -> void:
 	tactil.visible = DisplayServer.is_touchscreen_available()
@@ -653,7 +663,7 @@ func _process(_d: float) -> void:
 		sonido.olas(0.5 * (1.0 - smoothstep(0.3, 2.6, p.y)) if mapa == "claraluz" else 1.0 - clampf((18.0 - p.z) / 55.0, 0.0, 1.0) if Terreno.mar > -INF and not mapa in ["umbral", "cumbre"] else 0.0)
 	var cerca := _cercano()
 	tactil.hay_quien = cerca != null and jugador.vida.viva()
-	tactil.toca = cerca is Punto and cerca.nombre in ["Campana", "Espejo", "Piedra", "Compuerta", "Losa", "Arca", "Rueda", "Mapa", "Hoguera", "Montón de sal", "Prisma", "Prisión", "Pesa", "Brasero", "Almenara", "Hoja", "Cesta", "Tina", "Caña", "Barca", "Vidrio", "Reloj", "Algo en el aire", "Torno", "Huella", "Hogaza", "Pincel", "Caracola", "Nido pequeño"] or cerca is Sonambulo
+	tactil.toca = cerca is Punto and cerca.nombre in ["Campana", "Espejo", "Piedra", "Compuerta", "Losa", "Arca", "Rueda", "Mapa", "Hoguera", "Montón de sal", "Prisma", "Prisión", "Pesa", "Brasero", "Almenara", "Hoja", "Cesta", "Tina", "Caña", "Barca", "Vidrio", "Reloj", "Algo en el aire", "Torno", "Huella", "Hogaza", "Pincel", "Caracola", "Nido pequeño", "Cuerda", "Tótem", "Marqués", "Mapa en la mesa"] or cerca is Sonambulo
 
 ## En vertical o pantalla dividida, botones y letra conservan el tamaño del dedo.
 func _escalar() -> void:

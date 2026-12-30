@@ -73,7 +73,7 @@ const CLAVES := {"D": "armadura", "C": "armadura_c", "B": "armadura_b", "A": "ar
 ## `camino`: por dónde llega al cruce. `lobos`: dónde le esperan.
 const DATOS := {
 	"darian": {"nombre": "Darian", "espera": "«El herrero me ha dejado ayudar. Dice que no toque nada. ¿Nos vamos?»", "de": "de Altaguarda", "arma": "espada", "gremio": "Yunque", "alto": 0.92, "voz": 1.0, "vida": 110.0,
-		"camino": Vector2(56, -18.6), "lobos": Vector2(43, -16.2), "color": Color(0.35, 0.75, 1.0),
+		"camino": Vector2(84, -30.8), "lobos": Vector2(43, -16.2), "color": Color(0.35, 0.75, 1.0),
 		"desc": "Una camisa remendada y la espada de Vharek. Su antepasado abrió la grieta; él viene a cerrarla.",
 		"estilo": "Espada. Golpes equilibrados y algo más de vida.",
 		"armadura": {"modelo": "centinela", "nombre": "Centinela de Hierro"},
@@ -99,7 +99,7 @@ const DATOS := {
 		"esquirla": ["Al levantar el cristal, la hierba entera parece sonar.",
 			"«Eras tú. No los asustó nada: bajaron a escucharte.»"]},
 	"zuri": {"nombre": "Zuri", "espera": "«No he robado nada. Casi nada. ¿Hay plan, o improvisamos como siempre?»", "de": "de Calallave", "arma": "hojas", "gremio": "Halcón", "alto": 0.88, "voz": 1.32, "vida": 90.0,
-		"camino": Vector2(18.2, 54.5), "lobos": Vector2(10.4, 37), "color": Color(0.72, 0.40, 1.0),
+		"camino": Vector2(17.4, 78), "lobos": Vector2(10.4, 37), "color": Color(0.72, 0.40, 1.0),
 		"desc": "Robó para pagar una deuda que no acababa nunca. Ahora sabe qué puerta hay que cerrar.",
 		"estilo": "Hojas gemelas. La más rápida; por la espalda hace casi el doble.",
 		"armadura": {"modelo": "corsario", "nombre": "Corsario"},
@@ -112,7 +112,7 @@ const DATOS := {
 		"esquirla": ["Es una piedra violeta que brilla. Un trozo del Sello, el que cerraba la grieta del cielo.",
 			"«Se ha encendido al tocarla. He robado muchas cosas, pero esta me ha elegido ella a mí.»"]},
 	"lyra": {"nombre": "Lyra", "espera": "«Le he arreglado los cristales a la taberna. Ahora la sopa se ve azul. ¿Nos vamos?»", "de": "de Claraluz", "arma": "baston", "gremio": "Velo", "alto": 0.88, "voz": 1.50, "vida": 90.0,
-		"camino": Vector2(-56, 13.8), "lobos": Vector2(-39, 11.8), "color": Color(1.0, 0.72, 0.25),
+		"camino": Vector2(-81, 25.7), "lobos": Vector2(-39, 11.8), "color": Color(1.0, 0.72, 0.25),
 		"desc": "Teje vidrieras en un pueblo que se queda sin color. Falta el que los une a todos.",
 		"estilo": "Bastón. Su magia salta de un enemigo a otro.",
 		"armadura": {"modelo": "herbolario", "nombre": "Herbolario"},

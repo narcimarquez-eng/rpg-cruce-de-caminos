@@ -6,6 +6,10 @@ extends Node
 const PUERTA := 3.0
 const ROMANOS := ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"]
 const AVISOS_DE_PASO := {
+	Mision.Paso.REBANO: "Casilda te espera en su granja, al este",
+	Mision.Paso.TRABAJO_1: "Fabián te espera en el camino del sur",
+	Mision.Paso.TOTEMS: "Los tótems del chamán siguen en pie",
+	Mision.Paso.GUARDIA: "Aldric espera su relevo en el bosque",
 	Mision.Paso.PRO_MADRE: "Tu madre te espera en la plaza",
 	Mision.Paso.PRO_PAGA: "Antes hay que pagar a Varn",
 	Mision.Paso.PRO_PECIO: "Antes necesitas el cuaderno de Varn",
@@ -33,7 +37,7 @@ const AVISOS_DE_PASO := {
 ## Dónde esperan, en el cruce, los héroes que se conocen y no van contigo.
 const ESPERAN := [[Vector2(36.6, -33.2), -0.6], [Vector2(26.8, -33.6), 1.0], [Vector2(35.8, -38.4), -0.8]]
 
-var caps: Array[Capitulo] = [CapCalallave.new(), CapAltaguarda.new(), CapCantalba.new(), CapClaraluz.new(), CapValle.new(), CapUmbral.new(), CapCumbre.new()]
+var caps: Array[Capitulo] = [CapCalallave.new(), CapAltaguarda.new(), CapCantalba.new(), CapClaraluz.new(), CapValle.new(), CapUmbral.new(), CapCumbre.new(), CapCruce.new()]
 var aliado: Aliado             ## el que va con el jugador
 var compania: Array[Aliado] = []        ## en el Valle Quieto, todos los que van con él
 var esperan: Array[Aliado] = []
@@ -67,7 +71,7 @@ func _ahora() -> Capitulo:
 			return k
 	return null
 
-## El del pueblo en el que se está, o null en el cruce.
+## El del mapa en el que se está.
 func _de_aqui() -> Capitulo:
 	for k in caps:
 		if k.mapa == _j.mapa:

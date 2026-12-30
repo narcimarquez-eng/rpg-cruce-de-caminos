@@ -17,7 +17,7 @@ func _initialize() -> void:
 	ver("sin gremio no pasa del nivel 2", o.nivel == 2 and o.en_tope() and o.puntos == 1, "")
 	ver("el maestro espera junto al pozo", j.maestro != null and j._meta() == j.maestro, j.interfaz._meta.text)
 	await hablar()
-	ver("entra en el gremio", o.rango == 1 and j.mision.paso == Mision.Paso.TRABAJO_1 and j.cuadrilla.size() == 3, o.titulo())
+	ver("entra en el gremio", o.rango == 1 and j.mision.paso == Mision.Paso.TRABAJO_1, o.titulo())
 	# Gastar puntos en la hoja
 	j.mandos.oficio.emit()
 	ver("la hoja se abre y pausa", j.hoja.visible and paused and not j.interfaz.visible, "")
@@ -29,7 +29,13 @@ func _initialize() -> void:
 	j.mandos.pausar.emit()
 	ver("y se cierra", not j.hoja.visible and not paused and j.interfaz.visible, "")
 	for i in 3:
-		var t: Dictionary = Gremios.TRABAJOS[i]
+		var t: Dictionary = Gremios.TRABAJOS[i].duplicate()          # lo de antes de cada pelea se prueba en comprobar_cruce
+		if i == 0:
+			t.merge({"donde": Vector2(10.4, 37), "quien": [["saqueador", -1.8, 0.4], ["saqueador", 1.8, -0.6], ["saqueador", 0.2, -3.0]]}, true)
+			j._reunir(t)
+		else:
+			j.mision.poner(Mision.Paso.TRABAJO_1 + i * 2)
+			j._al_trabajo()
 		await acercarse(t["donde"])
 		var s := await pelear(func(): return j.mision.paso != Mision.Paso.TRABAJO_1 + i * 2, true)
 		ver("trabajo %d: %s" % [i + 1, t["nombre"]], j.mision.paso == Mision.Paso.VUELTA_1 + i * 2, "en %.1f s, vida mínima %d de %d, nivel %d" % [s, _minima, p.vida.tope, o.nivel])

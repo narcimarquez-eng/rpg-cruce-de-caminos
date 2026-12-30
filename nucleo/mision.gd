@@ -38,7 +38,9 @@ enum Paso { LLEGADA, ESQUIRLA, INICIO, CAZA, VUELVE, HECHA,
 	# La Escalera ampliada
 	PISADAS, GIROS, PESO,
 	# La Cumbre ampliada
-	ALIENTO, VENTANAS, COSER }
+	ALIENTO, VENTANAS, COSER,
+	# El cruce ampliado: antes de Drogath, del chamán y de Aldric
+	REBANO, TOTEMS, GUARDIA }
 
 const ULTIMO_CAPITULO := 8
 
@@ -48,8 +50,9 @@ const HERRERO := {
 	Paso.INICIO: ["¿Vienes sin ayuda por ese camino? Entonces sabes pelear. Eso que brilla en tu bolsa… no lo enseñes mucho.",
 		"El camino del bosque lleva dos noches cerrado. Lo guarda Drogath, un orco de guerra que bajó de la grieta.",
 		"Líbranos de él y tendrás algo mejor que esa ropa. Me dejaron un encargo a medio pagar.",
-		"Un consejo: antes de golpear levanta el hacha. Ahí es cuando debes esquivar."],
-	Paso.CAZA: ["Sigue el camino del norte, pasado el poste. El orco ronda entre los primeros abetos."],
+		"Pero no vayas todavía. Habla con Casilda, la pastora, en la granja del este. Ella sabe cómo tumbarlo."],
+	Paso.REBANO: ["Casilda vive al este, donde los almiares. Antes de pastora fue leñadora, y conoce ese bosque árbol por árbol."],
+	Paso.CAZA: ["Sigue el camino del norte hasta el fondo del bosque. Allí ha acampado Drogath.", "Un consejo: antes de golpear levanta el hacha. Ahí es cuando debes esquivar."],
 	Paso.VUELVE: ["¿Ha caído Drogath? ¡Mañana volverán a pasar los carros!",
 		"Lo prometido. Es una armadura del Gremio del %s, grado D. La encargó alguien que no volvió a por ella.",
 		"Hay cuatro grados más, y nadie los regala: se ganan. Póntela. Creo que te estaba esperando."],
@@ -59,7 +62,10 @@ const METAS := {
 	Paso.LLEGADA: "Ábrete paso entre los lobos",
 	Paso.ESQUIRLA: "Recoge lo que brilla en la hierba",
 	Paso.INICIO: "Habla con el herrero en la plaza de la aldea",
-	Paso.CAZA: "Derrota al orco del camino del bosque",
+	Paso.REBANO: "Ve a ver a Casilda, la pastora, a su granja",
+	Paso.CAZA: "Vence a Drogath en el camino del bosque. Llévalo hasta los troncos de Casilda",
+	Paso.TOTEMS: "Arranca los tres tótems del camino del oeste",
+	Paso.GUARDIA: "Habla con Aldric en su garita del bosque",
 	Paso.VUELVE: "Vuelve con el herrero",
 	Paso.HECHA: "Habla con %s, junto al pozo",
 	Paso.MAESTRIA: "Pide trabajo en tu gremio, haz recados o viaja por el reino",
@@ -74,6 +80,10 @@ var capitulo := 1
 var ronda := ""                ## qué pide el trabajo que se repite
 const SIGUE := ["He oído lo tuyo con el gremio. Los Doce compraban aquí los clavos, ¿sabes?"]
 var _cayo_antes := false
+
+## Si Drogath ya ha caído. Los pasos nuevos van al final de la lista, aunque pasen antes.
+static func tras_drogath(p: int) -> bool:
+	return p >= Paso.VUELVE and p != Paso.REBANO
 
 ## Si el héroe todavía no tiene su esquirla.
 static func sin_esquirla(p: int) -> bool:
@@ -111,8 +121,12 @@ func lineas(quien: String) -> Array:
 	if quien == Gremios.MAESTROS[gremio]["nombre"]:
 		return _maestro()
 	if quien != "Herrero":
-		return TABERNERO[paso >= Paso.VUELVE]
+		return TABERNERO[tras_drogath(paso)]
 	return HERRERO.get(paso, SIGUE).map(func(t: String): return t % gremio if "%s" in t else t)
+
+## Cuando Casilda ya ha contado lo de los troncos.
+func a_por_drogath() -> void:
+	poner(Paso.VUELVE if _cayo_antes else Paso.CAZA)
 
 func orco_caido() -> void:
 	_cayo_antes = true
@@ -123,7 +137,7 @@ func orco_caido() -> void:
 func conversado() -> bool:
 	match paso:
 		Paso.INICIO:
-			poner(Paso.VUELVE if _cayo_antes else Paso.CAZA)
+			poner(Paso.REBANO)
 		Paso.VUELVE:
 			poner(Paso.HECHA)
 			return true

@@ -16,7 +16,7 @@ func _initialize() -> void:
 	change_scene_to_file("res://nucleo/juego.tscn")
 	await pasos(90)
 	coge()
-	ver("en el cruce, nivel %d" % o.nivel, j.mapa == "cruce" and j.vecinos.size() == 3, j.interfaz._meta.text)
+	ver("en el cruce, nivel %d" % o.nivel, j.mapa == "cruce" and j.vecinos.size() == 5, j.interfaz._meta.text)
 	ver("sin carta el camino está cerrado", not j.cronica.abierta(j.cronica.puertas[0][0]), "")
 	await habla(j.maestro)
 	ver("la carta abre el capítulo II", j.partida.capitulo == 2 and j.mision.paso == Mision.Paso.VIAJE and j._meta() == j.cronica.puertas[0][1], j.interfaz._meta.text)
@@ -204,11 +204,17 @@ func viaja(puerta := 0) -> void:
 	p.position = j._suelo(f["llega"])
 	await pasos(5)
 	var n := 0
-	while current_scene == antes and n < 600:
+	var atasco := 0
+	var previo := Vector3.ZERO
+	while current_scene == antes and n < 1500:
 		var v: Vector2 = f["en"] - Vector2(p.position.x, p.position.z)
-		if not j.cronica._viajando: j.mandos.tactil = v.normalized().rotated(j.camara.giro)
+		if not j.cronica._viajando: j.mandos.tactil = v.normalized().rotated(j.camara.giro + (1.3 if atasco > 0 else 0.0))
 		await process_frame
 		n += 1
+		atasco -= 1
+		if n % 30 == 0 and is_instance_valid(antes) and current_scene == antes:           # rodea lo que se le cruce
+			if atasco < 0 and previo.distance_to(p.position) < 0.8: atasco = 55
+			previo = p.position
 		if not is_instance_valid(antes) or current_scene == null: break
 	await pasos(90)
 	coge()

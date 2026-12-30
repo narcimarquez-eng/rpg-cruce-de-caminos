@@ -9,6 +9,7 @@ static var donde := Vector2.INF        ## dónde se aparece, si no es la entrada
 const SITIOS := {
 	"plaza": {"nombre": "El cruce: la plaza", "mapa": "cruce", "en": Vector2(27, -31)},
 	"bosque": {"nombre": "El cruce: el bosque", "mapa": "cruce", "en": Vector2(-18, -34)},
+	"granja": {"nombre": "El cruce: la granja", "mapa": "cruce", "en": Vector2(56, 22)},
 	"calallave": {"nombre": "Calallave: el puerto", "mapa": "calallave", "en": Vector2(2, 2)},
 	"altaguarda": {"nombre": "Altaguarda: la fortaleza", "mapa": "altaguarda", "en": Vector2(0, 22)},
 	"cantalba": {"nombre": "Cantalba: el Árbol Madre", "mapa": "cantalba", "en": Vector2(3, 3)},

@@ -15,7 +15,7 @@ const GRAN_MISION := "Cerrar la grieta del cielo. Por ella bajan los monstruos, 
 const PLAN := "Ayuda a los cuatro pueblos, reúne a los otros tres héroes, repara los tres Sellos y sube por la grieta a convencer al Coloso de que lo devuelva todo."
 ## Un capítulo por fila: dónde, qué hay que hacer allí y cómo queda cuando se ha hecho.
 const CAPITULOS := [
-	["El cruce de caminos", "Vence a Drogath, el orco que cierra el camino, y aprende un oficio en tu gremio.", "Venciste a Drogath, entraste en el gremio y aprendiste a usar tu esquirla del Sello."],
+	["El cruce de caminos", "Vence a Drogath, el orco que cierra el camino, y gánate un sitio en tu gremio con tres trabajos.", "Venciste a Drogath, entraste en el gremio y aprendiste a usar tu esquirla del Sello."],
 	["Calallave", "Varn, un prestamista, le quita a la gente la voz, la risa y los recuerdos. Consigue tres llaves y abre su caja.", "Abriste la caja de Varn, y cada vecino recuperó lo suyo."],
 	["Altaguarda", "Los guardias llevan cien años en su puesto y no dejan salir a nadie. Hay que relevarlos.", "Relevaste a la guardia, y el pueblo volvió a abrir sus puertas."],
 	["Cantalba", "Una flauta se ha llevado la voz de los pájaros y a un niño, Ivo. Junta las tres partes de la canción que abre el Árbol Madre.", "Encontraste la flauta, y volvieron las canciones."],
@@ -36,10 +36,13 @@ const PORQUES := {
 	Mision.Paso.LLEGADA: "Unos lobos cortan el camino. Vienen huyendo de la grieta.",
 	Mision.Paso.ESQUIRLA: "Los lobos guardaban algo que brilla. Podría ser un trozo del Sello.",
 	Mision.Paso.INICIO: "El herrero conoce a todo el mundo en el cruce y sabe quién necesita ayuda.",
+	Mision.Paso.REBANO: "Casilda sabe cómo tumbar a Drogath. Los lobos le han espantado las ovejas, y sin ellas no piensa en otra cosa.",
 	Mision.Paso.CAZA: "Drogath, el jefe de los orcos, cierra el camino del bosque. Si no cae, atacará la aldea.",
 	Mision.Paso.VUELVE: "El herrero prometió una armadura a quien venciera a Drogath.",
 	Mision.Paso.HECHA: "El gremio entrenó a los doce Guardianes. Allí te enseñarán a usar tu esquirla.",
-	Mision.Paso.TRABAJO_1: "Es tu primer trabajo del gremio. Con cada uno aprendes a usar mejor tu esquirla.",
+	Mision.Paso.TRABAJO_1: "Fabián trae la comida del pueblo. Es tu primer trabajo del gremio, y con cada uno aprendes a usar mejor tu esquirla.",
+	Mision.Paso.TOTEMS: "Los tótems protegen al chamán que llama a los monstruos. Hay que arrancarlos para llegar hasta él.",
+	Mision.Paso.GUARDIA: "Aldric murió hace cien años y sigue de guardia. Solo se irá si alguien le demuestra que el camino queda en buenas manos.",
 	Mision.Paso.TRABAJO_2: "Un chamán llama a los monstruos que bajan de la grieta. Mientras siga, vendrán más.",
 	Mision.Paso.TRABAJO_3: "Aldric peleó junto a los Guardianes y murió, pero no lo sabe. Vencerlo es dejarlo descansar, y es tu examen.",
 	Mision.Paso.MAESTRIA: "Tu gremio recibe cartas de los pueblos que necesitan ayuda. Cada carta abre un capítulo.",

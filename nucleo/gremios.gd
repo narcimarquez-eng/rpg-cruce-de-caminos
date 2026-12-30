@@ -30,21 +30,23 @@ const MAESTROS := {
 
 ## `quien`: enemigo y dónde se pone respecto a `donde`. `pide`: lo que dice el maestro al encargarlo.
 const TRABAJOS := [
-	{"nombre": "Saqueadores en el camino", "donde": Vector2(10.4, 37), "exp": 60,
+	{"nombre": "La carreta de Fabián", "donde": Vector2(18.6, 63), "exp": 60,
 		"quien": [["saqueador", -1.8, 0.4], ["saqueador", 1.8, -0.6], ["saqueador", 0.2, -3.0]],
-		"meta": "Echa a los saqueadores del camino del sur",
-		"pide": ["Primer trabajo: han bajado tres saqueadores del Umbral y cobran por pasar por el camino del sur. Échalos.",
+		"meta": "Ve a por la carreta de Fabián, en el camino del sur",
+		"pide": ["Primer trabajo: Fabián, el carretero, está parado en el camino del sur. Hay saqueadores y no se atreve a seguir.",
+			"Acompáñalo hasta aquí. Trae la comida de todo el pueblo.",
 			"Cada pelea te enseña algo. Mira tu Oficio, arriba a la derecha, y decide en qué quieres mejorar."]},
-	{"nombre": "El que llama a los otros", "donde": Vector2(-39, 11.8), "exp": 90,
+	{"nombre": "El que llama a los otros", "donde": Vector2(-80, 25.4), "exp": 90,
 		"quien": [["chaman", 0.0, 0.0], ["saqueador", 2.4, 1.6], ["saqueador", 2.0, -2.0]],
 		"meta": "Acaba con el chamán del camino del oeste",
-		"pide": ["Los saqueadores no vinieron solos. Un chamán los llama desde el camino del oeste, junto a las lomas.",
-			"Lanza fuego frío desde lejos. No te quedes en línea recta, y llega hasta él."]},
+		"pide": ["Los saqueadores no vinieron solos: los llama un chamán, en el camino del oeste. Lo protegen tres tótems.",
+			"De cada tótem sale una llama que da vueltas a ras de suelo. Salta cuando llegue, acércate y arráncalo.",
+			"Sin tótems, el chamán tendrá que salir. Lanza fuego frío: no te quedes en línea recta."]},
 	{"nombre": "El caballero sin guerra", "donde": Vector2(-17.6, -37.2), "exp": 140,
-		"quien": [["aldric", 0.0, 0.0]],
+		"quien": [["aldric", 0.0, 0.0]], "cuenta": ["«Buen golpe… Entonces, ¿ya no hace falta que vigile?»", "Aldric deja la lanza en la garita, se quita el yelmo y mira el camino. Está vacío. Está tranquilo.", "«Relevo hecho. Dile a tu gremio que el camino es tuyo.» Y se va como se va la niebla."],
 		"meta": "Da descanso a Aldric en el bosque",
 		"pide": ["Queda el examen. Aldric peleó junto a los Doce y volvió para guardar el camino del bosque. No sabe que ha muerto.",
-			"Tiene que caer ante alguien del oficio. Cuando el suelo se encienda a su alrededor, sal del círculo."]},
+			"Lleva cien años esperando a que alguien le haga el relevo. Ve a su garita y hazlo bien."]},
 ]
 const ESPERA := ["El trabajo sigue ahí fuera. Yo no me muevo de aquí."]
 const LIBRE := ["El valle no se queda limpio solo. Hay trabajo para quien tiene oficio."]

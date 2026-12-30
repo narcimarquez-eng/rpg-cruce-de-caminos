@@ -7,6 +7,10 @@
 | Varn, cobradora, rata de la Caja y deudor ahogado | *Crónicas del Umbral Roto* (`Mundos-2.0`), hechos en `Enemigos-juveniles-` | Repositorio propio, sin licencia declarada |
 | Malrec, guardia firme, can y gárgola de la Guarda | *Crónicas del Umbral Roto*, hechos en `Enemigos-juveniles-` | Repositorio propio, sin licencia declarada |
 | Rodrigo, Justa y Sancho (`mercader`, `hortelana`, `guardia`) | `Mundos-2.0` | Repositorio propio, sin licencia declarada |
+| Casilda y Fabián (`hortelana`, `carretero`), con la ropa reteñida | `Mundos-2.0` | Repositorio propio, sin licencia declarada |
+| Oveja y burro | `animaJS`, tomados de `Mundos-2.0` | MIT (texto en `assets/modelos/animales`) |
+| Troncos, tótem, garita, carreta, almiar, espantapájaros y cancela del cruce | Modelados con Blender (`herramientas/blender/cruce2.py`) para este juego | — |
+| Balidos, rebuzno, tambor y troncos | Hechos con `herramientas/sonidos_cruce.py` para este juego | — |
 | Silvan, Dionea carnívora y ciempiés de las raíces (`silvan`, `dionae`, `sthenos`) | `Enemigos-juveniles-` | Repositorio propio, sin licencia declarada |
 | Cuervo y urogallo sin canto (`demonio_cuervo`, `demonio_urogallo`) | `enemigos-demonios` | Repositorio propio, sin licencia declarada |
 | Oriana, Ivo, Maruxa y Breixo (`tejedora`, `mozo`, `panadera`, `herrero`), con la ropa reteñida | `Mundos-2.0` | Repositorio propio, sin licencia declarada |

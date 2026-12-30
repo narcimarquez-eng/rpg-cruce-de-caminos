@@ -19,7 +19,8 @@ func _initialize() -> void:
 	await pasos(10)
 	ver("aparece el botón de hablar", j.tactil.hay_quien, "")
 	await charla()
-	ver("el herrero da el encargo", j.mision.paso == Mision.Paso.CAZA, j.interfaz._meta.text)
+	ver("el herrero da el encargo", j.mision.paso == Mision.Paso.REBANO, j.interfaz._meta.text)
+	j.mision.a_por_drogath()
 	j.mandos.tactil = Vector2(0, -1)
 	var a := p.position
 	await pasos(30)

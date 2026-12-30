@@ -5,11 +5,11 @@ class_name Mapas
 ## `vecinos`: modelo, nombre, sitio, hacia dónde mira. `puertas`: dónde está, a qué mapa lleva y dónde se aparece al venir de él; `desde`, qué capítulo la abre. `lee`: modelos que se cargan al entrar.
 const TODOS := {
 	"cruce": {"nombre": "El cruce", "escena": "res://mundo/cruce.tscn", "salida": Vector2(3, 10), "muestra": "lobo",
-		"paradas": [[Vector2(3, 10), 0], [Vector2(3, 10), 180], [Vector2(33, -33), 0], [Vector2(33, -33), 180], [Vector2(-18, -34), 20], [Vector2(-18, -34), 200]],
-		"vecinos": [["herrero", "Herrero", Vector2(29.6, -38.2), 0.5], ["tabernero", "Tabernero", Vector2(34.7, -41.7), -0.2]],
-		"puertas": [{"a": "calallave", "en": Vector2(19.0, 60.0), "llega": Vector2(18.2, 53.5)}, {"a": "altaguarda", "desde": 3, "en": Vector2(60.0, -20.4), "llega": Vector2(53.0, -17.2)},
-			{"a": "cantalba", "desde": 4, "en": Vector2(-24.3, -60.0), "llega": Vector2(-22.6, -52.6)},
-			{"a": "claraluz", "desde": 5, "en": Vector2(-60.0, 14.3), "llega": Vector2(-53.0, 14.0)},
+		"paradas": [[Vector2(3, 10), 0], [Vector2(3, 10), 180], [Vector2(33, -33), 0], [Vector2(33, -33), 180], [Vector2(-18, -34), 20], [Vector2(-18, -34), 200], [Vector2(48, 14), 40], [Vector2(18, 60), 180], [Vector2(-34, -72), 210], [Vector2(-72, 20), 270]],
+		"vecinos": [["herrero", "Herrero", Vector2(29.6, -38.2), 0.5], ["tabernero", "Tabernero", Vector2(34.7, -41.7), -0.2], ["casilda", "Casilda", Vector2(47.6, 12.6), 0.9]],
+		"puertas": [{"a": "calallave", "en": Vector2(27.0, 111.0), "llega": Vector2(18.2, 53.5)}, {"a": "altaguarda", "desde": 3, "en": Vector2(111.0, -33.6), "llega": Vector2(53.0, -17.2)},
+			{"a": "cantalba", "desde": 4, "en": Vector2(-43.2, -111.0), "llega": Vector2(-22.6, -52.6)},
+			{"a": "claraluz", "desde": 5, "en": Vector2(-111.0, 28.1), "llega": Vector2(-53.0, 14.0)},
 			{"a": "valle", "desde": 6, "cerrada": "El arco está dormido", "en": Vector2(-10.0, 22.0), "llega": Vector2(-12.4, 15.4)},
 			{"a": "umbral", "desde": 7, "cerrada": "Aquí el aire tiembla un poco", "en": Vector2(-26.0, 24.0), "llega": Vector2(-23.0, 18.6)}]},
 	"calallave": {"nombre": "Calallave", "escena": "res://mundo/calallave.tscn", "lee": ["rata", "ahogado", "varn", "cobradora"], "salida": Vector2(2.4, -16), "muestra": "rata",

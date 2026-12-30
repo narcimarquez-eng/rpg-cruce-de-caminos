@@ -60,11 +60,11 @@ func _initialize() -> void:
 	ver("no atraviesa el suelo", peor > -0.15, "%.3f m" % peor)
 	ver("la cámara no entra en el suelo", cam > 0.05, "mínimo %.2f m" % cam)
 	ver("no se despega al bajar cuestas", volando < 40, "%d fotogramas %s" % [volando, donde])
-	p.position = Vector3(59, 0, 0); p.position.y = suelo() + 0.1
+	p.position = Vector3(119, 0, 0); p.position.y = suelo() + 0.1
 	j.camara.giro = -PI / 2
 	j.mandos.tactil = Vector2(0, -1)
 	await pasos(90)
-	ver("no sale del mapa", p.position.x <= 60.0, "x %.1f" % p.position.x)
+	ver("no sale del mapa", p.position.x > 121.0 and p.position.x <= 126.0, "x %.1f" % p.position.x)
 	await ir(Vector2(33, -40.5), Vector2(33, -48), 150)
 	ver("la taberna le cierra el paso", p.position.z > -44.0, "z %.1f" % p.position.z)
 	for tramo in [[Vector2(1, 1), Vector2(9, -5)], [Vector2(9, -5), Vector2(20, -7)], [Vector2(20, -7), Vector2(34, -15)], [Vector2(34, -15), Vector2(32, -21)], [Vector2(32, -21), Vector2(33.5, -32)], [Vector2(-10, -22), Vector2(-21, -36)], [Vector2(-21, -36), Vector2(-23, -56)], [Vector2(-10, -22), Vector2(-3.4, -29.6)]]:
