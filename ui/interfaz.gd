@@ -78,6 +78,9 @@ func _ready() -> void:
 	_estrechar.call_deferred()
 	_aviso.set_anchors_and_offsets_preset(Control.PRESET_HCENTER_WIDE)
 	_aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_aviso.offset_left += 170
+	_aviso.offset_right -= 170
 	_aviso.offset_top -= 190
 	_aviso.offset_bottom -= 190
 	_aviso.modulate.a = 0.0
@@ -141,6 +144,7 @@ func aviso(t: String, dura := 2.0) -> void:
 
 func _avisar() -> void:
 	_aviso.text = _avisos[0][0]
+	_aviso.add_theme_font_size_override("font_size", 46 if _aviso.text.length() < 40 else 31)      # los largos, más pequeños y en varias líneas
 	var w := create_tween()
 	w.tween_property(_aviso, "modulate:a", 1.0, 0.3)
 	w.tween_interval(_avisos[0][1])

@@ -4,8 +4,13 @@ extends "res://pruebas/comprobar_altaguarda.gd"
 func _initialize() -> void:
 	quien = OS.get_cmdline_user_args()[0]
 	seed(int(OS.get_cmdline_user_args()[1]) if OS.get_cmdline_user_args().size() > 1 else 5)
-	if quien == "aelis":
+	var parte := int(OS.get_cmdline_user_args()[2]) if OS.get_cmdline_user_args().size() > 2 else 0      # 1: solo el prólogo; 2: solo el capítulo
+	if quien == "aelis" and parte != 2:
 		await prologo()
+		if parte == 1:
+			print(quien, "  TODO BIEN" if mal == 0 else "  %d FALLOS" % mal)
+			quit(mal)
+			return
 	Juego.partida = Partida.nueva(quien, Mision.Paso.MAESTRIA, false)
 	var q := Juego.partida
 	q.grado = "C"
@@ -32,11 +37,17 @@ func _initialize() -> void:
 	await habla(j.vecino("Breixo"))
 	await habla(j.vecino("Maruxa"))
 	await habla(j.vecino("Oriana"))
-	ver("Oriana manda seguir la flauta", j.mision.paso == Mision.Paso.JAULAS and j._meta().nombre == "Jaula", j.interfaz._meta.text)
-	await jaulas(true)
+	var k: CapCantalba = j.cronica.caps[2]
+	ver("Oriana manda a por los polluelos", j.mision.paso == Mision.Paso.POLLUELOS and k._pollos.size() == 3 and j._meta() in k._pollos, j.interfaz._meta.text)
+	await polluelos(k)
+	await leer()
 	ver("salen los pájaros sin canto", j.mision.paso == Mision.Paso.BANDADA and j.cuadrilla.size() == 3, j.interfaz._meta.text)
-	await combate(Mision.Paso.RAICES, "pájaros")
+	await combate(Mision.Paso.ESPESURA, "pájaros")
 	ver("y se van volando", j.cuadrilla.all(func(e): return not is_instance_valid(e) or not e.vivo()), "")
+	await leer()
+	await espesura(k)
+	await urraca(k)
+	ver("la canción está entera", j.mision.paso == Mision.Paso.RAICES, j.interfaz._meta.text)
 	# Las raíces cierran la hondonada, y no se entra trepando
 	p.position = j._suelo(Vector2(-4, -5))
 	await anda([Vector2(-7, -9.6), Vector2(-11, -15)])
@@ -49,7 +60,6 @@ func _initialize() -> void:
 	ver("alguien espera junto a las campanas", nuevo != null and j._meta() == nuevo, "")
 	await habla(nuevo)
 	ver("se une: ya son cuatro", j.cronica.aliado == nuevo and j.partida.conocidos.size() == 3 and j.mision.paso == Mision.Paso.CAMPANAS, nuevo.nombre)
-	var k: CapCantalba = j.cronica.caps[2]
 	await campana(0)
 	ver("sin escuchar no vale", k._van == 0 and k.pregunta.is_empty(), "")
 	await habla(k._llamado("Las raíces"), 1.6)
@@ -83,6 +93,7 @@ func _initialize() -> void:
 	await combate(Mision.Paso.FLAUTA, "Silvan", false)
 	ver("tocó la flauta", j.cuadrilla.size() == 3, "")
 	await habla(j._meta(), 1.6)
+	await leer()
 	await pasos(330)
 	ver("vuelven los pájaros", j.mision.paso == Mision.Paso.MIRLO and j.mundo.get_node("ArbolMadre")._bandada != null and j.sonido._ambiente.stream.resource_path.ends_with("ambiente.ogg") and j.vecino("Ivo") != null, j.interfaz._meta.text)
 	await habla(j.vecino("Oriana"))
@@ -130,6 +141,69 @@ func campana(i: int) -> void:
 	j.mandos.hablar.emit()
 	await pasos(6)
 
+## La fila de verdad: se los llama y se vuelve andando con ellos; si se corre, se quedan atrás.
+func polluelos(k: CapCantalba) -> void:
+	await palpa(k._pollos[0], 1.4)
+	ver("el primero sigue", k._pollos[0].sigue == p and not k._pollos[0].activo, k._pollos[0].nombre)
+	await anda([Vector2(18, 50), Vector2(6.4, 57)])
+	ver("y no se pierde a buen paso", not k._pollos[0].espera, "a %.1f m" % k._pollos[0].position.distance_to(p.position))
+	await toca_aqui(k._pollos[1])
+	await anda([Vector2(-10, 53), Vector2(-12.2, 51.6)])
+	await toca_aqui(k._pollos[2])
+	ver("van en fila", k._pollos[2].sigue == k._pollos[1] and k._pollos[1].sigue == k._pollos[0], "")
+	p.position = j._suelo(Vector2(20, 12))
+	await pasos(4)
+	ver("lejos se paran", k._pollos.all(func(o): return o.espera) and j._meta() in k._pollos, "")
+	p.position = k._pollos[0].position + Vector3(0.8, 0.1, 0)
+	await pasos(4)
+	await anda([Vector2(-10, 53), Vector2(6, 56), Vector2(18, 50), Vector2(23, 38), Vector2(18, 26)], 0.72)
+	ver("la fila aguanta la vuelta", k._pollos.all(func(o): return not o.espera), "")
+	await anda([Vector2(24, 13), Vector2(21.6, 6.6)], 0.72)
+	await pasos(260)
+	ver("los tres en casa", k._pollos.all(func(o): return o.en_casa), "")
+
+func toca_aqui(n: Punto) -> void:
+	await pasos(4)
+	ver("alcanza a " + n.nombre, j._cercano() == n, "a %.1f m" % p.position.distance_to(n.position))
+	j.mandos.hablar.emit()
+	await pasos(4)
+
+const SENDA := [Vector2(52, -10), Vector2(54, -16), Vector2(54.4, -22), Vector2(52.6, -28), Vector2(51.2, -34), Vector2(52, -40), Vector2(54, -46), Vector2(56, -52), Vector2(58, -58), Vector2(58, -61.6)]
+func espesura(k: CapCantalba) -> void:
+	ver("nueve plantas duermen", k._duermen.size() == 9 and j._meta().nombre == "El atril", j.interfaz._meta.text)
+	for a in j.cronica.compania: a.set_physics_process(false)
+	p.position = j._suelo(Vector2(51, -4))
+	await anda(SENDA, 0.5)
+	ver("despacio se cruza sin despertar a nadie", k._duermen.size() == 9 and p.position.distance_to(j._suelo(Cantalba.ATRIL)) < 4.0, "%d dormidas, %s" % [k._duermen.size(), p.position])
+	p.position = j._suelo(Vector2(51, -4))
+	await anda(SENDA.slice(0, 4))
+	ver("corriendo se despiertan", k._duermen.size() < 9 and not j._rivales.is_empty(), "%d dormidas" % k._duermen.size())
+	for e in j._rivales.duplicate(): e.recibir(99999, p.position)
+	await pasos(130)
+	for a in j.cronica.compania: a.set_physics_process(true)
+	await habla(k._llamado("El atril"), 1.6)
+	ver("falta media hoja", j.mision.paso == Mision.Paso.URRACA and k._duermen.is_empty(), j.interfaz._meta.text)
+
+func urraca(k: CapCantalba) -> void:
+	p.position = j._suelo(Vector2(47, 28))
+	await anda([Vector2(55, 42), Vector2(61, 52), Vector2(62, 55.4)])
+	ver("al árbol de la urraca se llega andando", p.position.distance_to(k._urraca.position) < 9.0, str(p.position))
+	await habla(k._urraca, 1.6)
+	var hasta := func():
+		for i in 900:
+			if k._cestas[0].activo: break
+			await pasos(1)
+	await hasta.call()
+	ver("las cestas se paran en su sitio", k._cestas.all(func(q): return Cantalba.CESTAS.any(func(s): return Vector2(q.position.x, q.position.z).distance_to(s) < 0.05)), "")
+	await palpa(k._cestas[(k._hoja + 1) % 3], 1.0)
+	ver("si se falla, se repite", k._jugada == 0 and not k._cestas[0].activo, "")
+	for i in 3:
+		await hasta.call()
+		await palpa(k._cestas[k._hoja], 1.0)
+		ver("ronda %d ganada" % (i + 1), k._jugada == i + 1, "")
+	await pasos(140)
+	await leer()
+
 func jaulas(andando: bool) -> void:
 	for i in 3:
 		var n: Punto = j.cronica._de_aqui().sin_leer("Jaula")
@@ -150,9 +224,37 @@ func prologo() -> void:
 	await leer()
 	await habla(j.vecino("Oriana"))
 	await jaulas(false)
-	ver("la atacan", j.mision.paso == Mision.Paso.AE_PELEA and j.cuadrilla.size() == 2, j.interfaz._meta.text)
-	await combate(Mision.Paso.AE_SALIDA, "prólogo")
 	await leer()
+	ver("la atacan", j.mision.paso == Mision.Paso.AE_PELEA and j.cuadrilla.size() == 2, j.interfaz._meta.text)
+	await combate(Mision.Paso.AE_REDES, "prólogo")
+	await leer()
+	var k: CapCantalba = j.cronica.caps[2]
+	p.position = j._suelo(Vector2(-38, 14))
+	await anda([Vector2(-52, 14), Vector2(-64, 9), Vector2(-72, 8)])
+	ver("a las jaulas colgadas se llega andando", p.position.x < -70.0, str(p.position))
+	p.modelo.rotation.y = 0.0
+	p.position = j._suelo(Vector2(-73, 9))
+	j.camara.giro = 0.0
+	for i in 3:
+		var g: Colgada = k._cuelgan[i]
+		var a := g.blanco() - p.position
+		if i == 0:
+			p.modelo.rotation.y = atan2(a.x, a.z) + PI
+			await pasos(3)
+			j.mandos.atacar.emit()
+			await pasos(110)
+			ver("de espaldas no se acierta", not k._cuelgan.all(func(o): return o.suelta) and not g.suelta, "")
+		for w in 3:
+			if g.suelta: break
+			p.modelo.rotation.y = atan2(a.x, a.z)
+			await pasos(3)
+			j.mandos.atacar.emit()
+			await pasos(110)
+		ver("la flecha corta la cuerda %d" % (i + 1), g.suelta, "a %.1f m" % a.length())
+	await pasos(130)
+	await leer()
+	ver("los mirlos van con ella", j.mision.paso == Mision.Paso.AE_ADIOS and j._meta() == j.vecino("Oriana"), j.interfaz._meta.text)
+	await habla(j.vecino("Oriana"))
 	ver("sale hacia el cruce", j.mision.paso == Mision.Paso.AE_SALIDA and j.cronica.abierta(j.cronica.puertas[0][0]), j.interfaz._meta.text)
 	await viaja()
 	ver("y llega como los demás", j.mapa == "cruce" and j.mision.paso == Mision.Paso.LLEGADA and j.lobos.size() == 2, str(p.position))

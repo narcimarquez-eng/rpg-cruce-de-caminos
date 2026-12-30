@@ -201,12 +201,12 @@ func palpa(n: Punto, dist := 1.5) -> void:
 	await pasos(5)
 	await leer()
 
-func anda(ruta: Array) -> void:
+func anda(ruta: Array, brio := 1.0) -> void:
 	for q: Vector2 in ruta:
-		for i in 420:
+		for i in int(420 / brio):
 			var v := q - Vector2(p.position.x, p.position.z)
 			if v.length() < 0.8: break
-			j.mandos.tactil = v.normalized().rotated(j.camara.giro)
+			j.mandos.tactil = v.normalized().rotated(j.camara.giro) * brio
 			await pasos(1)
 	j.mandos.tactil = Vector2.ZERO
 	await pasos(10)

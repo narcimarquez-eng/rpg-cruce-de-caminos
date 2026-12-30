@@ -267,9 +267,13 @@ func rodar(planos: Array) -> void:
 	mandos.bloqueado = true
 	tactil.soltar()
 	interfaz.visible = false
-	for l in get_tree().get_nodes_in_group("senas"): l.modulate.a = 0.0
+	for l in get_tree().get_nodes_in_group("senas"):
+		l.modulate.a = 0.0
+		l.outline_modulate.a = 0.0
 	await cine.rodar(planos)
-	for l in get_tree().get_nodes_in_group("senas"): l.modulate.a = 1.0
+	for l in get_tree().get_nodes_in_group("senas"):
+		l.modulate.a = 1.0
+		l.outline_modulate.a = 1.0
 	interfaz.visible = true
 	mandos.bloqueado = false
 

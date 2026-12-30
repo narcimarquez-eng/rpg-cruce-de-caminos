@@ -153,3 +153,19 @@ func sin_leer(nombre: String) -> Node3D:
 		if n.nombre == nombre and not n.has_meta("leido"):
 			return n
 	return null
+
+## Una hoja de papel que se ve de lejos.
+func papel() -> Node3D:
+	var o := MeshInstance3D.new()
+	var m := PlaneMesh.new()
+	m.size = Vector2(0.42, 0.56)
+	var t := StandardMaterial3D.new()
+	t.albedo_color = Color(0.93, 0.84, 0.62)
+	t.emission_enabled = true
+	t.emission = Color(1.0, 0.8, 0.45)
+	t.emission_energy_multiplier = 0.35
+	m.material = t
+	o.mesh = m
+	o.position.y = 1.04
+	o.rotation.y = 0.4
+	return o

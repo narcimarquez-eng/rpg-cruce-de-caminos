@@ -112,6 +112,21 @@ static func _crear(nombre: String, metros: bool) -> Material:
 			m.roughness = 0.32
 		"cuero":
 			m.albedo_color = Color(0.20, 0.12, 0.07)
+		"mimbre":
+			m.albedo_color = Color(0.52, 0.36, 0.19)
+		"pluma_negra":
+			m.albedo_color = Color(0.045, 0.045, 0.06)
+			m.roughness = 0.45
+		"pluma_blanca":
+			m.albedo_color = Color(0.86, 0.85, 0.82)
+		"pluma_azul":
+			m.albedo_color = Color(0.05, 0.22, 0.52)
+			m.roughness = 0.4
+		"pluma_pollo":
+			m.albedo_color = Color(0.95, 0.70, 0.22)
+		"pico":
+			m.albedo_color = Color(0.90, 0.42, 0.08)
+			m.roughness = 0.5
 		"papel":
 			m.albedo_color = Color(0.86, 0.80, 0.66)
 		"red":

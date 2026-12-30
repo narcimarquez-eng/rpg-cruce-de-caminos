@@ -10,6 +10,7 @@
 [node name="Terreno" type="Node3D" parent="."]
 script = ExtResource("1")
 carpeta = "res://assets/terreno/cantalba"
+lado = 256.0
 [node name="Entorno" type="Node3D" parent="."]
 script = ExtResource("2")
 giro = 75.0
@@ -19,7 +20,7 @@ sol_energia = 1.45
 sol_color = Color(1, 0.88, 0.66, 1)
 cielo = 0.6
 niebla = Color(0.5, 0.62, 0.56, 1)
-niebla_densidad = 0.0115
+niebla_densidad = 0.0085
 [node name="Aldea" type="Node3D" parent="." node_paths=PackedStringArray("terreno")]
 script = ExtResource("3")
 plano = ExtResource("6")

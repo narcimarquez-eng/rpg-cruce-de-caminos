@@ -18,7 +18,7 @@ const CAPITULOS := [
 	["El cruce de caminos", "Vence a Drogath, el orco que cierra el camino, y aprende un oficio en tu gremio.", "Venciste a Drogath, entraste en el gremio y aprendiste a usar tu esquirla del Sello."],
 	["Calallave", "Varn, un prestamista, le quita a la gente la voz, la risa y los recuerdos. Consigue tres llaves y abre su caja.", "Abriste la caja de Varn, y cada vecino recuperó lo suyo."],
 	["Altaguarda", "Los guardias llevan cien años en su puesto y no dejan salir a nadie. Hay que relevarlos.", "Relevaste a la guardia, y el pueblo volvió a abrir sus puertas."],
-	["Cantalba", "Una flauta se ha llevado la voz de los pájaros y de un niño, Ivo. Hay que encontrarla bajo el Árbol Madre.", "Encontraste la flauta, y volvieron las canciones."],
+	["Cantalba", "Una flauta se ha llevado la voz de los pájaros y a un niño, Ivo. Junta las tres partes de la canción que abre el Árbol Madre.", "Encontraste la flauta, y volvieron las canciones."],
 	["Claraluz", "Algo se bebe los colores desde el fondo del lago. Hay que rehacer el rosetón de la ermita.", "Rehiciste el rosetón, y volvieron los colores."],
 	["El Valle Quieto", "Repara los tres Sellos con los otros tres héroes. Allí el tiempo se ha parado.", "Reparaste los tres Sellos, y el valle despertó."],
 	["La Escalera", "Entra en la grieta y busca a Vharek, el Guardián que la abrió.", "Encontraste a Vharek, y por fin descansó. Te dejó su broche para llegar a la cumbre."],
@@ -28,7 +28,7 @@ const CAPITULOS := [
 const YO := {
 	"zuri": "Eres Zuri, de Calallave. Varn le quitó la voz a tu madre por una deuda, y tú dibujaste los mapas que usan los orcos. Vas a arreglar las dos cosas.",
 	"darian": "Eres Darian Vharek, de Altaguarda. Tu antepasado abrió la grieta, y tu familia lleva cien años pidiendo perdón. Tú quieres cerrarla.",
-	"aelis": "Eres Aelis, de Cantalba. Una flauta se llevó la voz de tu hermano Ivo y la de los pájaros. Vas a recuperarlas.",
+	"aelis": "Eres Aelis, de Cantalba. Una flauta se llevó a tu hermano Ivo y la voz de los pájaros. Vas a traerlos de vuelta.",
 	"lyra": "Eres Lyra, de Claraluz. Los colores de tu pueblo se apagan uno a uno. Vas a encontrar quién se los lleva.",
 }
 ## Por qué hay que hacer lo que toca, en el cruce.

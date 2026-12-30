@@ -158,7 +158,7 @@ func montar(p: int) -> void:
 			for h in Altaguarda.HOJAS:
 				var n := c.punto("Hoja", h[0])
 				n.set_meta("texto", h[1])
-				n.add_child(_papel())
+				n.add_child(papel())
 		Mision.Paso.DA_PELEA:
 			pelea(p, Altaguarda.PRO_TRAS)
 		Mision.Paso.PORTON:
@@ -166,21 +166,6 @@ func montar(p: int) -> void:
 		Mision.Paso.CAPITAN:
 			jefe(p, "Malrec, capitán de la Guardia")
 			refuerza("«¡Guardia, a mí!»")
-
-func _papel() -> Node3D:
-	var o := MeshInstance3D.new()
-	var m := PlaneMesh.new()
-	m.size = Vector2(0.42, 0.56)
-	var t := StandardMaterial3D.new()
-	t.albedo_color = Color(0.93, 0.84, 0.62)
-	t.emission_enabled = true
-	t.emission = Color(1.0, 0.8, 0.45)
-	t.emission_energy_multiplier = 0.35
-	m.material = t
-	o.mesh = m
-	o.position.y = 1.04
-	o.rotation.y = 0.4
-	return o
 
 func tiempo(_d: float) -> void:
 	if paso() == Mision.Paso.ORDEN and not _aviso_cuartel and j.jugador.position.distance_to(j._suelo(Altaguarda.PUERTA_CUARTEL)) < 5.0:
