@@ -125,6 +125,11 @@ func _enemigo(o: Enemigo, que: String) -> void:
 			_j.particulas.polvo(p, 0.35 * peso)
 		"duele":
 			s.en("orco_duele", p, 0.0, tono)
+		"niebla":
+			s.en("magia", p, -8.0, 0.5)
+			for k in 5:
+				_j.particulas.polvo(p + Vector3(0.7, 0.3 * k, 0).rotated(Vector3.UP, k * 2.4), 1.7, Color(0.80, 0.86, 0.92))
+				await get_tree().create_timer(0.35).timeout
 		"muere":
 			s.en("orco_muere", p, 2.0, tono)
 			await get_tree().create_timer(0.9).timeout

@@ -245,7 +245,7 @@ func _arrancar(n: Punto) -> void:
 func _poner_aldric() -> void:
 	if _aldric:
 		return
-	_aldric = Aldeano.new("aldric", "Aldric", {"idle": "Idle", "talk": "Idle", "arms_crossed": "Idle"}, 1.22)
+	_aldric = Aldeano.new("aldric", "Aldric", {"idle": "Guardia", "talk": "Habla", "arms_crossed": "Vigila", "rato": 5.7}, 1.22)
 	j._vecino(_aldric, PlanoCruce.ALDRIC, 1.4)
 	c.senalar()
 
@@ -283,6 +283,7 @@ func _fin_de_guardia(bien: bool) -> void:
 		j.interfaz.aviso("Han pasado demasiados", 2.0)
 		return
 	j._contar("Aldric", Cruce.BUENA_GUARDIA, func():
+		var miraba := _aldric.rotation.y
 		j.vecinos.erase(_aldric)
 		_aldric.queue_free()
 		_aldric = null
@@ -290,6 +291,7 @@ func _fin_de_guardia(bien: bool) -> void:
 		var t: Dictionary = Gremios.TRABAJOS[2].duplicate()
 		t["donde"] = PlanoCruce.ALDRIC
 		j._reunir(t)
+		j.cuadrilla[0].modelo.rotation.y = miraba      # es el mismo, en el mismo sitio: no se nota el cambio
 		j.cuadrilla[0]._alzarse.call_deferred())
 
 # --- Hablar, mirar y adónde ir ---

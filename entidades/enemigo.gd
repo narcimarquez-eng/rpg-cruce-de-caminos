@@ -33,6 +33,9 @@ var _aviso: MeshInstance3D     ## círculo que avisa de un golpe en área
 var _fuerza := 1.0             ## los de los prólogos pegan menos: quien empieza no lleva armadura
 var vela := 1.0               ## qué parte del daño le entra: baja mientras algo le protege
 var _enfado := 0.0             ## si le disparan de lejos, va a por quien sea
+var _saluda := 0.0             ## lo que le queda del saludo: ni anda ni ataca
+var _saludado := false
+var _ido := false
 var _recarga := randf_range(0.5, 2.5)    ## lo que falta para poder volver a arrojar el arma
 
 func _init(que := "orco", dureza := 1.0) -> void:
@@ -92,9 +95,9 @@ func _ready() -> void:
 	_casa = position
 	_rumbo = modelo.rotation.y
 	_ap = modelo.find_children("*", "AnimationPlayer", true, false)[0]
-	for n in [f["quieto"], f["anda"], f.get("corre", f["anda"])]:
+	for n in [f["quieto"], f["anda"], f.get("corre", f["anda"]), f.get("espera", f["quieto"])]:
 		_ap.get_animation(n).loop_mode = Animation.LOOP_LINEAR
-	_ap.play(f["quieto"])
+	_ap.play(f.get("espera", f["quieto"]))
 
 ## Punto del cuerpo al que se apunta.
 func centro() -> Vector3:
@@ -157,12 +160,15 @@ func _physics_process(d: float) -> void:
 	var presa := objetivo != null and objetivo.vida.viva()
 	match estado:
 		Estado.GUARDIA:
-			_animar(f["quieto"])
+			_animar(f.get("espera", f["quieto"]))
 			if presa and lejos < f["ver"]:
 				_alzarse()
 				hace.emit("ve")
 		Estado.PERSIGUE:
-			if not presa or global_position.distance_to(_casa) > f["correa"] or (lejos > f["ver"] * 1.6 and _enfado <= 0.0):
+			if _saluda > 0.0:
+				_saluda -= d
+				_mirar(a, d)
+			elif not presa or global_position.distance_to(_casa) > f["correa"] or (lejos > f["ver"] * 1.6 and _enfado <= 0.0):
 				_pasar(Estado.VUELVE)
 				provocado.emit(false)
 			elif lejos < f["alcance"]:
@@ -241,6 +247,10 @@ func _physics_process(d: float) -> void:
 				meta = c.normalized() * f["vuelve"]
 				_moverse(f["vuelve"])
 		Estado.MUERTO:
+			if "niebla" in f:
+				if _t > 90.0:                     # por si nadie le despide
+					irse()
+				return
 			if _t > 5.0:
 				modelo.position.y -= 0.35 * d     # la tierra se lo lleva
 				if _t > 9.0:
@@ -315,6 +325,7 @@ func recibir(dano: float, desde: Vector3) -> void:
 		e.y = 0
 		velocity = e.normalized() * 3.0
 		_pasar(Estado.HERIDO)
+		_saluda = 0.0
 		_marcar(1.0)
 		_ap.play("Hit", 0.05)
 		hace.emit("duele")
@@ -324,6 +335,11 @@ func recibir(dano: float, desde: Vector3) -> void:
 func _alzarse() -> void:
 	_pasar(Estado.PERSIGUE)
 	_enfado = maxf(_enfado, 4.0)
+	if "saluda" in f and not _saludado:
+		_saludado = true
+		_saluda = f["saluda"]
+		_marcar(1.0)
+		_ap.play("Saluda", 0.25)
 	provocado.emit(true)
 	for e: Enemigo in get_tree().get_nodes_in_group("enemigos"):
 		if e.estado == Estado.GUARDIA and e.global_position.distance_to(global_position) < 9.0:
@@ -340,6 +356,22 @@ func _morir() -> void:
 	remove_from_group("enemigos")
 	provocado.emit(false)
 	cae.emit()
+
+## Se va como se va la niebla: se deshace grano a grano y no deja cuerpo.
+func irse() -> void:
+	if _ido:
+		return
+	_ido = true
+	hace.emit("niebla")
+	var t := create_tween().set_parallel()
+	for mi: MeshInstance3D in modelo.find_children("*", "MeshInstance3D", true, false):
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for i in mi.mesh.get_surface_count():
+			var m: BaseMaterial3D = mi.get_active_material(i).duplicate()
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
+			mi.set_surface_override_material(i, m)
+			t.tween_property(m, "albedo_color:a", 0.0, 2.6)
+	t.chain().tween_callback(queue_free)
 
 ## El cuerpo encantado se encoge y desaparece.
 func deshacer() -> void:
@@ -367,7 +399,7 @@ func _animar(n: String, ritmo := 1.0) -> void:
 	if _ap.assigned_animation != n:
 		_ap.play(n, 0.2)
 	_marcar(ritmo)
-	if n != f["quieto"]:
+	if n != f["quieto"] and n != f.get("espera"):
 		var f := fposmod(_ap.current_animation_position / _ap.current_animation_length * f["pasos"], 1.0)
 		if absf(f - _fase) > 0.5:
 			hace.emit("paso")

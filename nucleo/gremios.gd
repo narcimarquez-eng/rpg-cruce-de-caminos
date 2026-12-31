@@ -43,7 +43,7 @@ const TRABAJOS := [
 			"De cada tótem sale una llama que da vueltas a ras de suelo. Salta cuando llegue, acércate y arráncalo.",
 			"Sin tótems, el chamán tendrá que salir. Lanza fuego frío: no te quedes en línea recta."]},
 	{"nombre": "El caballero sin guerra", "donde": Vector2(-17.6, -37.2), "exp": 140,
-		"quien": [["aldric", 0.0, 0.0]], "cuenta": ["«Buen golpe… Entonces, ¿ya no hace falta que vigile?»", "Aldric deja la lanza en la garita, se quita el yelmo y mira el camino. Está vacío. Está tranquilo.", "«Relevo hecho. Dile a tu gremio que el camino es tuyo.» Y se va como se va la niebla."],
+		"quien": [["aldric", 0.0, 0.0]], "cuenta": ["«Buen golpe… Entonces, ¿ya no hace falta que vigile?»", "Aldric clava el mandoble junto a la garita, hinca la rodilla y mira el camino. Está vacío. Está tranquilo.", "«Relevo hecho. Dile a tu gremio que el camino es tuyo.» Y se va como se va la niebla."],
 		"meta": "Da descanso a Aldric en el bosque",
 		"pide": ["Queda el examen. Aldric peleó junto a los Doce y volvió para guardar el camino del bosque. No sabe que ha muerto.",
 			"Lleva cien años esperando a que alguien le haga el relevo. Ve a su garita y hazlo bien."]},

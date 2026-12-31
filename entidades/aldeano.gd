@@ -65,7 +65,7 @@ func _process(d: float) -> void:
 	if _ocio < 0.0 and not hablando:      # de vez en cuando se cruza de brazos
 		var cruzado: bool = _ap.assigned_animation == _clips["arms_crossed"]
 		_animar("idle" if cruzado else "arms_crossed")
-		_ocio = randf_range(5.0, 9.0) if cruzado else 2.5
+		_ocio = randf_range(5.0, 9.0) if cruzado else _clips.get("rato", 2.5)
 
 func _animar(n: String) -> void:
 	if parado:

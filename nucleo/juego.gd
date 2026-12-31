@@ -556,7 +556,7 @@ func _venir() -> void:
 	var m: Dictionary = Gremios.MAESTROS[mision.gremio]
 	maestro = Aldeano.new(m["modelo"], m["nombre"], {"idle": "Idle", "talk": "Idle", "arms_crossed": "victory"}, 0.92)
 	_vecino(maestro, PUESTO_MAESTRO, 0.9)
-	_leer(["saqueador", "chaman", "aldric", "mandoble_hueso", "lobo"])
+	_leer(["saqueador", "chaman", "aldric", "lobo"])
 
 func _leer(modelos: Array) -> void:
 	for n in modelos:
@@ -619,7 +619,16 @@ func _acabado(t: Dictionary) -> void:
 	if "cuenta" in t:
 		await get_tree().create_timer(1.8).timeout
 		if not interfaz.hablando() and mision.paso == Mision.Paso.VUELTA_3:
-			_contar("", t["cuenta"], func(): pass)
+			_contar("", t["cuenta"], _se_van)
+			return
+	await get_tree().create_timer(3.0).timeout
+	_se_van()
+
+## Los que se han quedado de rodillas se deshacen en niebla.
+func _se_van() -> void:
+	for e in cuadrilla:
+		if is_instance_valid(e) and not e.vivo() and "niebla" in e.f:
+			e.irse()
 
 func _cierra_dialogo() -> void:
 	tactil.visible = DisplayServer.is_touchscreen_available()
