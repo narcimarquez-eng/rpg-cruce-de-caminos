@@ -11,9 +11,11 @@ const FICHAS := {
 		"ver": 10.0, "correa": 19.0, "alcance": 1.9, "vel": 4.1, "vuelve": 1.3, "dano": 8.0,
 		"quieto": "Idle", "anda": "Trot", "paso": 1.3, "corre": "Run", "paso_corre": 4.0, "ataca": "Bite", "desde": 0.0, "impacto": 0.42, "fin": 0.95, "empuje": 4.5,
 		"descanso": 1.5, "entereza": 0.9, "pasos": 2.0, "tono": 1.75, "peso": 0.35, "exp": 15},
+	# `arroja`: el arma que lanza si le pillas lejos (entre `cerca` y `lejos` m), cada tantos segundos
 	"saqueador": {"nombre": "Saqueador del Umbral", "modelo": "saqueador", "escala": 0.97, "vida": 105.0, "radio": 0.42, "alto": 2.0,
 		"ver": 12.0, "correa": 20.0, "alcance": 2.1, "vel": 3.6, "vuelve": 1.4, "dano": 12.0,
 		"quieto": "Idle", "anda": "Walk", "paso": 1.02, "corre": "run", "paso_corre": 5.5, "ataca": "Attack", "desde": 0.15, "impacto": 0.72, "fin": 1.40, "empuje": 2.6,
+		"arroja": {"ataca": "AxeThrow", "desde": 0.0, "impacto": 0.80, "fin": 1.75, "cerca": 5.0, "lejos": 11.0, "cada": 8.0, "dano": 9.0, "empuje": 0.0},
 		"descanso": 1.3, "entereza": 1.4, "pasos": 2.0, "tono": 1.18, "peso": 0.7, "exp": 25},
 	# `tiro`: ataca de lejos, y si te acercas a menos de `huye` recula
 	"chaman": {"nombre": "Chamán del Umbral", "modelo": "chaman", "escala": 0.97, "vida": 130.0, "radio": 0.42, "alto": 2.0,

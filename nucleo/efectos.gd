@@ -113,6 +113,8 @@ func _enemigo(o: Enemigo, que: String) -> void:
 			_j.particulas.chispas(p + Vector3.UP * 1.2 + Vector3(sin(o.modelo.rotation.y), 0, cos(o.modelo.rotation.y)) * 0.5, Vector3.UP, false)
 		"lanza":
 			s.en("magia", p, 0.0, 0.7)
+		"arroja":
+			s.en("aire", p + Vector3.UP, 2.0, 0.45)
 		"arrasa":
 			s.en("golpe", p, 2.0, 0.55)
 			for k in 4:

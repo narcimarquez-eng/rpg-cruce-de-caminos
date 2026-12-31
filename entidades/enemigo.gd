@@ -33,6 +33,7 @@ var _aviso: MeshInstance3D     ## círculo que avisa de un golpe en área
 var _fuerza := 1.0             ## los de los prólogos pegan menos: quien empieza no lleva armadura
 var vela := 1.0               ## qué parte del daño le entra: baja mientras algo le protege
 var _enfado := 0.0             ## si le disparan de lejos, va a por quien sea
+var _recarga := randf_range(0.5, 2.5)    ## lo que falta para poder volver a arrojar el arma
 
 func _init(que := "orco", dureza := 1.0) -> void:
 	f = Bestiario.FICHAS[que]
@@ -147,6 +148,7 @@ func _physics_process(d: float) -> void:
 	_espera -= d
 	_entereza -= d
 	_enfado -= d
+	_recarga -= d
 	var h := Vector3(velocity.x, 0, velocity.z)
 	var meta := Vector3.ZERO
 	var a := objetivo.global_position - global_position if objetivo else Vector3.INF
@@ -181,6 +183,18 @@ func _physics_process(d: float) -> void:
 					if "area" in _a:
 						_aviso.mesh = Arte.tender(get_world_3d(), global_position, _a["area"])
 					hace.emit("amaga")
+			elif "arroja" in f and _recarga <= 0.0 and lejos > f["arroja"]["cerca"] and lejos < f["arroja"]["lejos"] and _de_frente(a, 0.95) and _me_toca() and _a_tiro():
+				_a = f["arroja"]
+				_recarga = _a["cada"] * randf_range(0.8, 1.4)
+				for e in get_tree().get_nodes_in_group("enemigos"):       # de uno en uno: nunca una lluvia de hachas
+					if e != self and "arroja" in e.f:
+						e._recarga = maxf(e._recarga, 3.0)
+				_pasar(Estado.ATACA)
+				_pega = false
+				_marcar(1.0)
+				_ap.play(_a["ataca"], 0.15)
+				_ap.seek(_a["desde"])
+				hace.emit("amaga")
 			else:
 				_mirar(a, d)
 				meta = a.normalized() * f["vel"] * (0.6 if lejos < f["alcance"] + 0.8 else 1.0)
@@ -195,10 +209,12 @@ func _physics_process(d: float) -> void:
 				meta = _frente() * _a["empuje"]
 			if not _pega and _t >= _a["impacto"]:
 				_pega = true
-				hace.emit("lanza" if "tiro" in _a else "arrasa" if "area" in _a else "tajo")
+				hace.emit("arroja" if "cada" in _a else "lanza" if "tiro" in _a else "arrasa" if "area" in _a else "tajo")
 				if "area" in _a and "ascuas" in f:
 					_prender()
-				if "tiro" in _a:
+				if "cada" in _a:
+					_arrojar()
+				elif "tiro" in _a:
 					_lanzar()
 				elif presa and (lejos < _a["area"] if "area" in _a else lejos < f["alcance"] + 0.45 and _de_frente(a, 0.5)):
 					objetivo.recibir(_a["dano"] * _fuerza, global_position)
@@ -248,6 +264,19 @@ func _lanzar() -> void:
 	var desde := global_position + Vector3.UP * 1.5 + _frente() * 0.8
 	var o := Orbe.new(objetivo, objetivo.global_position + Vector3.UP - desde, f["dano"], f["tiro"])
 	o.position = desde
+	get_parent().add_child(o)
+
+## ¿Le ve sin una pared ni una loma de por medio?
+func _a_tiro() -> bool:
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 1.7, objetivo.global_position + Vector3.UP * 1.1, Aldea.CAPA_MUNDO)).is_empty()
+
+## El arma sale de la mano. El propio clip la esconde y saca otra de la espalda.
+func _arrojar() -> void:
+	var s: Skeleton3D = modelo.find_children("*", "Skeleton3D", true, false)[0]
+	var desde := s.global_transform * s.get_bone_global_pose(s.find_bone("RightHand")).origin
+	var o := Hacha.new(objetivo, objetivo.global_position + Vector3.UP * 1.1 - desde, _a["dano"] * _fuerza, modelo)
+	o.position = desde
+	o.scale = modelo.scale
 	get_parent().add_child(o)
 
 ## Deja un corro de fuegos alrededor: hay que buscar los huecos.
@@ -317,6 +346,9 @@ func deshacer() -> void:
 func _pasar(n: Estado) -> void:
 	if _aviso:
 		_aviso.visible = false
+	if estado == Estado.ATACA and "cada" in _a:      # si le cortan el lanzamiento, que no se quede sin arma
+		var s: Skeleton3D = modelo.find_children("*", "Skeleton3D", true, false)[0]
+		s.set_bone_pose_scale(s.find_bone("Hacha"), Vector3.ONE)
 	estado = n
 	_t = 0.0
 

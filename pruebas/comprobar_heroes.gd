@@ -101,7 +101,7 @@ func pelear(fin: Callable, esquiva: bool) -> float:
 			var tapado := p.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p.position + Vector3.UP * 1.35, cerca.centro(), 1))
 			if v.length() > p.arma["alcance"] * 0.8 or tapado or (p.arma["alcance"] > 6.0 and v.length() > 12.0): j.mandos.tactil = Vector2(v.x, v.z).normalized().rotated(j.camara.giro)
 			if esquiva and cerca.estado == Enemigo.Estado.ATACA and absf(cerca._t - cerca.f["impacto"] + 0.2) < 0.01 and randf() < 0.5: j.mandos.esquivar.emit()
-			elif esquiva and n % 6 == 0 and randf() < 0.6 and j.get_children().any(func(o): return o is Orbe and o.global_position.distance_to(p.position + Vector3.UP) < 3.0): j.mandos.esquivar.emit()
+			elif esquiva and n % 6 == 0 and randf() < 0.6 and j.get_children().any(func(o): return (o is Orbe or o is Hacha) and o.global_position.distance_to(p.position + Vector3.UP) < 3.0): j.mandos.esquivar.emit()
 			elif esquiva and n % 45 == 0 and v.length() < 8.0: j.mandos.emit_signal(["habilidad", "habilidad2", "habilidad3"][n / 45 % 3])
 			elif n % 14 == 0: j.mandos.atacar.emit()
 		_minima = minf(_minima, p.vida.actual)
