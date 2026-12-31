@@ -26,6 +26,7 @@ func _init(por: Array, quien: Jugador, suelo: Terreno) -> void:
 	objetivo = quien
 	terreno = suelo
 	_modelo = load("res://assets/modelos/entidades/cobradora.glb").instantiate()
+	Enemigo.vetas(_modelo, Bestiario.FICHAS["cobradora"]["vetas"])
 	_modelo.scale = Vector3.ONE * Afueras.CUERPO
 	add_child(_modelo)
 	_ap = _modelo.find_children("*", "AnimationPlayer", true, false)[0]

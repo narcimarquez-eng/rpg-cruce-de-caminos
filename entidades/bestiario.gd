@@ -28,7 +28,7 @@ const FICHAS := {
 		"empuna": {"modelo": "mandoble_hueso", "hueso": "RightHand", "en": Vector3(0, 0, 0), "giro": Vector3(90, 0, 0), "escala": 1.4},
 		"descanso": 0.8, "entereza": 3.0, "pasos": 2.0, "tono": 0.8, "peso": 1.1, "exp": 120},
 	# Calallave: el Fiador y su gente
-	"cobradora": {"nombre": "Cobradora de la marea", "modelo": "cobradora", "escala": 0.62, "vida": 190.0, "radio": 0.45, "alto": 1.0,
+	"cobradora": {"nombre": "Cobradora de la marea", "modelo": "cobradora", "vetas": Color(0.02, 1.0, 0.75), "escala": 0.62, "vida": 190.0, "radio": 0.45, "alto": 1.0,
 		"ver": 11.0, "correa": 21.0, "alcance": 2.0, "vel": 4.4, "vuelve": 1.4, "dano": 17.0,
 		"quieto": "Idle", "anda": "Walk", "paso": 1.2, "corre": "Run", "paso_corre": 4.2, "ataca": "Attack", "desde": 0.0, "impacto": 0.45, "fin": 1.0, "empuje": 4.5,
 		"descanso": 1.3, "entereza": 1.0, "pasos": 2.0, "tono": 1.6, "peso": 0.4, "exp": 30},
@@ -51,7 +51,7 @@ const FICHAS := {
 		"quieto": "Idle", "anda": "Walk", "paso": 1.35, "ataca": "Attack", "desde": 0.4, "impacto": 0.90, "fin": 1.75, "empuje": 2.8,
 		"otro": {"ataca": "Whirlwind", "desde": 0.0, "ritmo": 0.8, "impacto": 1.05, "fin": 1.95, "area": 4.0, "dano": 36.0, "empuje": 0.0},
 		"descanso": 1.1, "entereza": 2.2, "pasos": 2.0, "tono": 0.66, "peso": 1.0, "exp": 55},
-	"can": {"nombre": "Can de la Guardia", "modelo": "can", "escala": 0.62, "vida": 290.0, "radio": 0.42, "alto": 1.2,
+	"can": {"nombre": "Can de la Guardia", "modelo": "can", "vetas": Color(0.10, 0.16, 0.12), "escala": 0.62, "vida": 290.0, "radio": 0.42, "alto": 1.2,
 		"ver": 12.0, "correa": 24.0, "alcance": 2.0, "vel": 4.6, "vuelve": 1.4, "dano": 22.0,
 		"quieto": "Idle", "anda": "Walk", "paso": 1.25, "corre": "Run", "paso_corre": 4.6, "ataca": "Attack", "desde": 0.0, "impacto": 0.42, "fin": 0.95, "empuje": 5.0,
 		"descanso": 1.3, "entereza": 1.0, "pasos": 2.0, "tono": 1.35, "peso": 0.5, "exp": 38},

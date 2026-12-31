@@ -55,7 +55,7 @@ func _init(que := "orco", dureza := 1.0) -> void:
 	modelo.scale = Vector3.ONE * f["escala"]
 	add_child(modelo)
 	if "vetas" in f:
-		_vetas(f["vetas"])
+		vetas(modelo, f["vetas"])
 	if "empuna" in f:
 		_empunar(f["empuna"])
 	if "otro" in f:
@@ -66,8 +66,8 @@ func _init(que := "orco", dureza := 1.0) -> void:
 		add_child(_aviso)
 
 ## Las bestias de piel agrietada llevan el dibujo de lo que brilla en su segundo juego de UV.
-func _vetas(tono: Color) -> void:
-	for mi: MeshInstance3D in modelo.find_children("*", "MeshInstance3D", true, false):
+static func vetas(m3: Node3D, tono: Color) -> void:
+	for mi: MeshInstance3D in m3.find_children("*", "MeshInstance3D", true, false):
 		for i in mi.mesh.get_surface_count():
 			var m: BaseMaterial3D = mi.mesh.surface_get_material(i)
 			if m.emission_enabled:
