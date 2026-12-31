@@ -20,7 +20,7 @@ const FICHAS := {
 	# `tiro`: ataca de lejos, y si te acercas a menos de `huye` recula
 	"chaman": {"nombre": "Chamán del Umbral", "modelo": "chaman", "escala": 0.97, "vida": 130.0, "radio": 0.42, "alto": 2.0,
 		"ver": 15.0, "correa": 20.0, "alcance": 13.0, "huye": 4.5, "vel": 3.0, "vuelve": 1.6, "dano": 14.0, "tiro": Color(0.55, 0.35, 1.0),
-		"quieto": "Idle", "anda": "Walk", "paso": 1.02, "corre": "run", "paso_corre": 5.5, "ataca": "ElementalShot", "desde": 0.2, "impacto": 0.80, "fin": 1.70, "empuje": 0.0,
+		"quieto": "Idle", "anda": "Walk", "paso": 1.02, "corre": "run", "paso_corre": 3.6, "ataca": "ElementalShot", "desde": 0.2, "impacto": 0.80, "fin": 1.70, "empuje": 0.0,
 		"descanso": 1.5, "entereza": 1.8, "pasos": 2.0, "tono": 0.85, "peso": 0.6, "exp": 40},
 	# `otro`: el ataque que intercala; con `area` golpea a su alrededor y lo avisa en el suelo
 	"aldric": {"nombre": "Aldric, el caballero sin guerra", "modelo": "aldric", "escala": 1.22, "vida": 620.0, "radio": 0.5, "alto": 2.4,

@@ -169,7 +169,7 @@ func _physics_process(d: float) -> void:
 				_mirar(a, d)
 				if "tiro" in f and lejos < f["huye"]:
 					meta = -a.normalized() * f["vuelve"]
-					_moverse(meta.length())
+					_moverse(-meta.length())
 				else:
 					_animar(f["quieto"])
 				if _espera <= 0.0 and _de_frente(a, 0.7) and ("tiro" in f or _me_toca()):
@@ -262,6 +262,10 @@ func _physics_process(d: float) -> void:
 
 func _lanzar() -> void:
 	var desde := global_position + Vector3.UP * 1.5 + _frente() * 0.8
+	var s: Skeleton3D = modelo.find_children("*", "Skeleton3D", true, false)[0]
+	var cristal := s.find_bone("Cristal")          # el del bastón, si lo lleva y no tiene a su presa encima
+	if cristal >= 0 and global_position.distance_to(objetivo.global_position) > 2.5:
+		desde = s.global_transform * s.get_bone_global_pose(cristal).origin
 	var o := Orbe.new(objetivo, objetivo.global_position + Vector3.UP - desde, f["dano"], f["tiro"])
 	o.position = desde
 	get_parent().add_child(o)
@@ -352,6 +356,7 @@ func _pasar(n: Estado) -> void:
 	estado = n
 	_t = 0.0
 
+## Con `v` negativa anda de espaldas.
 func _moverse(v: float) -> void:
 	if "corre" in f and v > 2.5:
 		_animar(f["corre"], v / f["paso_corre"])
@@ -364,7 +369,7 @@ func _animar(n: String, ritmo := 1.0) -> void:
 	_marcar(ritmo)
 	if n != f["quieto"]:
 		var f := fposmod(_ap.current_animation_position / _ap.current_animation_length * f["pasos"], 1.0)
-		if f < _fase:
+		if absf(f - _fase) > 0.5:
 			hace.emit("paso")
 		_fase = f
 
