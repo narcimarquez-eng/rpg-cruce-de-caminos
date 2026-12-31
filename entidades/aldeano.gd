@@ -25,6 +25,7 @@ var parado := false:           ## el tiempo no pasa para él: ni se mueve ni se 
 			_animar("idle")
 var _en := 0.6                 ## en qué gesto se quedó
 var _ocio := 4.0
+var _fuga := []                ## adónde se va, por qué terreno y a qué velocidad
 
 func _init(modelo := "herrero", como := "Herrero", clips := {}, escala := 1.0) -> void:
 	nombre = como
@@ -54,7 +55,28 @@ func _ready() -> void:
 func al_alcance() -> bool:
 	return objetivo != null and global_position.distance_to(objetivo.global_position) < CERCA
 
+## Se marcha corriendo hasta `donde` y desaparece al llegar.
+func marcharse(donde: Vector2, terreno: Terreno, clip: String, v: float) -> void:
+	_fuga = [donde, terreno, v]
+	collision_layer = 0
+	_ap.active = true
+	_ap.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	_ap.play(clip, 0.3)
+
+func _correr(d: float) -> void:
+	var aqui := Vector2(position.x, position.z)
+	var a: Vector2 = _fuga[0] - aqui
+	if a.length() < 0.3:
+		queue_free()
+		return
+	rotation.y = rotate_toward(rotation.y, atan2(a.x, a.y), 7.0 * d)
+	aqui += Vector2(sin(rotation.y), cos(rotation.y)).lerp(a.normalized(), 0.5) * minf(_fuga[2] * d, a.length())
+	position = Vector3(aqui.x, _fuga[1].altura(aqui.x, aqui.y), aqui.y)
+
 func _process(d: float) -> void:
+	if _fuga:
+		_correr(d)
+		return
 	var a := objetivo.global_position - global_position
 	var lejos := a.length()
 	_ap.active = lejos < VISIBLE

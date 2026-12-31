@@ -127,11 +127,17 @@ func prologo() -> void:
 	await leer()
 	await habla(j.vecino("Marina"))
 	ver("va a pagar al muelle", j.mision.paso == Mision.Paso.PRO_PAGA and j._meta() == j.vecino("Cobradora"), j.interfaz._meta.text)
-	await habla(j.vecino("Cobradora"), 1.6)
+	var cobra: Aldeano = j.vecino("Cobradora")
+	cobra.hablando = true
+	ver("cuenta las monedas mientras habla", cobra._ap.assigned_animation == "Cuenta", "")
+	cobra.hablando = false
+	await habla(cobra, 1.6)
 	var k: CapCalallave = j.cronica.caps[0]
+	await pasos(30)
+	ver("se marcha corriendo con ellas", is_instance_valid(cobra) and cobra._ap.assigned_animation == "Run", "")
 	ver("le piden el doble", j.mision.paso == Mision.Paso.PRO_PECIO and k._vigias.size() == 3 and j.vecino("Cobradora") == null, j.interfaz._meta.text)
 	var v := k._vigias[0]
-	await pasos(90)
+	await pasos(60)
 	var mira := Vector2(sin(v._rumbo), cos(v._rumbo))
 	p.position = j._suelo(Vector2(v.position.x, v.position.z) - mira * 3.0)
 	await pasos(3)
@@ -149,6 +155,7 @@ func prologo() -> void:
 		for w in k._vigias: w._duda = 0.0
 		if not k._vigias.any(func(w): return w.ve()): libre += 1
 		await pasos(1)
+	ver("y se pierde en el mar", not is_instance_valid(cobra), "")
 	ver("hay ocasión de coger el cuaderno", libre > 250, "%d de 900" % libre)
 	for w in k._vigias: w.set_physics_process(false)
 	await habla(punto("Cuaderno"), 1.2)

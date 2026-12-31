@@ -30,7 +30,7 @@ func _init(por: Array, quien: Jugador, suelo: Terreno) -> void:
 	_modelo.scale = Vector3.ONE * Afueras.CUERPO
 	add_child(_modelo)
 	_ap = _modelo.find_children("*", "AnimationPlayer", true, false)[0]
-	for n in ["Idle", "Walk"]:
+	for n in ["Sentada", "Vigila", "Walk"]:
 		_ap.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	_tono.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_tono.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -55,12 +55,12 @@ func _hacia(p: Vector2) -> float:
 func _physics_process(d: float) -> void:
 	var meta: Vector2 = ronda[_i]
 	var aqui := Vector2(position.x, position.z)
-	if _duda > 0.0:
-		_poner("Idle")
+	if _duda > 0.0:                     # ha notado algo: se yergue de golpe
+		_poner("Sentada")
 	elif _para > 0.0:                   # al final de la ronda mira a los lados antes de volver
 		_para -= d
 		_rumbo += sin(_para * 2.6) * 0.9 * d
-		_poner("Idle")
+		_poner("Vigila")
 	elif aqui.distance_to(meta) < 0.15:
 		if (_i == 0 and _paso < 0) or (_i == ronda.size() - 1 and _paso > 0):
 			_paso = -_paso

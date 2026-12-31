@@ -80,13 +80,14 @@ func montar(p: int) -> void:
 	if p != Mision.Paso.PRO_PAGA and _cobra:
 		j.vecinos.erase(_cobra)
 		c._senas.erase(_cobra)
-		_cobra.queue_free()
+		_cobra.marcharse(Calallave.AL_MAR, j.terreno, "Run", 4.2)      # con las monedas, al mar
 		_cobra = null
 	match p:
 		Mision.Paso.VIAJE, Mision.Paso.AVISOS, Mision.Paso.PRO_AVISOS, Mision.Paso.PRO_PELEA:
 			c.seguir()
 		Mision.Paso.PRO_PAGA:
-			_cobra = Aldeano.new("cobradora", "Cobradora", {"idle": "Idle", "talk": "Idle", "arms_crossed": "Idle"}, Afueras.CUERPO)
+			_cobra = Aldeano.new("cobradora", "Cobradora", {"idle": "Sentada", "talk": "Cuenta", "arms_crossed": "Vigila", "rato": 4.2}, Afueras.CUERPO)
+			Enemigo.vetas(_cobra, Bestiario.FICHAS["cobradora"]["vetas"])
 			j._vecino(_cobra, Calallave.COBRADORA, -2.4)
 			c.senalar()
 		Mision.Paso.PRO_PECIO:

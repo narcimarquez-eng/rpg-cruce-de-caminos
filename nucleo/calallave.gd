@@ -24,6 +24,7 @@ const REFUERZO := [["rata", 4.5, -3.0, 0.6], ["rata", -4.5, -3.0, 0.6]]
 
 # --- Sitios de las misiones ---
 const COBRADORA := Vector2(9.8, 12.6)                 ## la del muelle
+const AL_MAR := Vector2(16.0, 40.0)                  ## por dónde se va con el dinero
 const CUADERNO := Vector2(-97.4, 25.6)                ## dentro del pecio, por el lado del mar
 const DESCUBIERTA := Vector2(-80.0, 5.0)              ## adonde se vuelve si te ven
 const RONDAS := [[Vector2(-91.0, 16.5), Vector2(-98.0, 18.6), Vector2(-105.0, 17.0)], [Vector2(-88.0, 21.5), Vector2(-88.0, 28.0)], [Vector2(-91.5, 30.0), Vector2(-104.5, 28.4)]]
